@@ -347,3 +347,36 @@ export function whyText(rec: Recommendation, team: string, goal: Goal): string {
 }
 
 export type Outlook = { team: string; goal: Goal; baseline: number; status: GoalStatus }
+
+// ---------------------------------------------------------------------------------------------- draft slots
+
+export type DraftOutlook = {
+	/** Chance the team misses the playoffs, which is the chance it holds one of the tracked slots at all. */
+	miss: number
+	/** The chance of each slot, first pick first. */
+	slots: { pick: number; p: number }[]
+	/** The single most likely slot, and the middle 80% of slots among the seasons where the team misses the playoffs. Null when it almost never does. */
+	likeliest: number | null
+	low: number | null
+	high: number | null
+}
+
+/** Where a team's record would have it pick: the stored chance of each of the first slots, and a plain summary of them. */
+export function draftOutlook(data: RootingData, team: string): DraftOutlook | null {
+	const t = teamIndex(data, team)
+	if (t < 0 || !data.draft || !data.draft.slots) return null
+	const n = data.draft.slots
+	const slots = Array.from({ length: n }, (_, k) => ({ pick: k + 1, p: data.draft.dist[t * n + k] / SCALE }))
+	const miss = slots.reduce((s, x) => s + x.p, 0)
+	if (miss < 0.005) return { miss, slots, likeliest: null, low: null, high: null }
+	const likeliest = slots.reduce((best, x) => (x.p > best.p ? x : best), slots[0]).pick
+	const at = (q: number) => {
+		let acc = 0
+		for (const x of slots) {
+			acc += x.p / miss
+			if (acc >= q) return x.pick
+		}
+		return n
+	}
+	return { miss, slots, likeliest, low: at(0.1), high: at(0.9) }
+}

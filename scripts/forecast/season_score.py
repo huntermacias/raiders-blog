@@ -29,9 +29,10 @@ def rows(path: str):
     for year, s in d["seasons"].items():
         truth = [set(s["made"]), set(s["won"]), set(s["bye"])]
         for c in s["cuts"]:
+            stride = len(c["p"]) // len(s["teams"])  # goals per team in the engine that wrote the file; the first three are scored here
             for ti, team in enumerate(s["teams"]):
                 for gi in range(3):
-                    out.append((int(year), c["cut"], ti, gi, c["p"][ti * 3 + gi], 1.0 if team in truth[gi] else 0.0))
+                    out.append((int(year), c["cut"], ti, gi, c["p"][ti * stride + gi], 1.0 if team in truth[gi] else 0.0))
     return d, np.array(out, float)
 
 

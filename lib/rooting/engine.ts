@@ -174,7 +174,7 @@ type Visit = (codes: Uint8Array, weight: number, flags: Uint8Array, sim: number,
  * or, with `exact`, over every combination of home and away winners weighted by its chance (the sum of the weights is 1).
  * A forced game gets the same result in every season.
  */
-export function scenarios(ctx: Context, opts: { sims: number; exact: boolean; forced?: Forced; games?: readonly Game[] }, visit: Visit): number {
+export function scenarios(ctx: Context, opts: { sims: number; exact: boolean; forced?: Forced; games?: readonly Game[]; /** The first simulation number (0 unless a separate batch is wanted). */ first?: number }, visit: Visit): number {
 	const open = ctx.open
 	const chances = ctx.chances
 	const games = opts.games ?? ctx.games
@@ -217,7 +217,8 @@ export function scenarios(ctx: Context, opts: { sims: number; exact: boolean; fo
 		return count
 	}
 
-	for (let s = 0; s < opts.sims; s++) {
+	const first = opts.first ?? 0
+	for (let s = first; s < first + opts.sims; s++) {
 		ctx.roll(s, homeWon)
 		for (let i = 0; i < m; i++) codes[i] = opts.forced && opts.forced.index === i ? opts.forced.code : homeWon[i] === TIE ? 2 : homeWon[i] ? 0 : 1
 		play(1, s)
@@ -405,12 +406,12 @@ export function simulateTie(ctx: Context, index: number, opts: { sims?: number; 
 }
 
 /** The chance of each (team, goal) over the open games as they stand: the baseline alone, for the snapshots. */
-export function simulateBaseline(ctx: Context, opts: { sims?: number; exactMax?: number } = {}): number[] {
+export function simulateBaseline(ctx: Context, opts: { sims?: number; exactMax?: number; first?: number } = {}): number[] {
 	const F = ctx.size
 	const exact = canEnumerate(ctx, opts.exactMax ?? EXACT_MAX_OPEN)
 	const hits = new Float64Array(F)
 	let total = 0
-	scenarios(ctx, { sims: opts.sims ?? HISTORY_SIMS, exact }, (_c, w, flags) => {
+	scenarios(ctx, { sims: opts.sims ?? HISTORY_SIMS, exact, first: opts.first }, (_c, w, flags) => {
 		total += w
 		for (let f = 0; f < F; f++) if (flags[f]) hits[f] += w
 	})

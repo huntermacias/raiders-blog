@@ -75,6 +75,7 @@ ${flagPaths().map((p, i) => url(`${SITE_URL}${p}`, undefined, i === 0 ? "0.8" : 
 ${url(`${SITE_URL}/lab/teams`, undefined, "0.7", "weekly")}
 ${url(`${SITE_URL}/lab/matchups`, undefined, "0.7", "weekly")}
 ${url(`${SITE_URL}/lab/playoff-machine`, undefined, "0.8", "weekly")}
+${url(`${SITE_URL}/lab/methodology`, undefined, "0.6", "monthly")}
 ${url(`${SITE_URL}/lab/rooting-guide`, undefined, "0.8", "weekly")}
 ${TEAMS.filter((t) => t.abbr !== "LV").map((t) => url(`${SITE_URL}/lab/rooting-guide?team=${t.abbr}`, undefined, "0.5", "weekly")).join("\n")}
 ${matchupPaths().map((p) => url(`${SITE_URL}${p}`, undefined, "0.5", "weekly")).join("\n")}

@@ -26,8 +26,9 @@ describe("the list of Lab tools", () => {
 
 	it("points at pages that exist, and covers every tool page the Lab has (so a new one cannot be forgotten)", () => {
 		for (const t of LAB_TOOLS) expect(existsSync(join(labDir, t.href.replace("/lab/", ""), "page.tsx")), t.href).toBe(true)
-		// Folders under /lab that are pages of their own but not tools: the game pages ([slug]) and a single matchup, which sits under /lab/matchups.
-		const notTools = new Set(["[slug]", "matchup"])
+		// Folders under /lab that are pages of their own but not tools: the game pages ([slug]), a single matchup, which sits under /lab/matchups,
+		// and the methodology page, which explains the tools and is linked from them.
+		const notTools = new Set(["[slug]", "matchup", "methodology"])
 		const folders = readdirSync(labDir, { withFileTypes: true }).filter((d) => d.isDirectory() && !notTools.has(d.name)).map((d) => `/lab/${d.name}`)
 		expect(folders.sort()).toEqual(LAB_TOOLS.map((t) => t.href).sort())
 	})

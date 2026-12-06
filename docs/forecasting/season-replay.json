@@ -13,8 +13,8 @@
       "logLoss": 0.39461,
       "brierVsReference": [
        0.01203,
-       0.00623,
-       0.01782
+       0.00633,
+       0.01774
       ],
       "calibration": [
        {
@@ -82,11 +82,11 @@
        }
       ],
       "byStage": {
-       "before week 1": 0.23549,
+       "before week 1": 0.23548,
        "after weeks 1-4": 0.19464,
        "after weeks 5-9": 0.14002,
        "after weeks 10-13": 0.09578,
-       "after week 14 on": 0.04674
+       "after week 14 on": 0.04675
       }
      },
      "division": {
@@ -94,9 +94,9 @@
       "brier": 0.10059,
       "logLoss": 0.31524,
       "brierVsReference": [
-       0.0104,
-       -0.00171,
-       0.02099
+       0.01036,
+       -0.00179,
+       0.02091
       ]
      },
      "bye": {
@@ -104,9 +104,9 @@
       "brier": 0.06095,
       "logLoss": 0.19874,
       "brierVsReference": [
-       0.00503,
-       -0.00376,
-       0.01286
+       0.00496,
+       -0.00383,
+       0.01277
       ]
      }
     },
@@ -116,9 +116,9 @@
       "brier": 0.14165,
       "logLoss": 0.4227,
       "brierVsReference": [
-       0.00336,
-       -0.01264,
-       0.01668
+       0.00345,
+       -0.0125,
+       0.01679
       ],
       "calibration": [
        {
@@ -186,7 +186,7 @@
        }
       ],
       "byStage": {
-       "before week 1": 0.246,
+       "before week 1": 0.24599,
        "after weeks 1-4": 0.20303,
        "after weeks 5-9": 0.15123,
        "after weeks 10-13": 0.11823,
@@ -198,9 +198,9 @@
       "brier": 0.12739,
       "logLoss": 0.38416,
       "brierVsReference": [
-       0.01112,
-       -0.01655,
-       0.02907
+       0.01121,
+       -0.0163,
+       0.02915
       ]
      },
      "bye": {
@@ -208,21 +208,21 @@
       "brier": 0.04139,
       "logLoss": 0.14643,
       "brierVsReference": [
-       0.00315,
-       -0.00084,
-       0.00725
+       0.00309,
+       -0.00088,
+       0.00716
       ]
      }
     },
     "2006-2014 (overlaps the training seasons)": {
      "playoffs": {
       "n": 4896,
-      "brier": 0.13849,
-      "logLoss": 0.41303,
+      "brier": 0.13848,
+      "logLoss": 0.41302,
       "brierVsReference": [
-       0.0115,
-       0.00377,
-       0.01837
+       0.01153,
+       0.00374,
+       0.01841
       ],
       "calibration": [
        {
@@ -302,9 +302,9 @@
       "brier": 0.10963,
       "logLoss": 0.33788,
       "brierVsReference": [
-       0.01686,
-       0.0097,
-       0.02351
+       0.01683,
+       0.00979,
+       0.02342
       ]
      },
      "bye": {
@@ -312,9 +312,9 @@
       "brier": 0.06674,
       "logLoss": 0.2182,
       "brierVsReference": [
-       0.00935,
-       0.00128,
-       0.01717
+       0.00938,
+       0.00134,
+       0.01716
       ]
      }
     }
@@ -329,69 +329,69 @@
     "validation": {
      "playoffs": {
       "n": 3264,
-      "brier": 0.12037,
-      "logLoss": 0.36273,
+      "brier": 0.12033,
+      "logLoss": 0.36263,
       "brierVsReference": [
-       0.00078,
-       -0.00119,
-       0.0027
+       0.00074,
+       -0.00118,
+       0.00261
       ],
       "calibration": [
        {
         "lo": 0,
         "hi": 0.02,
-        "n": 703,
+        "n": 704,
         "forecast": 0.003,
         "happened": 0.0014
        },
        {
         "lo": 0.02,
         "hi": 0.1,
-        "n": 396,
-        "forecast": 0.0549,
-        "happened": 0.0758
+        "n": 398,
+        "forecast": 0.0551,
+        "happened": 0.0754
        },
        {
         "lo": 0.1,
         "hi": 0.25,
-        "n": 440,
-        "forecast": 0.1724,
-        "happened": 0.2091
+        "n": 439,
+        "forecast": 0.173,
+        "happened": 0.2096
        },
        {
         "lo": 0.25,
         "hi": 0.4,
-        "n": 338,
-        "forecast": 0.3214,
-        "happened": 0.3609
+        "n": 334,
+        "forecast": 0.3215,
+        "happened": 0.3623
        },
        {
         "lo": 0.4,
         "hi": 0.6,
-        "n": 376,
-        "forecast": 0.4998,
-        "happened": 0.4628
+        "n": 375,
+        "forecast": 0.4986,
+        "happened": 0.4587
        },
        {
         "lo": 0.6,
         "hi": 0.75,
-        "n": 288,
-        "forecast": 0.6741,
-        "happened": 0.5903
+        "n": 287,
+        "forecast": 0.6724,
+        "happened": 0.5923
        },
        {
         "lo": 0.75,
         "hi": 0.9,
-        "n": 251,
-        "forecast": 0.8223,
-        "happened": 0.8406
+        "n": 256,
+        "forecast": 0.8217,
+        "happened": 0.8398
        },
        {
         "lo": 0.9,
         "hi": 0.98,
-        "n": 173,
-        "forecast": 0.9431,
-        "happened": 0.9249
+        "n": 172,
+        "forecast": 0.9435,
+        "happened": 0.9244
        },
        {
         "lo": 0.98,
@@ -402,30 +402,30 @@
        }
       ],
       "byStage": {
-       "before week 1": 0.20292,
-       "after weeks 1-4": 0.1749,
-       "after weeks 5-9": 0.12894,
-       "after weeks 10-13": 0.09012,
-       "after week 14 on": 0.04617
+       "before week 1": 0.20322,
+       "after weeks 1-4": 0.17482,
+       "after weeks 5-9": 0.1288,
+       "after weeks 10-13": 0.09011,
+       "after week 14 on": 0.04621
       }
      },
      "division": {
       "n": 3264,
-      "brier": 0.08963,
-      "logLoss": 0.28055,
+      "brier": 0.08962,
+      "logLoss": 0.28069,
       "brierVsReference": [
-       -0.00057,
-       -0.00233,
-       0.00132
+       -0.00061,
+       -0.0023,
+       0.0012
       ]
      },
      "bye": {
       "n": 3264,
-      "brier": 0.05549,
-      "logLoss": 0.17632,
+      "brier": 0.05558,
+      "logLoss": 0.17656,
       "brierVsReference": [
-       -0.00043,
-       -0.00188,
+       -0.00041,
+       -0.00181,
        0.00105
       ]
      }
@@ -433,69 +433,69 @@
     "test": {
      "playoffs": {
       "n": 2880,
-      "brier": 0.14147,
-      "logLoss": 0.4223,
+      "brier": 0.14135,
+      "logLoss": 0.42201,
       "brierVsReference": [
-       0.00318,
+       0.00316,
        0.00061,
-       0.00575
+       0.00571
       ],
       "calibration": [
        {
         "lo": 0,
         "hi": 0.02,
-        "n": 554,
-        "forecast": 0.0037,
+        "n": 552,
+        "forecast": 0.0036,
         "happened": 0.0036
        },
        {
         "lo": 0.02,
         "hi": 0.1,
-        "n": 293,
-        "forecast": 0.0551,
-        "happened": 0.1297
+        "n": 296,
+        "forecast": 0.0548,
+        "happened": 0.1318
        },
        {
         "lo": 0.1,
         "hi": 0.25,
-        "n": 342,
-        "forecast": 0.172,
-        "happened": 0.2661
+        "n": 344,
+        "forecast": 0.1729,
+        "happened": 0.2674
        },
        {
         "lo": 0.25,
         "hi": 0.4,
-        "n": 291,
-        "forecast": 0.3216,
-        "happened": 0.3677
+        "n": 289,
+        "forecast": 0.3225,
+        "happened": 0.3668
        },
        {
         "lo": 0.4,
         "hi": 0.6,
-        "n": 326,
-        "forecast": 0.4988,
-        "happened": 0.4816
+        "n": 328,
+        "forecast": 0.5002,
+        "happened": 0.4817
        },
        {
         "lo": 0.6,
         "hi": 0.75,
-        "n": 265,
+        "n": 259,
         "forecast": 0.6713,
-        "happened": 0.6113
+        "happened": 0.61
        },
        {
         "lo": 0.75,
         "hi": 0.9,
-        "n": 267,
-        "forecast": 0.8257,
-        "happened": 0.7228
+        "n": 270,
+        "forecast": 0.825,
+        "happened": 0.7259
        },
        {
         "lo": 0.9,
         "hi": 0.98,
         "n": 217,
-        "forecast": 0.9431,
-        "happened": 0.8618
+        "forecast": 0.9432,
+        "happened": 0.8571
        },
        {
         "lo": 0.98,
@@ -506,135 +506,135 @@
        }
       ],
       "byStage": {
-       "before week 1": 0.22607,
-       "after weeks 1-4": 0.19461,
-       "after weeks 5-9": 0.15121,
-       "after weeks 10-13": 0.12879,
-       "after week 14 on": 0.06769
+       "before week 1": 0.22602,
+       "after weeks 1-4": 0.19455,
+       "after weeks 5-9": 0.15109,
+       "after weeks 10-13": 0.12862,
+       "after week 14 on": 0.06756
       }
      },
      "division": {
       "n": 2880,
-      "brier": 0.11834,
-      "logLoss": 0.36967,
+      "brier": 0.1182,
+      "logLoss": 0.36894,
       "brierVsReference": [
-       0.00207,
-       -0.00087,
-       0.00569
+       0.00201,
+       -0.00092,
+       0.00558
       ]
      },
      "bye": {
       "n": 2880,
-      "brier": 0.03797,
+      "brier": 0.03799,
       "logLoss": 0.12827,
       "brierVsReference": [
-       -0.00027,
-       -0.00119,
-       0.00046
+       -0.0003,
+       -0.00124,
+       0.00043
       ]
      }
     },
     "2006-2014 (overlaps the training seasons)": {
      "playoffs": {
       "n": 4896,
-      "brier": 0.12796,
-      "logLoss": 0.38619,
+      "brier": 0.12794,
+      "logLoss": 0.38623,
       "brierVsReference": [
-       0.00097,
-       -0.00125,
+       0.00099,
+       -0.00123,
        0.00359
       ],
       "calibration": [
        {
         "lo": 0,
         "hi": 0.02,
-        "n": 1141,
+        "n": 1140,
         "forecast": 0.003,
-        "happened": 0.0061
+        "happened": 0.0053
        },
        {
         "lo": 0.02,
         "hi": 0.1,
-        "n": 559,
-        "forecast": 0.0558,
-        "happened": 0.1252
+        "n": 561,
+        "forecast": 0.0556,
+        "happened": 0.1266
        },
        {
         "lo": 0.1,
         "hi": 0.25,
         "n": 630,
-        "forecast": 0.1714,
-        "happened": 0.2063
+        "forecast": 0.1717,
+        "happened": 0.2079
        },
        {
         "lo": 0.25,
         "hi": 0.4,
-        "n": 531,
-        "forecast": 0.3248,
-        "happened": 0.3409
+        "n": 530,
+        "forecast": 0.325,
+        "happened": 0.3377
        },
        {
         "lo": 0.4,
         "hi": 0.6,
-        "n": 616,
-        "forecast": 0.4966,
-        "happened": 0.4773
+        "n": 619,
+        "forecast": 0.497,
+        "happened": 0.4782
        },
        {
         "lo": 0.6,
         "hi": 0.75,
-        "n": 376,
-        "forecast": 0.6724,
-        "happened": 0.5851
+        "n": 370,
+        "forecast": 0.6726,
+        "happened": 0.5865
        },
        {
         "lo": 0.75,
         "hi": 0.9,
-        "n": 371,
-        "forecast": 0.8288,
-        "happened": 0.7736
+        "n": 374,
+        "forecast": 0.8283,
+        "happened": 0.7727
        },
        {
         "lo": 0.9,
         "hi": 0.98,
-        "n": 274,
-        "forecast": 0.9416,
-        "happened": 0.9088
+        "n": 272,
+        "forecast": 0.9415,
+        "happened": 0.9081
        },
        {
         "lo": 0.98,
         "hi": 1.0,
-        "n": 398,
-        "forecast": 0.9967,
+        "n": 400,
+        "forecast": 0.9966,
         "happened": 1.0
        }
       ],
       "byStage": {
-       "before week 1": 0.20234,
-       "after weeks 1-4": 0.17369,
-       "after weeks 5-9": 0.13219,
-       "after weeks 10-13": 0.10421,
-       "after week 14 on": 0.06678
+       "before week 1": 0.20226,
+       "after weeks 1-4": 0.17361,
+       "after weeks 5-9": 0.13215,
+       "after weeks 10-13": 0.10428,
+       "after week 14 on": 0.06683
       }
      },
      "division": {
       "n": 4896,
-      "brier": 0.09275,
-      "logLoss": 0.29165,
+      "brier": 0.0928,
+      "logLoss": 0.29188,
       "brierVsReference": [
-       -2e-05,
-       -0.0019,
-       0.00165
+       0.0,
+       -0.00188,
+       0.00167
       ]
      },
      "bye": {
       "n": 4896,
       "brier": 0.05684,
-      "logLoss": 0.18688,
+      "logLoss": 0.18682,
       "brierVsReference": [
-       -0.00055,
-       -0.00202,
-       0.00087
+       -0.00052,
+       -0.00199,
+       0.00091
       ]
      }
     }
@@ -649,12 +649,12 @@
     "validation": {
      "playoffs": {
       "n": 3264,
-      "brier": 0.1198,
-      "logLoss": 0.36086,
+      "brier": 0.11981,
+      "logLoss": 0.36084,
       "brierVsReference": [
-       0.00021,
-       -0.00095,
-       0.00138
+       0.00023,
+       -0.00091,
+       0.00136
       ],
       "calibration": [
        {
@@ -668,154 +668,154 @@
         "lo": 0.02,
         "hi": 0.1,
         "n": 394,
-        "forecast": 0.0563,
+        "forecast": 0.0562,
         "happened": 0.0736
        },
        {
         "lo": 0.1,
         "hi": 0.25,
-        "n": 444,
-        "forecast": 0.173,
-        "happened": 0.2005
+        "n": 442,
+        "forecast": 0.1725,
+        "happened": 0.1991
        },
        {
         "lo": 0.25,
         "hi": 0.4,
-        "n": 358,
-        "forecast": 0.3203,
-        "happened": 0.3464
+        "n": 364,
+        "forecast": 0.3205,
+        "happened": 0.3462
        },
        {
         "lo": 0.4,
         "hi": 0.6,
-        "n": 407,
-        "forecast": 0.4972,
-        "happened": 0.457
+        "n": 404,
+        "forecast": 0.4986,
+        "happened": 0.4604
        },
        {
         "lo": 0.6,
         "hi": 0.75,
-        "n": 298,
-        "forecast": 0.6725,
-        "happened": 0.6141
+        "n": 293,
+        "forecast": 0.6717,
+        "happened": 0.6075
        },
        {
         "lo": 0.75,
         "hi": 0.9,
-        "n": 239,
-        "forecast": 0.8214,
-        "happened": 0.8494
+        "n": 245,
+        "forecast": 0.8212,
+        "happened": 0.8531
        },
        {
         "lo": 0.9,
         "hi": 0.98,
-        "n": 170,
-        "forecast": 0.9422,
-        "happened": 0.9353
+        "n": 165,
+        "forecast": 0.9424,
+        "happened": 0.9333
        },
        {
         "lo": 0.98,
         "hi": 1.0,
-        "n": 284,
-        "forecast": 0.9968,
+        "n": 287,
+        "forecast": 0.9967,
         "happened": 1.0
        }
       ],
       "byStage": {
-       "before week 1": 0.20231,
-       "after weeks 1-4": 0.17336,
-       "after weeks 5-9": 0.12891,
-       "after weeks 10-13": 0.08967,
-       "after week 14 on": 0.04587
+       "before week 1": 0.20252,
+       "after weeks 1-4": 0.17339,
+       "after weeks 5-9": 0.12887,
+       "after weeks 10-13": 0.08966,
+       "after week 14 on": 0.04591
       }
      },
      "division": {
       "n": 3264,
-      "brier": 0.08972,
-      "logLoss": 0.28079,
+      "brier": 0.08971,
+      "logLoss": 0.28089,
       "brierVsReference": [
-       -0.00048,
-       -0.00162,
-       0.0009
+       -0.00052,
+       -0.00161,
+       0.00081
       ]
      },
      "bye": {
       "n": 3264,
-      "brier": 0.0556,
-      "logLoss": 0.17676,
+      "brier": 0.05569,
+      "logLoss": 0.17699,
       "brierVsReference": [
-       -0.00032,
-       -0.00124,
-       0.00066
+       -0.0003,
+       -0.0012,
+       0.00065
       ]
      }
     },
     "test": {
      "playoffs": {
       "n": 2880,
-      "brier": 0.14048,
-      "logLoss": 0.41736,
+      "brier": 0.14038,
+      "logLoss": 0.41712,
       "brierVsReference": [
-       0.00218,
-       0.00065,
-       0.00371
+       0.00219,
+       0.0007,
+       0.0037
       ],
       "calibration": [
        {
         "lo": 0,
         "hi": 0.02,
-        "n": 515,
+        "n": 516,
         "forecast": 0.0035,
         "happened": 0.0
        },
        {
         "lo": 0.02,
         "hi": 0.1,
-        "n": 302,
-        "forecast": 0.0555,
-        "happened": 0.1093
+        "n": 299,
+        "forecast": 0.0552,
+        "happened": 0.107
        },
        {
         "lo": 0.1,
         "hi": 0.25,
-        "n": 349,
-        "forecast": 0.1735,
-        "happened": 0.2607
+        "n": 354,
+        "forecast": 0.1736,
+        "happened": 0.2627
        },
        {
         "lo": 0.25,
         "hi": 0.4,
-        "n": 312,
-        "forecast": 0.3242,
-        "happened": 0.3622
+        "n": 307,
+        "forecast": 0.3243,
+        "happened": 0.3616
        },
        {
         "lo": 0.4,
         "hi": 0.6,
-        "n": 350,
-        "forecast": 0.5032,
-        "happened": 0.4914
+        "n": 352,
+        "forecast": 0.5026,
+        "happened": 0.4972
        },
        {
         "lo": 0.6,
         "hi": 0.75,
-        "n": 273,
-        "forecast": 0.6726,
-        "happened": 0.6227
+        "n": 274,
+        "forecast": 0.673,
+        "happened": 0.6131
        },
        {
         "lo": 0.75,
         "hi": 0.9,
         "n": 267,
-        "forecast": 0.8272,
+        "forecast": 0.8279,
         "happened": 0.7228
        },
        {
         "lo": 0.9,
         "hi": 0.98,
-        "n": 204,
-        "forecast": 0.943,
-        "happened": 0.8873
+        "n": 203,
+        "forecast": 0.9435,
+        "happened": 0.8916
        },
        {
         "lo": 0.98,
@@ -826,135 +826,135 @@
        }
       ],
       "byStage": {
-       "before week 1": 0.22387,
-       "after weeks 1-4": 0.19367,
-       "after weeks 5-9": 0.15001,
-       "after weeks 10-13": 0.1275,
-       "after week 14 on": 0.06749
+       "before week 1": 0.22415,
+       "after weeks 1-4": 0.1935,
+       "after weeks 5-9": 0.14988,
+       "after weeks 10-13": 0.12743,
+       "after week 14 on": 0.06741
       }
      },
      "division": {
       "n": 2880,
-      "brier": 0.11782,
-      "logLoss": 0.36488,
+      "brier": 0.11775,
+      "logLoss": 0.36452,
       "brierVsReference": [
        0.00156,
-       -0.00053,
-       0.00433
+       -0.00052,
+       0.00437
       ]
      },
      "bye": {
       "n": 2880,
-      "brier": 0.03811,
-      "logLoss": 0.12977,
+      "brier": 0.03816,
+      "logLoss": 0.12987,
       "brierVsReference": [
-       -0.00013,
-       -0.0008,
-       0.00041
+       -0.00014,
+       -0.00084,
+       0.00044
       ]
      }
     },
     "2006-2014 (overlaps the training seasons)": {
      "playoffs": {
       "n": 4896,
-      "brier": 0.12759,
-      "logLoss": 0.38484,
+      "brier": 0.12756,
+      "logLoss": 0.38476,
       "brierVsReference": [
        0.0006,
-       -0.00096,
-       0.00242
+       -0.00097,
+       0.0024
       ],
       "calibration": [
        {
         "lo": 0,
         "hi": 0.02,
-        "n": 1080,
-        "forecast": 0.003,
+        "n": 1081,
+        "forecast": 0.0029,
         "happened": 0.0056
        },
        {
         "lo": 0.02,
         "hi": 0.1,
-        "n": 562,
-        "forecast": 0.0554,
-        "happened": 0.1085
+        "n": 564,
+        "forecast": 0.0556,
+        "happened": 0.1082
        },
        {
         "lo": 0.1,
         "hi": 0.25,
-        "n": 642,
-        "forecast": 0.1701,
-        "happened": 0.2025
+        "n": 641,
+        "forecast": 0.1706,
+        "happened": 0.2044
        },
        {
         "lo": 0.25,
         "hi": 0.4,
         "n": 569,
-        "forecast": 0.324,
+        "forecast": 0.3245,
         "happened": 0.3286
        },
        {
         "lo": 0.4,
         "hi": 0.6,
-        "n": 653,
-        "forecast": 0.4957,
-        "happened": 0.4809
+        "n": 646,
+        "forecast": 0.4951,
+        "happened": 0.4752
        },
        {
         "lo": 0.6,
         "hi": 0.75,
-        "n": 383,
-        "forecast": 0.6726,
-        "happened": 0.6057
+        "n": 387,
+        "forecast": 0.6718,
+        "happened": 0.6124
        },
        {
         "lo": 0.75,
         "hi": 0.9,
-        "n": 378,
-        "forecast": 0.8289,
-        "happened": 0.7857
+        "n": 379,
+        "forecast": 0.8288,
+        "happened": 0.7863
        },
        {
         "lo": 0.9,
         "hi": 0.98,
-        "n": 255,
-        "forecast": 0.9434,
-        "happened": 0.9216
+        "n": 253,
+        "forecast": 0.9433,
+        "happened": 0.9209
        },
        {
         "lo": 0.98,
         "hi": 1.0,
-        "n": 374,
-        "forecast": 0.9971,
+        "n": 376,
+        "forecast": 0.997,
         "happened": 1.0
        }
       ],
       "byStage": {
-       "before week 1": 0.20321,
-       "after weeks 1-4": 0.17225,
-       "after weeks 5-9": 0.13191,
-       "after weeks 10-13": 0.10413,
-       "after week 14 on": 0.0669
+       "before week 1": 0.20315,
+       "after weeks 1-4": 0.17209,
+       "after weeks 5-9": 0.13188,
+       "after weeks 10-13": 0.10417,
+       "after week 14 on": 0.06695
       }
      },
      "division": {
       "n": 4896,
-      "brier": 0.09251,
-      "logLoss": 0.29027,
+      "brier": 0.09256,
+      "logLoss": 0.29044,
       "brierVsReference": [
-       -0.00026,
-       -0.00138,
-       0.00071
+       -0.00024,
+       -0.00134,
+       0.00073
       ]
      },
      "bye": {
       "n": 4896,
-      "brier": 0.05695,
-      "logLoss": 0.18743,
+      "brier": 0.05692,
+      "logLoss": 0.18729,
       "brierVsReference": [
        -0.00044,
        -0.0013,
-       0.00048
+       0.00047
       ]
      }
     }
@@ -969,8 +969,8 @@
     "validation": {
      "playoffs": {
       "n": 3264,
-      "brier": 0.11959,
-      "logLoss": 0.36071,
+      "brier": 0.11958,
+      "logLoss": 0.36072,
       "brierVsReference": [
        0.0,
        0.0,
@@ -981,57 +981,57 @@
         "lo": 0,
         "hi": 0.02,
         "n": 619,
-        "forecast": 0.003,
+        "forecast": 0.0029,
         "happened": 0.0
        },
        {
         "lo": 0.02,
         "hi": 0.1,
-        "n": 362,
-        "forecast": 0.0592,
-        "happened": 0.058
+        "n": 365,
+        "forecast": 0.0594,
+        "happened": 0.0575
        },
        {
         "lo": 0.1,
         "hi": 0.25,
-        "n": 471,
-        "forecast": 0.1728,
-        "happened": 0.1762
+        "n": 470,
+        "forecast": 0.1733,
+        "happened": 0.1745
        },
        {
         "lo": 0.25,
         "hi": 0.4,
-        "n": 415,
-        "forecast": 0.3221,
-        "happened": 0.3301
+        "n": 412,
+        "forecast": 0.3219,
+        "happened": 0.335
        },
        {
         "lo": 0.4,
         "hi": 0.6,
-        "n": 460,
-        "forecast": 0.5001,
-        "happened": 0.4783
+        "n": 458,
+        "forecast": 0.4994,
+        "happened": 0.476
        },
        {
         "lo": 0.6,
         "hi": 0.75,
-        "n": 288,
-        "forecast": 0.6702,
-        "happened": 0.6528
+        "n": 289,
+        "forecast": 0.6692,
+        "happened": 0.6505
        },
        {
         "lo": 0.75,
         "hi": 0.9,
-        "n": 234,
-        "forecast": 0.8181,
-        "happened": 0.8547
+        "n": 237,
+        "forecast": 0.8182,
+        "happened": 0.8565
        },
        {
         "lo": 0.9,
         "hi": 0.98,
-        "n": 156,
-        "forecast": 0.9422,
-        "happened": 0.9615
+        "n": 155,
+        "forecast": 0.943,
+        "happened": 0.9613
        },
        {
         "lo": 0.98,
@@ -1042,17 +1042,17 @@
        }
       ],
       "byStage": {
-       "before week 1": 0.20357,
-       "after weeks 1-4": 0.17262,
-       "after weeks 5-9": 0.12905,
-       "after weeks 10-13": 0.08902,
+       "before week 1": 0.20366,
+       "after weeks 1-4": 0.17255,
+       "after weeks 5-9": 0.12906,
+       "after weeks 10-13": 0.08903,
        "after week 14 on": 0.04589
       }
      },
      "division": {
       "n": 3264,
-      "brier": 0.0902,
-      "logLoss": 0.2827,
+      "brier": 0.09023,
+      "logLoss": 0.28286,
       "brierVsReference": [
        0.0,
        0.0,
@@ -1061,8 +1061,8 @@
      },
      "bye": {
       "n": 3264,
-      "brier": 0.05593,
-      "logLoss": 0.17813,
+      "brier": 0.05599,
+      "logLoss": 0.17827,
       "brierVsReference": [
        0.0,
        0.0,
@@ -1073,8 +1073,8 @@
     "test": {
      "playoffs": {
       "n": 2880,
-      "brier": 0.13829,
-      "logLoss": 0.40979,
+      "brier": 0.13819,
+      "logLoss": 0.40947,
       "brierVsReference": [
        0.0,
        0.0,
@@ -1084,79 +1084,79 @@
        {
         "lo": 0,
         "hi": 0.02,
-        "n": 449,
+        "n": 450,
         "forecast": 0.0032,
         "happened": 0.0
        },
        {
         "lo": 0.02,
         "hi": 0.1,
-        "n": 288,
-        "forecast": 0.0528,
-        "happened": 0.0556
+        "n": 289,
+        "forecast": 0.0531,
+        "happened": 0.0588
        },
        {
         "lo": 0.1,
         "hi": 0.25,
-        "n": 381,
-        "forecast": 0.1731,
-        "happened": 0.252
+        "n": 378,
+        "forecast": 0.1732,
+        "happened": 0.2487
        },
        {
         "lo": 0.25,
         "hi": 0.4,
-        "n": 336,
-        "forecast": 0.3248,
-        "happened": 0.3512
+        "n": 337,
+        "forecast": 0.3243,
+        "happened": 0.3561
        },
        {
         "lo": 0.4,
         "hi": 0.6,
-        "n": 419,
-        "forecast": 0.5024,
-        "happened": 0.4916
+        "n": 416,
+        "forecast": 0.5017,
+        "happened": 0.4832
        },
        {
         "lo": 0.6,
         "hi": 0.75,
-        "n": 281,
-        "forecast": 0.6735,
-        "happened": 0.6512
+        "n": 284,
+        "forecast": 0.673,
+        "happened": 0.6514
        },
        {
         "lo": 0.75,
         "hi": 0.9,
         "n": 260,
-        "forecast": 0.8261,
-        "happened": 0.7423
+        "forecast": 0.8262,
+        "happened": 0.75
        },
        {
         "lo": 0.9,
         "hi": 0.98,
-        "n": 205,
-        "forecast": 0.9443,
-        "happened": 0.9122
+        "n": 206,
+        "forecast": 0.9447,
+        "happened": 0.9126
        },
        {
         "lo": 0.98,
         "hi": 1.0,
-        "n": 261,
-        "forecast": 0.9967,
+        "n": 260,
+        "forecast": 0.9969,
         "happened": 1.0
        }
       ],
       "byStage": {
-       "before week 1": 0.22361,
-       "after weeks 1-4": 0.1906,
+       "before week 1": 0.22352,
+       "after weeks 1-4": 0.1904,
        "after weeks 5-9": 0.14734,
-       "after weeks 10-13": 0.12462,
-       "after week 14 on": 0.06702
+       "after weeks 10-13": 0.1245,
+       "after week 14 on": 0.06692
       }
      },
      "division": {
       "n": 2880,
-      "brier": 0.11627,
-      "logLoss": 0.3566,
+      "brier": 0.11619,
+      "logLoss": 0.35622,
       "brierVsReference": [
        0.0,
        0.0,
@@ -1165,8 +1165,8 @@
      },
      "bye": {
       "n": 2880,
-      "brier": 0.03824,
-      "logLoss": 0.1309,
+      "brier": 0.03829,
+      "logLoss": 0.131,
       "brierVsReference": [
        0.0,
        0.0,
@@ -1177,8 +1177,8 @@
     "2006-2014 (overlaps the training seasons)": {
      "playoffs": {
       "n": 4896,
-      "brier": 0.12699,
-      "logLoss": 0.38236,
+      "brier": 0.12695,
+      "logLoss": 0.38231,
       "brierVsReference": [
        0.0,
        0.0,
@@ -1188,79 +1188,79 @@
        {
         "lo": 0,
         "hi": 0.02,
-        "n": 983,
-        "forecast": 0.0031,
+        "n": 987,
+        "forecast": 0.0032,
         "happened": 0.002
        },
        {
         "lo": 0.02,
         "hi": 0.1,
-        "n": 541,
-        "forecast": 0.0552,
-        "happened": 0.0813
+        "n": 538,
+        "forecast": 0.0554,
+        "happened": 0.0818
        },
        {
         "lo": 0.1,
         "hi": 0.25,
-        "n": 689,
-        "forecast": 0.1705,
-        "happened": 0.1959
+        "n": 687,
+        "forecast": 0.1704,
+        "happened": 0.1936
        },
        {
         "lo": 0.25,
         "hi": 0.4,
-        "n": 633,
-        "forecast": 0.3254,
-        "happened": 0.3207
+        "n": 637,
+        "forecast": 0.3256,
+        "happened": 0.3218
        },
        {
         "lo": 0.4,
         "hi": 0.6,
-        "n": 724,
-        "forecast": 0.4957,
-        "happened": 0.4848
+        "n": 721,
+        "forecast": 0.496,
+        "happened": 0.4882
        },
        {
         "lo": 0.6,
         "hi": 0.75,
-        "n": 391,
+        "n": 390,
         "forecast": 0.6726,
-        "happened": 0.6368
+        "happened": 0.6308
        },
        {
         "lo": 0.75,
         "hi": 0.9,
         "n": 365,
-        "forecast": 0.8264,
-        "happened": 0.811
+        "forecast": 0.8263,
+        "happened": 0.8137
        },
        {
         "lo": 0.9,
         "hi": 0.98,
         "n": 220,
-        "forecast": 0.9421,
+        "forecast": 0.9419,
         "happened": 0.9364
        },
        {
         "lo": 0.98,
         "hi": 1.0,
-        "n": 350,
+        "n": 351,
         "forecast": 0.9968,
         "happened": 1.0
        }
       ],
       "byStage": {
-       "before week 1": 0.20331,
-       "after weeks 1-4": 0.17109,
-       "after weeks 5-9": 0.13159,
-       "after weeks 10-13": 0.10351,
-       "after week 14 on": 0.06637
+       "before week 1": 0.20322,
+       "after weeks 1-4": 0.17095,
+       "after weeks 5-9": 0.13153,
+       "after weeks 10-13": 0.10356,
+       "after week 14 on": 0.06645
       }
      },
      "division": {
       "n": 4896,
-      "brier": 0.09277,
-      "logLoss": 0.29112,
+      "brier": 0.0928,
+      "logLoss": 0.29128,
       "brierVsReference": [
        0.0,
        0.0,
@@ -1269,8 +1269,8 @@
      },
      "bye": {
       "n": 4896,
-      "brier": 0.05739,
-      "logLoss": 0.18874,
+      "brier": 0.05736,
+      "logLoss": 0.18856,
       "brierVsReference": [
        0.0,
        0.0,
@@ -1290,102 +1290,102 @@
      "playoffs": {
       "n": 3264,
       "brier": 0.1198,
-      "logLoss": 0.36259,
+      "logLoss": 0.36256,
       "brierVsReference": [
        0.00021,
-       -0.00082,
-       0.00125
+       -0.00085,
+       0.00128
       ],
       "calibration": [
        {
         "lo": 0,
         "hi": 0.02,
-        "n": 568,
+        "n": 571,
         "forecast": 0.0029,
         "happened": 0.0
        },
        {
         "lo": 0.02,
         "hi": 0.1,
-        "n": 331,
-        "forecast": 0.0578,
-        "happened": 0.0393
+        "n": 330,
+        "forecast": 0.0582,
+        "happened": 0.0394
        },
        {
         "lo": 0.1,
         "hi": 0.25,
-        "n": 505,
-        "forecast": 0.1723,
-        "happened": 0.1564
+        "n": 501,
+        "forecast": 0.1719,
+        "happened": 0.1557
        },
        {
         "lo": 0.25,
         "hi": 0.4,
         "n": 458,
-        "forecast": 0.3237,
-        "happened": 0.3231
+        "forecast": 0.3227,
+        "happened": 0.3188
        },
        {
         "lo": 0.4,
         "hi": 0.6,
-        "n": 513,
-        "forecast": 0.5,
-        "happened": 0.4854
+        "n": 516,
+        "forecast": 0.4999,
+        "happened": 0.4864
        },
        {
         "lo": 0.6,
         "hi": 0.75,
-        "n": 297,
-        "forecast": 0.6723,
-        "happened": 0.6869
+        "n": 295,
+        "forecast": 0.6726,
+        "happened": 0.6915
        },
        {
         "lo": 0.75,
         "hi": 0.9,
-        "n": 207,
-        "forecast": 0.8224,
-        "happened": 0.8889
+        "n": 208,
+        "forecast": 0.8226,
+        "happened": 0.8894
        },
        {
         "lo": 0.9,
         "hi": 0.98,
-        "n": 145,
-        "forecast": 0.9407,
-        "happened": 0.9724
+        "n": 144,
+        "forecast": 0.9409,
+        "happened": 0.9722
        },
        {
         "lo": 0.98,
         "hi": 1.0,
-        "n": 240,
+        "n": 241,
         "forecast": 0.9968,
         "happened": 1.0
        }
       ],
       "byStage": {
-       "before week 1": 0.20404,
-       "after weeks 1-4": 0.17283,
-       "after weeks 5-9": 0.12957,
-       "after weeks 10-13": 0.08885,
-       "after week 14 on": 0.04601
+       "before week 1": 0.2043,
+       "after weeks 1-4": 0.17291,
+       "after weeks 5-9": 0.12947,
+       "after weeks 10-13": 0.0888,
+       "after week 14 on": 0.04602
       }
      },
      "division": {
       "n": 3264,
       "brier": 0.09121,
-      "logLoss": 0.28652,
+      "logLoss": 0.28657,
       "brierVsReference": [
-       0.00101,
-       -0.00014,
-       0.00192
+       0.00098,
+       -0.00019,
+       0.00193
       ]
      },
      "bye": {
       "n": 3264,
-      "brier": 0.05635,
-      "logLoss": 0.1799,
+      "brier": 0.0564,
+      "logLoss": 0.17998,
       "brierVsReference": [
-       0.00042,
-       -0.00051,
+       0.00041,
+       -0.00052,
        0.00132
       ]
      }
@@ -1393,208 +1393,208 @@
     "test": {
      "playoffs": {
       "n": 2880,
-      "brier": 0.13737,
-      "logLoss": 0.40745,
+      "brier": 0.13728,
+      "logLoss": 0.40719,
       "brierVsReference": [
-       -0.00092,
-       -0.00241,
+       -0.00091,
+       -0.0024,
        0.00057
       ],
       "calibration": [
        {
         "lo": 0,
         "hi": 0.02,
-        "n": 402,
+        "n": 404,
         "forecast": 0.003,
         "happened": 0.0
        },
        {
         "lo": 0.02,
         "hi": 0.1,
-        "n": 290,
-        "forecast": 0.0556,
-        "happened": 0.0379
+        "n": 288,
+        "forecast": 0.0555,
+        "happened": 0.0382
        },
        {
         "lo": 0.1,
         "hi": 0.25,
-        "n": 364,
-        "forecast": 0.1739,
-        "happened": 0.228
+        "n": 367,
+        "forecast": 0.1743,
+        "happened": 0.2343
        },
        {
         "lo": 0.25,
         "hi": 0.4,
-        "n": 381,
+        "n": 377,
         "forecast": 0.323,
-        "happened": 0.3438
+        "happened": 0.3369
        },
        {
         "lo": 0.4,
         "hi": 0.6,
-        "n": 468,
-        "forecast": 0.5007,
-        "happened": 0.4936
+        "n": 463,
+        "forecast": 0.4993,
+        "happened": 0.4946
        },
        {
         "lo": 0.6,
         "hi": 0.75,
-        "n": 301,
-        "forecast": 0.6732,
-        "happened": 0.6545
+        "n": 303,
+        "forecast": 0.6712,
+        "happened": 0.6535
        },
        {
         "lo": 0.75,
         "hi": 0.9,
-        "n": 248,
-        "forecast": 0.8269,
-        "happened": 0.7944
+        "n": 252,
+        "forecast": 0.826,
+        "happened": 0.7897
        },
        {
         "lo": 0.9,
         "hi": 0.98,
         "n": 191,
-        "forecast": 0.9422,
+        "forecast": 0.9425,
         "happened": 0.9162
        },
        {
         "lo": 0.98,
         "hi": 1.0,
         "n": 235,
-        "forecast": 0.9971,
+        "forecast": 0.9972,
         "happened": 1.0
        }
       ],
       "byStage": {
-       "before week 1": 0.22271,
-       "after weeks 1-4": 0.1903,
-       "after weeks 5-9": 0.14652,
-       "after weeks 10-13": 0.12236,
-       "after week 14 on": 0.06668
+       "before week 1": 0.22242,
+       "after weeks 1-4": 0.19018,
+       "after weeks 5-9": 0.14647,
+       "after weeks 10-13": 0.12226,
+       "after week 14 on": 0.06663
       }
      },
      "division": {
       "n": 2880,
-      "brier": 0.11537,
-      "logLoss": 0.35296,
+      "brier": 0.11531,
+      "logLoss": 0.35269,
       "brierVsReference": [
-       -0.0009,
-       -0.00348,
-       0.0011
+       -0.00088,
+       -0.00347,
+       0.00113
       ]
      },
      "bye": {
       "n": 2880,
-      "brier": 0.0383,
+      "brier": 0.03834,
       "logLoss": 0.13195,
       "brierVsReference": [
-       6e-05,
+       5e-05,
        -0.00041,
-       0.00054
+       0.0005
       ]
      }
     },
     "2006-2014 (overlaps the training seasons)": {
      "playoffs": {
       "n": 4896,
-      "brier": 0.12692,
-      "logLoss": 0.38259,
+      "brier": 0.12688,
+      "logLoss": 0.3825,
       "brierVsReference": [
-       -6e-05,
-       -0.0016,
-       0.00132
+       -7e-05,
+       -0.00162,
+       0.0013
       ],
       "calibration": [
        {
         "lo": 0,
         "hi": 0.02,
-        "n": 891,
+        "n": 893,
         "forecast": 0.0029,
         "happened": 0.0011
        },
        {
         "lo": 0.02,
         "hi": 0.1,
-        "n": 537,
-        "forecast": 0.055,
-        "happened": 0.0633
+        "n": 534,
+        "forecast": 0.0548,
+        "happened": 0.0618
        },
        {
         "lo": 0.1,
         "hi": 0.25,
-        "n": 721,
-        "forecast": 0.1721,
-        "happened": 0.1803
+        "n": 718,
+        "forecast": 0.1714,
+        "happened": 0.1783
        },
        {
         "lo": 0.25,
         "hi": 0.4,
-        "n": 681,
-        "forecast": 0.3263,
-        "happened": 0.3113
+        "n": 686,
+        "forecast": 0.3259,
+        "happened": 0.3149
        },
        {
         "lo": 0.4,
         "hi": 0.6,
-        "n": 796,
-        "forecast": 0.4933,
-        "happened": 0.4874
+        "n": 793,
+        "forecast": 0.4931,
+        "happened": 0.4855
        },
        {
         "lo": 0.6,
         "hi": 0.75,
         "n": 396,
-        "forecast": 0.6712,
+        "forecast": 0.6707,
         "happened": 0.6894
        },
        {
         "lo": 0.75,
         "hi": 0.9,
-        "n": 360,
+        "n": 362,
         "forecast": 0.8244,
-        "happened": 0.8056
+        "happened": 0.8066
        },
        {
         "lo": 0.9,
         "hi": 0.98,
-        "n": 195,
-        "forecast": 0.9452,
-        "happened": 0.9692
+        "n": 198,
+        "forecast": 0.9459,
+        "happened": 0.9697
        },
        {
         "lo": 0.98,
         "hi": 1.0,
-        "n": 319,
-        "forecast": 0.9969,
+        "n": 316,
+        "forecast": 0.9971,
         "happened": 1.0
        }
       ],
       "byStage": {
-       "before week 1": 0.20437,
-       "after weeks 1-4": 0.17128,
-       "after weeks 5-9": 0.13181,
-       "after weeks 10-13": 0.10289,
-       "after week 14 on": 0.06585
+       "before week 1": 0.20424,
+       "after weeks 1-4": 0.1712,
+       "after weeks 5-9": 0.13172,
+       "after weeks 10-13": 0.10292,
+       "after week 14 on": 0.06589
       }
      },
      "division": {
       "n": 4896,
-      "brier": 0.09332,
-      "logLoss": 0.29335,
+      "brier": 0.09336,
+      "logLoss": 0.29344,
       "brierVsReference": [
-       0.00055,
-       -0.00016,
-       0.0014
+       0.00056,
+       -0.00017,
+       0.00141
       ]
      },
      "bye": {
       "n": 4896,
-      "brier": 0.05804,
-      "logLoss": 0.19091,
+      "brier": 0.05798,
+      "logLoss": 0.19067,
       "brierVsReference": [
-       0.00065,
-       -1e-05,
-       0.00129
+       0.00062,
+       -6e-05,
+       0.00127
       ]
      }
     }
@@ -1609,18 +1609,18 @@
     "validation": {
      "playoffs": {
       "n": 3264,
-      "brier": 0.12067,
-      "logLoss": 0.36663,
+      "brier": 0.12063,
+      "logLoss": 0.36651,
       "brierVsReference": [
-       0.00108,
-       -0.00108,
-       0.00323
+       0.00105,
+       -0.00119,
+       0.00328
       ],
       "calibration": [
        {
         "lo": 0,
         "hi": 0.02,
-        "n": 524,
+        "n": 525,
         "forecast": 0.0028,
         "happened": 0.0
        },
@@ -1628,201 +1628,201 @@
         "lo": 0.02,
         "hi": 0.1,
         "n": 293,
-        "forecast": 0.0564,
-        "happened": 0.0068
+        "forecast": 0.0563,
+        "happened": 0.0102
        },
        {
         "lo": 0.1,
         "hi": 0.25,
-        "n": 527,
-        "forecast": 0.1721,
-        "happened": 0.1499
+        "n": 531,
+        "forecast": 0.1726,
+        "happened": 0.1469
        },
        {
         "lo": 0.25,
         "hi": 0.4,
-        "n": 513,
-        "forecast": 0.324,
-        "happened": 0.3099
+        "n": 506,
+        "forecast": 0.3243,
+        "happened": 0.3123
        },
        {
         "lo": 0.4,
         "hi": 0.6,
-        "n": 562,
-        "forecast": 0.4974,
-        "happened": 0.4929
+        "n": 563,
+        "forecast": 0.497,
+        "happened": 0.492
        },
        {
         "lo": 0.6,
         "hi": 0.75,
-        "n": 299,
-        "forecast": 0.6702,
-        "happened": 0.7291
+        "n": 297,
+        "forecast": 0.6697,
+        "happened": 0.7273
        },
        {
         "lo": 0.75,
         "hi": 0.9,
-        "n": 199,
-        "forecast": 0.8252,
-        "happened": 0.8995
+        "n": 202,
+        "forecast": 0.8248,
+        "happened": 0.901
        },
        {
         "lo": 0.9,
         "hi": 0.98,
         "n": 121,
-        "forecast": 0.9395,
+        "forecast": 0.9399,
         "happened": 0.9752
        },
        {
         "lo": 0.98,
         "hi": 1.0,
         "n": 226,
-        "forecast": 0.9965,
+        "forecast": 0.9966,
         "happened": 1.0
        }
       ],
       "byStage": {
-       "before week 1": 0.20624,
-       "after weeks 1-4": 0.17395,
-       "after weeks 5-9": 0.13109,
-       "after weeks 10-13": 0.08882,
+       "before week 1": 0.20634,
+       "after weeks 1-4": 0.17396,
+       "after weeks 5-9": 0.13098,
+       "after weeks 10-13": 0.08879,
        "after week 14 on": 0.04617
       }
      },
      "division": {
       "n": 3264,
-      "brier": 0.09289,
-      "logLoss": 0.29256,
+      "brier": 0.09283,
+      "logLoss": 0.29241,
       "brierVsReference": [
-       0.00269,
-       0.00045,
-       0.00447
+       0.00259,
+       0.00035,
+       0.00441
       ]
      },
      "bye": {
       "n": 3264,
-      "brier": 0.05707,
-      "logLoss": 0.18294,
+      "brier": 0.05711,
+      "logLoss": 0.18304,
       "brierVsReference": [
-       0.00114,
-       -0.00048,
-       0.0028
+       0.00113,
+       -0.00049,
+       0.00277
       ]
      }
     },
     "test": {
      "playoffs": {
       "n": 2880,
-      "brier": 0.13731,
-      "logLoss": 0.40803,
+      "brier": 0.13723,
+      "logLoss": 0.40779,
       "brierVsReference": [
-       -0.00098,
-       -0.00412,
-       0.00216
+       -0.00096,
+       -0.00408,
+       0.00215
       ],
       "calibration": [
        {
         "lo": 0,
         "hi": 0.02,
-        "n": 367,
-        "forecast": 0.0029,
+        "n": 366,
+        "forecast": 0.0028,
         "happened": 0.0
        },
        {
         "lo": 0.02,
         "hi": 0.1,
-        "n": 267,
-        "forecast": 0.0584,
-        "happened": 0.0187
+        "n": 272,
+        "forecast": 0.0586,
+        "happened": 0.0184
        },
        {
         "lo": 0.1,
         "hi": 0.25,
-        "n": 375,
-        "forecast": 0.1766,
-        "happened": 0.1973
+        "n": 371,
+        "forecast": 0.1771,
+        "happened": 0.2022
        },
        {
         "lo": 0.25,
         "hi": 0.4,
-        "n": 406,
-        "forecast": 0.3255,
-        "happened": 0.3448
+        "n": 404,
+        "forecast": 0.3248,
+        "happened": 0.3441
        },
        {
         "lo": 0.4,
         "hi": 0.6,
         "n": 524,
-        "forecast": 0.4979,
+        "forecast": 0.4972,
         "happened": 0.4924
        },
        {
         "lo": 0.6,
         "hi": 0.75,
-        "n": 306,
-        "forecast": 0.6685,
-        "happened": 0.6667
+        "n": 308,
+        "forecast": 0.6683,
+        "happened": 0.6623
        },
        {
         "lo": 0.75,
         "hi": 0.9,
         "n": 261,
-        "forecast": 0.8247,
+        "forecast": 0.8253,
         "happened": 0.8161
        },
        {
         "lo": 0.9,
         "hi": 0.98,
-        "n": 163,
-        "forecast": 0.9433,
-        "happened": 0.9509
+        "n": 162,
+        "forecast": 0.9434,
+        "happened": 0.9506
        },
        {
         "lo": 0.98,
         "hi": 1.0,
-        "n": 211,
-        "forecast": 0.9978,
+        "n": 212,
+        "forecast": 0.9977,
         "happened": 1.0
        }
       ],
       "byStage": {
-       "before week 1": 0.22454,
-       "after weeks 1-4": 0.19127,
-       "after weeks 5-9": 0.14683,
-       "after weeks 10-13": 0.12049,
-       "after week 14 on": 0.06647
+       "before week 1": 0.22428,
+       "after weeks 1-4": 0.19114,
+       "after weeks 5-9": 0.1468,
+       "after weeks 10-13": 0.12039,
+       "after week 14 on": 0.06643
       }
      },
      "division": {
       "n": 2880,
-      "brier": 0.11491,
-      "logLoss": 0.35121,
+      "brier": 0.11488,
+      "logLoss": 0.35114,
       "brierVsReference": [
-       -0.00136,
-       -0.0063,
-       0.00228
+       -0.0013,
+       -0.0062,
+       0.00236
       ]
      },
      "bye": {
       "n": 2880,
-      "brier": 0.03845,
-      "logLoss": 0.13331,
+      "brier": 0.03848,
+      "logLoss": 0.13334,
       "brierVsReference": [
-       0.00021,
+       0.00019,
        -0.00074,
-       0.00116
+       0.00112
       ]
      }
     },
     "2006-2014 (overlaps the training seasons)": {
      "playoffs": {
       "n": 4896,
-      "brier": 0.12755,
-      "logLoss": 0.38534,
+      "brier": 0.1275,
+      "logLoss": 0.38521,
       "brierVsReference": [
-       0.00056,
-       -0.00262,
-       0.00335
+       0.00054,
+       -0.00266,
+       0.00332
       ],
       "calibration": [
        {
@@ -1835,406 +1835,86 @@
        {
         "lo": 0.02,
         "hi": 0.1,
-        "n": 500,
-        "forecast": 0.0562,
-        "happened": 0.05
+        "n": 504,
+        "forecast": 0.0561,
+        "happened": 0.0496
        },
        {
         "lo": 0.1,
         "hi": 0.25,
-        "n": 759,
-        "forecast": 0.1737,
-        "happened": 0.1634
+        "n": 760,
+        "forecast": 0.1743,
+        "happened": 0.1632
        },
        {
         "lo": 0.25,
         "hi": 0.4,
-        "n": 746,
-        "forecast": 0.3275,
-        "happened": 0.3016
+        "n": 742,
+        "forecast": 0.328,
+        "happened": 0.3019
        },
        {
         "lo": 0.4,
         "hi": 0.6,
-        "n": 855,
-        "forecast": 0.4908,
-        "happened": 0.4971
+        "n": 858,
+        "forecast": 0.4916,
+        "happened": 0.4977
        },
        {
         "lo": 0.6,
         "hi": 0.75,
-        "n": 404,
-        "forecast": 0.6669,
-        "happened": 0.6881
+        "n": 397,
+        "forecast": 0.6674,
+        "happened": 0.6927
        },
        {
         "lo": 0.75,
         "hi": 0.9,
         "n": 337,
-        "forecast": 0.8177,
-        "happened": 0.8516
+        "forecast": 0.8167,
+        "happened": 0.8487
        },
        {
         "lo": 0.9,
         "hi": 0.98,
-        "n": 191,
-        "forecast": 0.9441,
-        "happened": 0.9738
-       },
-       {
-        "lo": 0.98,
-        "hi": 1.0,
-        "n": 285,
-        "forecast": 0.9978,
-        "happened": 1.0
-       }
-      ],
-      "byStage": {
-       "before week 1": 0.20582,
-       "after weeks 1-4": 0.17289,
-       "after weeks 5-9": 0.13276,
-       "after weeks 10-13": 0.10245,
-       "after week 14 on": 0.06579
-      }
-     },
-     "division": {
-      "n": 4896,
-      "brier": 0.09447,
-      "logLoss": 0.29751,
-      "brierVsReference": [
-       0.0017,
-       0.00018,
-       0.00345
-      ]
-     },
-     "bye": {
-      "n": 4896,
-      "brier": 0.05886,
-      "logLoss": 0.19372,
-      "brierVsReference": [
-       0.00146,
-       8e-05,
-       0.00275
-      ]
-     }
-    }
-   }
-  },
-  {
-   "file": "independent-0.json",
-   "mode": "independent",
-   "sigma": 0,
-   "sims": 2000,
-   "periods": {
-    "validation": {
-     "playoffs": {
-      "n": 3264,
-      "brier": 0.12523,
-      "logLoss": 0.37549,
-      "brierVsReference": [
-       0.00564,
-       0.00189,
-       0.0106
-      ],
-      "calibration": [
-       {
-        "lo": 0,
-        "hi": 0.02,
-        "n": 680,
-        "forecast": 0.0032,
-        "happened": 0.0015
-       },
-       {
-        "lo": 0.02,
-        "hi": 0.1,
-        "n": 414,
-        "forecast": 0.0559,
-        "happened": 0.0821
-       },
-       {
-        "lo": 0.1,
-        "hi": 0.25,
-        "n": 450,
-        "forecast": 0.1716,
-        "happened": 0.2378
-       },
-       {
-        "lo": 0.25,
-        "hi": 0.4,
-        "n": 333,
-        "forecast": 0.3212,
-        "happened": 0.3514
-       },
-       {
-        "lo": 0.4,
-        "hi": 0.6,
-        "n": 376,
-        "forecast": 0.4977,
-        "happened": 0.4521
-       },
-       {
-        "lo": 0.6,
-        "hi": 0.75,
-        "n": 271,
-        "forecast": 0.6687,
-        "happened": 0.5867
-       },
-       {
-        "lo": 0.75,
-        "hi": 0.9,
-        "n": 273,
-        "forecast": 0.8206,
-        "happened": 0.7912
-       },
-       {
-        "lo": 0.9,
-        "hi": 0.98,
-        "n": 181,
-        "forecast": 0.9452,
-        "happened": 0.9282
+        "n": 193,
+        "forecast": 0.9436,
+        "happened": 0.9741
        },
        {
         "lo": 0.98,
         "hi": 1.0,
         "n": 286,
-        "forecast": 0.9968,
+        "forecast": 0.9977,
         "happened": 1.0
        }
       ],
       "byStage": {
-       "before week 1": 0.22321,
-       "after weeks 1-4": 0.1831,
-       "after weeks 5-9": 0.13369,
-       "after weeks 10-13": 0.09112,
-       "after week 14 on": 0.04678
-      }
-     },
-     "division": {
-      "n": 3264,
-      "brier": 0.09232,
-      "logLoss": 0.28819,
-      "brierVsReference": [
-       0.00212,
-       -0.00131,
-       0.00555
-      ]
-     },
-     "bye": {
-      "n": 3264,
-      "brier": 0.05705,
-      "logLoss": 0.18283,
-      "brierVsReference": [
-       0.00112,
-       -0.00144,
-       0.00348
-      ]
-     }
-    },
-    "test": {
-     "playoffs": {
-      "n": 2880,
-      "brier": 0.13973,
-      "logLoss": 0.422,
-      "brierVsReference": [
-       0.00143,
-       -0.00265,
-       0.00552
-      ],
-      "calibration": [
-       {
-        "lo": 0,
-        "hi": 0.02,
-        "n": 518,
-        "forecast": 0.0034,
-        "happened": 0.0039
-       },
-       {
-        "lo": 0.02,
-        "hi": 0.1,
-        "n": 328,
-        "forecast": 0.0526,
-        "happened": 0.128
-       },
-       {
-        "lo": 0.1,
-        "hi": 0.25,
-        "n": 325,
-        "forecast": 0.1739,
-        "happened": 0.2308
-       },
-       {
-        "lo": 0.25,
-        "hi": 0.4,
-        "n": 314,
-        "forecast": 0.3226,
-        "happened": 0.3694
-       },
-       {
-        "lo": 0.4,
-        "hi": 0.6,
-        "n": 343,
-        "forecast": 0.4998,
-        "happened": 0.5073
-       },
-       {
-        "lo": 0.6,
-        "hi": 0.75,
-        "n": 246,
-        "forecast": 0.6725,
-        "happened": 0.6301
-       },
-       {
-        "lo": 0.75,
-        "hi": 0.9,
-        "n": 260,
-        "forecast": 0.8266,
-        "happened": 0.7346
-       },
-       {
-        "lo": 0.9,
-        "hi": 0.98,
-        "n": 240,
-        "forecast": 0.9439,
-        "happened": 0.8333
-       },
-       {
-        "lo": 0.98,
-        "hi": 1.0,
-        "n": 306,
-        "forecast": 0.9962,
-        "happened": 0.9967
-       }
-      ],
-      "byStage": {
-       "before week 1": 0.23732,
-       "after weeks 1-4": 0.19469,
-       "after weeks 5-9": 0.14496,
-       "after weeks 10-13": 0.12461,
-       "after week 14 on": 0.06895
-      }
-     },
-     "division": {
-      "n": 2880,
-      "brier": 0.12046,
-      "logLoss": 0.37461,
-      "brierVsReference": [
-       0.00419,
-       -0.00234,
-       0.00829
-      ]
-     },
-     "bye": {
-      "n": 2880,
-      "brier": 0.04001,
-      "logLoss": 0.13615,
-      "brierVsReference": [
-       0.00177,
-       -0.00075,
-       0.00495
-      ]
-     }
-    },
-    "2006-2014 (overlaps the training seasons)": {
-     "playoffs": {
-      "n": 4896,
-      "brier": 0.12821,
-      "logLoss": 0.38595,
-      "brierVsReference": [
-       0.00122,
-       -0.00205,
-       0.00484
-      ],
-      "calibration": [
-       {
-        "lo": 0,
-        "hi": 0.02,
-        "n": 1122,
-        "forecast": 0.0032,
-        "happened": 0.0071
-       },
-       {
-        "lo": 0.02,
-        "hi": 0.1,
-        "n": 566,
-        "forecast": 0.0554,
-        "happened": 0.0989
-       },
-       {
-        "lo": 0.1,
-        "hi": 0.25,
-        "n": 642,
-        "forecast": 0.1698,
-        "happened": 0.2227
-       },
-       {
-        "lo": 0.25,
-        "hi": 0.4,
-        "n": 521,
-        "forecast": 0.3227,
-        "happened": 0.357
-       },
-       {
-        "lo": 0.4,
-        "hi": 0.6,
-        "n": 616,
-        "forecast": 0.4979,
-        "happened": 0.4594
-       },
-       {
-        "lo": 0.6,
-        "hi": 0.75,
-        "n": 392,
-        "forecast": 0.6687,
-        "happened": 0.5791
-       },
-       {
-        "lo": 0.75,
-        "hi": 0.9,
-        "n": 379,
-        "forecast": 0.8286,
-        "happened": 0.7836
-       },
-       {
-        "lo": 0.9,
-        "hi": 0.98,
-        "n": 278,
-        "forecast": 0.9434,
-        "happened": 0.9209
-       },
-       {
-        "lo": 0.98,
-        "hi": 1.0,
-        "n": 380,
-        "forecast": 0.9969,
-        "happened": 1.0
-       }
-      ],
-      "byStage": {
-       "before week 1": 0.20869,
-       "after weeks 1-4": 0.17148,
-       "after weeks 5-9": 0.13251,
-       "after weeks 10-13": 0.10432,
-       "after week 14 on": 0.06836
+       "before week 1": 0.20583,
+       "after weeks 1-4": 0.17281,
+       "after weeks 5-9": 0.13266,
+       "after weeks 10-13": 0.1024,
+       "after week 14 on": 0.06582
       }
      },
      "division": {
       "n": 4896,
-      "brier": 0.09435,
-      "logLoss": 0.29652,
+      "brier": 0.09447,
+      "logLoss": 0.2975,
       "brierVsReference": [
-       0.00158,
-       -0.0019,
-       0.00494
+       0.00167,
+       0.00012,
+       0.00343
       ]
      },
      "bye": {
       "n": 4896,
-      "brier": 0.05635,
-      "logLoss": 0.18438,
+      "brier": 0.0588,
+      "logLoss": 0.1935,
       "brierVsReference": [
-       -0.00104,
-       -0.00371,
-       0.00162
+       0.00144,
+       4e-05,
+       0.00273
       ]
      }
     }
@@ -2252,9 +1932,9 @@
       "brier": 0.12347,
       "logLoss": 0.37061,
       "brierVsReference": [
-       0.00388,
-       0.00021,
-       0.00819
+       0.00389,
+       9e-05,
+       0.00826
       ],
       "calibration": [
        {
@@ -2326,17 +2006,17 @@
        "after weeks 1-4": 0.17879,
        "after weeks 5-9": 0.13359,
        "after weeks 10-13": 0.09022,
-       "after week 14 on": 0.04641
+       "after week 14 on": 0.04642
       }
      },
      "division": {
       "n": 3264,
       "brier": 0.09221,
-      "logLoss": 0.28804,
+      "logLoss": 0.28805,
       "brierVsReference": [
-       0.00202,
-       -0.00101,
-       0.00518
+       0.00198,
+       -0.00105,
+       0.00513
       ]
      },
      "bye": {
@@ -2344,9 +2024,9 @@
       "brier": 0.05714,
       "logLoss": 0.18272,
       "brierVsReference": [
-       0.00121,
-       -0.00124,
-       0.00354
+       0.00115,
+       -0.00133,
+       0.00349
       ]
      }
     },
@@ -2356,9 +2036,9 @@
       "brier": 0.13693,
       "logLoss": 0.40925,
       "brierVsReference": [
-       -0.00137,
-       -0.00481,
-       0.00235
+       -0.00127,
+       -0.00486,
+       0.00257
       ],
       "calibration": [
        {
@@ -2435,12 +2115,12 @@
      },
      "division": {
       "n": 2880,
-      "brier": 0.11759,
+      "brier": 0.11758,
       "logLoss": 0.3604,
       "brierVsReference": [
-       0.00132,
-       -0.00542,
-       0.00691
+       0.0014,
+       -0.00536,
+       0.007
       ]
      },
      "bye": {
@@ -2448,21 +2128,21 @@
       "brier": 0.03991,
       "logLoss": 0.13733,
       "brierVsReference": [
-       0.00167,
-       -0.00093,
-       0.00485
+       0.00162,
+       -0.00096,
+       0.00476
       ]
      }
     },
     "2006-2014 (overlaps the training seasons)": {
      "playoffs": {
       "n": 4896,
-      "brier": 0.12701,
+      "brier": 0.127,
       "logLoss": 0.38216,
       "brierVsReference": [
-       2e-05,
-       -0.00273,
-       0.00297
+       5e-05,
+       -0.0028,
+       0.00301
       ],
       "calibration": [
        {
@@ -2533,7 +2213,7 @@
        "before week 1": 0.20688,
        "after weeks 1-4": 0.16907,
        "after weeks 5-9": 0.13169,
-       "after weeks 10-13": 0.10348,
+       "after weeks 10-13": 0.10347,
        "after week 14 on": 0.06785
       }
      },
@@ -2542,19 +2222,19 @@
       "brier": 0.09434,
       "logLoss": 0.29583,
       "brierVsReference": [
-       0.00157,
-       -0.00056,
-       0.00373
+       0.00154,
+       -0.00052,
+       0.00363
       ]
      },
      "bye": {
       "n": 4896,
       "brier": 0.05689,
-      "logLoss": 0.18663,
+      "logLoss": 0.18664,
       "brierVsReference": [
-       -0.00051,
-       -0.00331,
-       0.00193
+       -0.00047,
+       -0.00328,
+       0.00198
       ]
      }
     }

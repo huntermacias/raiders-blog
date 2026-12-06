@@ -264,9 +264,11 @@ export type OwnGame = {
 	/** The team's chance at the goal after a win and after a loss, and each one's change from now. */
 	win: { p: number; delta: number }
 	loss: { p: number; delta: number }
-	/** Win minus loss: what the game is worth. */
+	/** What the game is worth: the gap between the chance after a win and after a loss, as a size (never negative). */
 	swing: number
-	/** The swing's lowest and highest value across refits of the model, or null. */
+	/** Which result raises the chance at the goal. A loss does for the draft goals. */
+	helps: "win" | "loss"
+	/** The swing's lowest and highest size across refits of the model, or null. */
 	range: [number, number] | null
 }
 
@@ -295,8 +297,9 @@ export function ownNextGame(data: RootingData, team: string, goal: Goal, skip: R
 		line: next.line,
 		win: { p: win, delta: win - base },
 		loss: { p: loss, delta: loss - base },
-		swing: win - loss,
-		range,
+		swing: Math.abs(win - loss),
+		helps: win >= loss ? "win" : "loss",
+		range: range && win < loss ? [-range[1], -range[0]] : range,
 	}
 }
 

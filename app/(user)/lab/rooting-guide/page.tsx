@@ -20,7 +20,9 @@ import { getGames, getSchedule } from "@/lib/playoffs/data"
 import { NFL_LEAGUE } from "@/lib/playoffs/season"
 import { PLAYOFFS_PATH, scenarioQuery } from "@/lib/playoffs/share"
 import { gameFactsFor } from "@/lib/rooting/facts"
-import { GOAL_INFO, pctText, pointsText } from "@/lib/rooting/guide"
+import { GOAL_INFO, draftOutlook, isDraftGoal, pctText, pointsText } from "@/lib/rooting/guide"
+import { getTieModel } from "@/lib/ratings/ties"
+import { getValidation, productionReplay } from "@/lib/ratings/validation"
 import { type BoardGame, settledGames } from "@/lib/rooting/live"
 import { ROOTING_PATH, SITE_URL, type RawQuery, canonicalFor, readQuery } from "@/lib/rooting/share"
 import { getRooting } from "@/lib/rooting/data"
@@ -137,6 +139,10 @@ export default async function RootingGuidePage(props: Props) {
 	const ranks = Object.fromEntries(Object.entries(unitTeams).map(([abbr, t]) => [abbr, { off: t.overall.off?.rank ?? null, def: t.overall.def?.rank ?? null }]))
 	const standings = tableRows({ data, schedule: games, goal: view.goal, settled: view.settled, ranks })
 	const model = getModel()
+	const draft = isDraftGoal(view.goal) ? draftOutlook(data, view.team) : null
+	const replay = productionReplay(getValidation(), model.sigma)
+	const periods = getValidation().periods
+	const tieModel = getTieModel()
 	const calibrationGap = Math.max(1, Math.round(100 * Math.max(...model.calibration.later.filter((b) => b.n >= 1000).map((b) => Math.abs(b.predicted - b.observed)))))
 	const jsonLd = {
 		"@context": "https://schema.org",
@@ -206,6 +212,42 @@ export default async function RootingGuidePage(props: Props) {
 				</div>
 
 				{view.status === "live" && view.own ? <NextGame own={view.own} nick={info.nick} team={view.team} goalPhrase={goalInfo.phrase} baseline={baseGoal?.baseline ?? 0} color={info.color} /> : null}
+
+				{draft && view.status === "live" ? (
+					<section aria-labelledby="draft-heading" className="rounded-2xl border border-lab-line bg-lab-surface p-4 sm:p-5">
+						<h2 id="draft-heading" className="m-0 font-serif text-xl font-bold">Where the {info.nick} would pick</h2>
+						<p className="m-0 mt-1 max-w-2xl text-sm text-lab-soft">
+							{draft.likeliest === null
+								? `The ${info.nick} make the playoffs in almost every simulated season, so their pick will come after the 18 teams that miss.`
+								: `If the season ended the way the simulations say, the ${info.nick}' own first-round slot would most often be No. ${draft.likeliest}, and between No. ${draft.low} and No. ${draft.high} in four seasons out of five where they miss the playoffs. This is the slot the record earns; a traded pick is not tracked.`}
+						</p>
+						{draft.likeliest !== null ? (
+							<table className="mt-3 w-full max-w-md border-collapse text-sm">
+								<caption className="sr-only">Chance of each draft slot for the {info.nick}</caption>
+								<thead>
+									<tr>
+										<th scope="col" className="border-b border-lab-line-strong py-1 text-left text-[11px] font-bold uppercase tracking-[0.1em] text-lab-muted">Pick</th>
+										<th scope="col" className="border-b border-lab-line-strong py-1 text-left text-[11px] font-bold uppercase tracking-[0.1em] text-lab-muted">Chance</th>
+									</tr>
+								</thead>
+								<tbody>
+									{draft.slots.filter((x) => x.p >= 0.01).map((x) => (
+										<tr key={x.pick}>
+											<th scope="row" className="border-b border-lab-line py-1 text-left font-normal tabular-nums">No. {x.pick}</th>
+											<td className="border-b border-lab-line py-1 tabular-nums">
+												<span className="inline-block h-2 rounded-sm align-middle" style={{ width: `${Math.max(2, Math.round(x.p * 400))}px`, background: info.color }} aria-hidden="true" /> {pctText(x.p)}
+											</td>
+										</tr>
+									))}
+									<tr>
+										<th scope="row" className="py-1 text-left font-normal">Playoff team (picks 19 or later)</th>
+										<td className="py-1 tabular-nums">{pctText(1 - draft.miss)}</td>
+									</tr>
+								</tbody>
+							</table>
+						) : null}
+					</section>
+				) : null}
 
 				{view.weekNote ? (
 					<p role="status" className="m-0 rounded-lg border border-lab-line bg-lab-tint px-4 py-3 text-sm text-lab-soft">
@@ -319,8 +361,8 @@ export default async function RootingGuidePage(props: Props) {
 						<PlayoffMachineLink href={machineHref} className="underline underline-offset-4">
 							Playoff Machine
 						</PlayoffMachineLink>
-						. In each simulated season it records who made the playoffs, who won each division and who took the No. 1 seed. A game&rsquo;s swing is the difference between your team&rsquo;s
-						chance in the seasons where one side won and in the seasons where the other did.
+						. In each simulated season it records who made the playoffs, who won each division, who took the No. 1 seed and the draft order of the teams that missed. A game&rsquo;s swing is the difference
+						between your team&rsquo;s chance in the seasons where one side won and in the seasons where the other did. Swings cannot be added together: each is measured with every other game left open.
 					</p>
 					<h2 className="mt-8 font-serif text-2xl font-bold">Swing and change from now are different things</h2>
 					<p className="mt-3 leading-relaxed text-lab-soft">
@@ -348,10 +390,27 @@ export default async function RootingGuidePage(props: Props) {
 						{data.exact ? " a sample of seasons would wobble; here every ending was counted, so there is none." : ` ${data.sims.toLocaleString("en-US")} seasons wobble from run to run: under half a point on a team's odds, and the margin shown on each game.`}
 						{data.range ? ` Separately, we replayed those same seasons under ${data.range.draws} refits of the model on resampled past seasons. The range shown beside a team's chance, and the range of each swing, is how far the answer moves when the model itself changes.` : ""}
 					</p>
+					{replay?.periods.validation.calibration && replay.periods.test.calibration ? (
+						<>
+							<h2 className="mt-8 font-serif text-2xl font-bold">Has it been right before?</h2>
+							<p className="mt-3 leading-relaxed text-lab-soft">
+								We replayed every season from 2006 to 2025 through this simulation, week by week, with only what was known at the time. From {periods.validation[0]} to {periods.validation[1]}, teams given a 10% to 25% chance of the
+								playoffs made it {Math.round(100 * replay.periods.validation.calibration[2].happened)}% of the time and teams given 75% to 90% made it {Math.round(100 * replay.periods.validation.calibration[6].happened)}%. From {periods.test[0]} to {periods.test[1]} it was
+								too confident in the middle: {Math.round(100 * replay.periods.test.calibration[2].happened)}% and {Math.round(100 * replay.periods.test.calibration[6].happened)}% for the same two groups. So a number in the middle of the range carries several points of doubt beyond
+								the range printed beside it. The{" "}
+								<Link href="/lab/methodology#playoff-calibration" className="underline underline-offset-4">
+									full table and every other test
+								</Link>{" "}
+								are on the methodology page.
+							</p>
+						</>
+					) : null}
 					<h2 className="mt-8 font-serif text-2xl font-bold">What it does not know</h2>
 					<p className="mt-3 leading-relaxed text-lab-soft">
-						This is a model, not a forecast. It knows nothing about injuries or quarterbacks beyond what the betting lines and the results already show, and ties are not part of the main simulation (a tie is
-						worked out separately for the biggest games, from a smaller sample). Cross-conference games matter only through tiebreakers such as strength of victory. The numbers are rebuilt when final
+						This is a model&rsquo;s estimate, not a prediction. It knows nothing about injuries or quarterbacks beyond what the betting lines and the results already show: a player hurt today changes the coming
+						week&rsquo;s number once the line moves, and later weeks only as results come in. Simulated games end in a tie at the rate NFL games have since {tieModel.tieGivenOvertime.seasons[0]} (about 1 in {Math.round(1 / Math.max(data.tieRate, 1e-6)).toLocaleString("en-US")} here); what a tie in one
+						particular game would do is worked out separately for the biggest games, from a smaller sample. A tie in the standings that the NFL would settle on points or a coin toss is settled by a fair draw in each simulated season.
+						Cross-conference games matter only through tiebreakers such as strength of victory. Draft slots are the ones a record earns; trades are not tracked. The numbers are rebuilt when final
 						scores reach our data; the line near the top says whether they include every result, and a game that has just finished is taken off the list in the meantime.
 					</p>
 					<p className="mt-6 text-sm">
@@ -373,7 +432,11 @@ export default async function RootingGuidePage(props: Props) {
 						</Link>
 					</p>
 					<p className="mt-6 text-xs leading-relaxed text-lab-muted">
-						Schedule and scores: the{" "}
+						Engine {data.version}, ratings model fitted {model.generatedAt.slice(0, 10)}.{" "}
+						<Link href="/lab/methodology" className="underline underline-offset-4 hover:text-lab-ink">
+							Methodology, back-tests and version history
+						</Link>
+						. Schedule and scores: the{" "}
 						<a className="underline underline-offset-4 hover:text-lab-ink" href="https://github.com/nflverse/nfldata" target="_blank" rel="noopener noreferrer">
 							nflverse nfldata
 						</a>{" "}

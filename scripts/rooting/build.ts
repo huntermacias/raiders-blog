@@ -1,7 +1,7 @@
 // Builds data/lab/rooting.json for the Sunday Rooting Guide from the schedule file (bundled with esbuild, run under Node):
 //
 //   npx esbuild scripts/rooting/build.ts --bundle --platform=node --format=cjs --alias:@=. --outfile=/tmp/rooting.cjs
-//   node /tmp/rooting.cjs [--schedule data/lab/schedule.json] [--out data/lab/rooting.json] [--force]
+//   node /tmp/rooting.cjs [--schedule data/lab/schedule.json] [--out data/lab/rooting.json] [--log data/lab/forecast-log.json] [--force]
 //
 // The simulation is the slow part (a minute or two), so it only runs when the results have changed: the file records a key made
 // from the model version, the fitted ratings model, the settings, every final score and every posted spread, and an unchanged key means there is nothing to do. The run is
@@ -12,6 +12,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { type RawSchedule, scheduleGames } from "../../lib/playoffs/schedule"
 import { buildRooting } from "../../lib/rooting/build"
 import { ROOTING_SIMS, TIE_SIMS, resultsKey } from "../../lib/rooting/engine"
+import { type ForecastLog, appendForecast } from "../../lib/rooting/log"
 import type { RootingData } from "../../lib/rooting/types"
 
 function arg(name: string, fallback: string): string {
@@ -21,7 +22,24 @@ function arg(name: string, fallback: string): string {
 
 const schedulePath = arg("schedule", "data/lab/schedule.json")
 const outPath = arg("out", "data/lab/rooting.json")
+const logPath = arg("log", "data/lab/forecast-log.json")
 const force = process.argv.includes("--force")
+
+/** Adds the guide's published odds to the forecast log (see lib/rooting/log.ts). The log only ever grows. */
+function record(data: RootingData): void {
+	let log: ForecastLog | null = null
+	if (existsSync(logPath)) {
+		try {
+			log = JSON.parse(readFileSync(logPath, "utf8")) as ForecastLog
+		} catch {
+			// An unreadable log is kept aside, never overwritten.
+			writeFileSync(`${logPath}.unreadable-${Date.now()}`, readFileSync(logPath, "utf8"))
+		}
+	}
+	const next = appendForecast(log, data)
+	if (!log || next.entries.length !== log.entries.length) writeFileSync(logPath, JSON.stringify(next) + "\n")
+	console.log(`forecast log: ${next.entries.length} published forecast(s)`)
+}
 
 const raw = JSON.parse(readFileSync(schedulePath, "utf8")) as RawSchedule
 const games = scheduleGames(raw)
@@ -38,6 +56,7 @@ if (existsSync(outPath)) {
 
 if (!force && previous && previous.resultsKey === key && previous.season === raw.season) {
 	console.log(`rooting guide unchanged (${key})`)
+	record(previous)
 } else {
 	const started = Date.now()
 	const data = buildRooting(games, {
@@ -48,6 +67,7 @@ if (!force && previous && previous.resultsKey === key && previous.season === raw
 		log: (line) => console.log(line),
 	})
 	writeFileSync(outPath, JSON.stringify(data) + "\n")
+	record(data)
 	const kb = Math.round(readFileSync(outPath).length / 1024)
 	console.log(`wrote ${outPath}: ${data.games.length} open games, ${data.sims || "exact"} simulated seasons, ${Object.keys(data.ties).length} tie runs, ${data.completed.length} completed, ${data.history.length} snapshots, ${kb} KB, ${Math.round((Date.now() - started) / 1000)} s`)
 }

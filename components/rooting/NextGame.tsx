@@ -41,11 +41,11 @@ export default function NextGame({ own, nick, team, goalPhrase, baseline, color 
 				<div className="rounded-xl border border-lab-line px-2 py-3">
 					<dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-lab-muted">Swing</dt>
 					<dd className="m-0 font-serif text-3xl font-bold leading-tight tabular-nums">{swing} pts</dd>
-					<dd className="m-0 text-xs text-lab-muted">{range ? `${range} across refits` : "win minus loss"}</dd>
+					<dd className="m-0 text-xs text-lab-muted">{range ? `${range} across refits` : "between a win and a loss"}</dd>
 				</div>
 			</dl>
 			<p className="m-0 mt-3 text-xs text-lab-muted">
-				Chance to {goalPhrase}, from {pctText(baseline)} today. The swing is what the game is worth to you; the change from now also depends on how likely each result was.
+				Chance to {goalPhrase}, from {pctText(baseline)} today. {own.helps === "loss" ? "For this goal a loss is the result that helps. " : ""}The swing is what the game is worth to you; the change from now also depends on how likely each result was.
 			</p>
 		</section>
 	)
