@@ -40,7 +40,7 @@ export default function RootingControls({ team, goal, scope, week, goals, counts
 				<p className="m-0 text-xs text-lab-muted">Pick any of the 32 teams. The link updates, so you can share it.</p>
 			</div>
 
-			<div role="group" aria-label="What you are rooting for" className="grid gap-2 sm:grid-cols-3">
+			<div role="group" aria-label="What you are rooting for" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
 				{goals.map((g) => {
 					const on = g.goal === goal
 					return (

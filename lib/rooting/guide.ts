@@ -28,10 +28,17 @@ export const GOAL_INFO: Record<Goal, { label: string; short: string; phrase: str
 	playoffs: { label: "Make the playoffs", short: "Playoffs", phrase: "make the playoffs", question: "make the playoffs" },
 	division: { label: "Win the division", short: "Division", phrase: "win the division", question: "win the division" },
 	bye: { label: "Get the No. 1 seed", short: "No. 1 seed", phrase: "get the No. 1 seed", question: "earn the first-round bye" },
+	top5: { label: "Land a top-5 pick", short: "Top-5 pick", phrase: "land a top-5 draft pick", question: "finish with one of the first five picks" },
+	top10: { label: "Land a top-10 pick", short: "Top-10 pick", phrase: "land a top-10 draft pick", question: "finish with one of the first ten picks" },
 }
 
 export function isGoal(v: string | null | undefined): v is Goal {
-	return v === "playoffs" || v === "division" || v === "bye"
+	return typeof v === "string" && (GOALS as readonly string[]).includes(v)
+}
+
+/** A goal about the draft slot the record earns, where losing helps. */
+export function isDraftGoal(goal: Goal): boolean {
+	return goal === "top5" || goal === "top10"
 }
 
 const goalIndex = (goal: Goal) => GOALS.indexOf(goal)
@@ -82,6 +89,8 @@ export type Proof = {
 
 export function goalStatus(proof: Proof, goal: Goal): GoalStatus {
 	if (goal === "playoffs") return proof.clinchedPlayoff ? "clinched" : proof.eliminated ? "out" : "live"
+	// A team that has clinched a playoff spot picks after every team that missed. Nothing else about the draft is proved here.
+	if (isDraftGoal(goal)) return proof.clinchedPlayoff ? "out" : "live"
 	if (goal === "division") return proof.clinchedDivision ? "clinched" : proof.eliminated || proof.cannotWinDivision ? "out" : "live"
 	return proof.clinchedTopSeed ? "clinched" : proof.eliminated || proof.cannotWinDivision || proof.cannotTakeTopSeed ? "out" : "live"
 }
@@ -326,6 +335,7 @@ export function whyText(rec: Recommendation, team: string, goal: Goal): string {
 	const other = rec.rootAgainst as string
 	const numbers = `The ${me}' chance to ${phrase} is ${pctText(rec.bestP)} if the ${nick(rec.rootFor)} win and ${pctText(rec.worstP)} if the ${nick(other)} do.`
 	if (rec.yours) return `This is the ${me}' own game. ${numbers}`
+	if (isDraftGoal(goal)) return `Draft slots go by record, worst first, then by strength of schedule (the easier schedule picks first), so this game matters through the ${nick(other)}' record or through the records of the teams the ${me} have played. ${numbers}`
 	const rel = relation(team, other)
 	const relFor = relation(team, rec.rootFor)
 	if (rel === "division") return `The ${nick(other)} are in the ${teamByAbbr(team).division}, so a loss for them helps the ${me}' race directly. ${numbers}`

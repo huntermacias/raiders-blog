@@ -25,7 +25,7 @@ describe("the stored guide", () => {
 		expect(isRootingData(data)).toBe(true)
 		expect(isStale(data, games)).toBe(false)
 		expect(data.teams).toHaveLength(32)
-		expect(data.baseline).toHaveLength(96)
+		expect(data.baseline).toHaveLength(data.teams.length * GOALS.length)
 	})
 
 	it("is rejected when it is damaged or from an older model", () => {
@@ -48,7 +48,7 @@ describe("the stored guide", () => {
 
 	it("has each division won by exactly one team on average: the division baselines of a division add to 100%", () => {
 		const byDivision = new Map<string, number>()
-		for (const t of TEAMS) byDivision.set(teamByAbbr(t).division, (byDivision.get(teamByAbbr(t).division) ?? 0) + data.baseline[data.teams.indexOf(t) * 3 + 1])
+		for (const t of TEAMS) byDivision.set(teamByAbbr(t).division, (byDivision.get(teamByAbbr(t).division) ?? 0) + data.baseline[data.teams.indexOf(t) * GOALS.length + 1])
 		for (const [div, total] of Array.from(byDivision.entries())) expect(Math.abs(total / SCALE - 1), div).toBeLessThan(1e-3)
 	})
 })
@@ -59,7 +59,7 @@ describe("the view, for all 32 teams and every goal", () => {
 			for (const goal of GOALS) {
 				const v = buildView({ data, schedule: games, query: q(team, goal, "all"), season: 2026 })
 				expect(v.team, team).toBe(team)
-				expect(v.goals).toHaveLength(3)
+				expect(v.goals).toHaveLength(GOALS.length)
 				expect(v.standing.record, team).toMatch(/^\d+-\d+(-\d+)?$/)
 				expect(v.week).toBe(guideWeek(data))
 				// Ranked by spread, never recommending a game without saying who to root for.
@@ -215,7 +215,7 @@ describe("how it reads late in the season (a full season played out with six gam
 	it("agrees with the proof: a team that is out has an exact probability of zero, and a clinched one of one", () => {
 		for (const t of TEAMS) {
 			const v = view(t, "playoffs")
-			const p = built.baseline[built.teams.indexOf(t) * 3] / SCALE
+			const p = built.baseline[built.teams.indexOf(t) * GOALS.length] / SCALE
 			if (v.status === "clinched") expect(p, t).toBeCloseTo(1, 3)
 			if (v.status === "out") expect(p, t).toBeCloseTo(0, 3)
 		}

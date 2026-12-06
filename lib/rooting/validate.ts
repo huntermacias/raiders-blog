@@ -22,5 +22,6 @@ export function isRootingData(value: unknown): value is RootingData {
 		if ((g.swingLo.length !== 0 && g.swingLo.length !== size) || (g.swingHi.length !== 0 && g.swingHi.length !== size)) return false
 	}
 	for (const t of Object.values(d.ties)) if (!Array.isArray(t) || t.length !== size) return false
+	if (!d.draft || typeof d.draft.slots !== "number" || !Array.isArray(d.draft.dist) || d.draft.dist.length !== d.teams.length * d.draft.slots) return false
 	return true
 }

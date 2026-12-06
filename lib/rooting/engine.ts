@@ -28,21 +28,27 @@
 //   - Two kinds of doubt, kept apart. Sampling error (how much 60,000 seasons wobble) is a binomial error bar on every answer.
 //     Model error (how much the answer would move if the model were fitted on different past seasons) is measured by replaying the
 //     same simulated seasons under refits of the model, each season re-weighted by how likely it is under that refit.
-//   - Paired runs for the small questions. A tie is too rare to wait for, so it is forced in a run on the same dice. "What did this
+//   - Ties happen. A simulated game ends level at the rate NFL games have since overtime was cut to ten minutes (about 1 in 270;
+//     lib/ratings/ties.ts), so the half-game it puts in the standings is part of every answer.
+//   - No team is favored by its name. A tie in the standings that the NFL would settle on points, touchdowns or a coin toss (which a
+//     projection has no scores for) is settled by a fair draw belonging to that simulated season.
+//   - Paired runs for the small questions. A tie in one given game is too rare to wait for, so it is forced in a run on the same dice. "What did this
 //     result do?" for a finished game is answered the same way, as the difference between two runs that share every other die.
 //
 // Pure and deterministic: no clock, no Math.random.
 
-import { MIN_BUCKET, type Roller, ratingsFor, rollerFor } from "../playoffs/odds"
+import { draftOrder } from "../playoffs/draft"
+import { MIN_BUCKET, TIE, type Roller, ratingsFor, rollerFor } from "../playoffs/odds"
 import { NFL_LEAGUE, buildSeason, type Season } from "../playoffs/season"
-import { seedConference } from "../playoffs/standings"
+import { type ConferenceSeeding, seedConference } from "../playoffs/standings"
 import type { Conference, Game, League, Outcome } from "../playoffs/types"
 import { getModel } from "../ratings/data"
 import { type RatingsModel, type Strength, coefsOf, hasLine, homeLogit, logistic, stretch } from "../ratings/model"
-import { GOALS, type Result } from "./types"
+import { tieChance } from "../ratings/ties"
+import { DRAFT_SLOTS, GOALS, type Result } from "./types"
 
 /** Bump when the model or what is stored changes, so every guide made before it is recognized as out of date. */
-export const MODEL_VERSION = 2
+export const MODEL_VERSION = 3
 
 export const ROOTING_SIMS = 60_000
 /** At or below this many open games every ending is added up exactly instead of sampled. */
@@ -74,12 +80,20 @@ export type Context = {
 	/** Spread of a team's true strength around its rating, on the log-odds scale. */
 	sigma: number
 	strength: Strength
+	/** Each open game's chance of ending in a tie, or null when ties are switched off. */
+	tieChances: number[] | null
 	/** The dice for the open games: team-strength draws first, then each game's flip. */
 	roll: Roller
 	conferences: Conference[]
 }
 
-export type ContextOptions = { model?: RatingsModel; /** Override the strength spread (0 turns the strength draws off). */ sigma?: number }
+export type ContextOptions = {
+	model?: RatingsModel
+	/** Override the strength spread (0 turns the strength draws off). */
+	sigma?: number
+	/** Let simulated games end in a tie at the historical rate. On unless set to false. */
+	ties?: boolean
+}
 
 export function makeContext(games: readonly Game[], league: League = NFL_LEAGUE, opts: ContextOptions = {}): Context {
 	const season = buildSeason(league, games, {})
@@ -89,6 +103,7 @@ export function makeContext(games: readonly Game[], league: League = NFL_LEAGUE,
 	const sigma = opts.sigma ?? coefs.sigma
 	const teams = league.teams.map((t) => t.id)
 	const logits = season.open.map((g) => homeLogit(strength, g, coefs))
+	const tieChances = opts.ties === false ? null : logits.map((l) => tieChance(l, coefs.line))
 	return {
 		league,
 		games,
@@ -101,7 +116,8 @@ export function makeContext(games: readonly Game[], league: League = NFL_LEAGUE,
 		lined: season.open.map((g) => hasLine(g)),
 		sigma,
 		strength,
-		roll: rollerFor(season.open, logits, sigma),
+		tieChances,
+		roll: rollerFor(season.open, logits, sigma, tieChances),
 		conferences: Array.from(new Set(league.teams.map((t) => t.conference))).sort() as Conference[],
 	}
 }
@@ -122,22 +138,36 @@ export function canEnumerate(ctx: Context, exactMax: number = EXACT_MAX_OPEN): b
 	return true
 }
 
-/** Which teams reached each goal in one finished season: out[team * 3 + goal] is 1 or 0. */
-export function goalFlags(ctx: Context, season: Season, out: Uint8Array): void {
+const NG = GOALS.length
+
+/**
+ * Which teams reached each goal in one finished season: out[team * GOALS.length + goal] is 1 or 0. When `picks` is given it is
+ * filled with each team's draft slot (1 is the first pick; 0 for a playoff team, whose slot depends on the playoffs).
+ */
+export function goalFlags(ctx: Context, season: Season, out: Uint8Array, picks?: Uint8Array): void {
 	out.fill(0)
+	const seedings: ConferenceSeeding[] = []
 	for (const c of ctx.conferences) {
 		const s = seedConference(season, c)
+		seedings.push(s)
 		s.seeds.forEach((id, k) => {
 			const t = ctx.teamIndex.get(id) as number
-			out[t * 3] = 1
-			if (k < ctx.league.byes) out[t * 3 + 2] = 1
+			out[t * NG] = 1
+			if (k < ctx.league.byes) out[t * NG + 2] = 1
 		})
-		for (const id of s.winners) out[(ctx.teamIndex.get(id) as number) * 3 + 1] = 1
+		for (const id of s.winners) out[(ctx.teamIndex.get(id) as number) * NG + 1] = 1
 	}
+	if (picks) picks.fill(0)
+	draftOrder(season, seedings).forEach((id, k) => {
+		const t = ctx.teamIndex.get(id) as number
+		if (k < 5) out[t * NG + 3] = 1
+		if (k < 10) out[t * NG + 4] = 1
+		if (picks && k < DRAFT_SLOTS) picks[t] = k + 1
+	})
 }
 
 type Forced = { index: number; code: 0 | 1 | 2 }
-type Visit = (codes: Uint8Array, weight: number, flags: Uint8Array, sim: number) => void
+type Visit = (codes: Uint8Array, weight: number, flags: Uint8Array, sim: number, picks: Uint8Array) => void
 
 /**
  * Plays out the open games and hands every finished season to `visit` with its weight. By dice (`sims` seasons, weight 1 each)
@@ -153,12 +183,14 @@ export function scenarios(ctx: Context, opts: { sims: number; exact: boolean; fo
 	const codes = new Uint8Array(m)
 	const homeWon = new Uint8Array(m)
 	const flags = new Uint8Array(ctx.size)
+	const picks = new Uint8Array(ctx.teams.length)
 	let count = 0
 
 	const play = (weight: number, sim: number) => {
 		for (let i = 0; i < m; i++) preds[open[i].id] = CODE[codes[i]]
-		goalFlags(ctx, buildSeason(ctx.league, games, preds), flags)
-		visit(codes, weight, flags, sim)
+		// The simulation number is also the season's draw for ties the standings cannot settle without scores.
+		goalFlags(ctx, buildSeason(ctx.league, games, preds, sim), flags, picks)
+		visit(codes, weight, flags, sim, picks)
 		count++
 	}
 
@@ -176,14 +208,18 @@ export function scenarios(ctx: Context, opts: { sims: number; exact: boolean; fo
 				codes[gi] = home ? 0 : 1
 				w *= home ? chances[gi] : 1 - chances[gi]
 			})
-			play(w, mask)
+			// The draw for unsettled ties belongs to the ending itself (a hash of every game's result), so the same ending gets the same
+			// draw whichever enumeration reaches it.
+			let toss = 0x811c9dc5
+			for (let i = 0; i < m; i++) toss = Math.imul(toss ^ (codes[i] + 1), 0x01000193)
+			play(w, toss >>> 0)
 		}
 		return count
 	}
 
 	for (let s = 0; s < opts.sims; s++) {
 		ctx.roll(s, homeWon)
-		for (let i = 0; i < m; i++) codes[i] = opts.forced && opts.forced.index === i ? opts.forced.code : homeWon[i] ? 0 : 1
+		for (let i = 0; i < m; i++) codes[i] = opts.forced && opts.forced.index === i ? opts.forced.code : homeWon[i] === TIE ? 2 : homeWon[i] ? 0 : 1
 		play(1, s)
 	}
 	return count
@@ -218,6 +254,8 @@ function ratios(ctx: Context, replays: readonly Replay[], codes: Uint8Array, exa
 		for (let i = 0; i < m; i++) {
 			const pd = exact ? logistic(r.logits[i]) : logistic(r.logits[i] * r.k + r.sigma * (zeta[homeSlot[i]] - zeta[awaySlot[i]]))
 			const pc = exact ? ctx.chances[i] : prob[i]
+			// A tie is as likely under every refit (the tie model is not refitted), so it leaves the weight alone.
+			if (codes[i] === 2) continue
 			lw += codes[i] === 0 ? Math.log(pd / pc) : Math.log((1 - pd) / (1 - pc))
 		}
 		out[d] = Math.exp(lw)
@@ -233,6 +271,10 @@ export type Conditional = {
 	games: { n: [number, number]; H: number[]; A: number[]; /** Lowest and highest (H minus A) across the refits (and the main estimate), per (team, goal). */ swingLo?: number[]; swingHi?: number[] }[]
 	/** How far the chances move under refits of the model; absent when none were asked for. */
 	range: { draws: number; sims: number; baselineLo: number[]; baselineHi: number[] } | null
+	/** Each team's chance of each draft slot: draft[team * DRAFT_SLOTS + (pick - 1)]. */
+	draft: number[]
+	/** Share of simulated games that ended in a tie. */
+	tieRate: number
 }
 
 /** The main pass: every open game against every team and goal. */
@@ -257,7 +299,11 @@ export function simulateConditional(ctx: Context, opts: { sims?: number; exactMa
 	const rTotal = new Float64Array(D)
 	const rr = new Float64Array(D)
 
-	scenarios(ctx, { sims, exact }, (codes, w, flags, sim) => {
+	const draft = new Float64Array(ctx.teams.length * DRAFT_SLOTS)
+	let tied = 0
+
+	scenarios(ctx, { sims, exact }, (codes, w, flags, sim, picks) => {
+		for (let t = 0; t < picks.length; t++) if (picks[t]) draft[t * DRAFT_SLOTS + picks[t] - 1] += w
 		let h = 0
 		for (let f = 0; f < F; f++) {
 			if (flags[f]) {
@@ -267,6 +313,11 @@ export function simulateConditional(ctx: Context, opts: { sims?: number; exactMa
 		}
 		total += w
 		for (let i = 0; i < G; i++) {
+			// A simulated tie belongs to neither side of the game; what a tie does is worked out in its own run (simulateTie).
+			if (codes[i] === 2) {
+				tied += w
+				continue
+			}
 			const k = i * 2 + codes[i]
 			wsum[k] += w
 			n[k]++
@@ -280,6 +331,7 @@ export function simulateConditional(ctx: Context, opts: { sims?: number; exactMa
 				rTotal[d] += wd
 				for (let j = 0; j < h; j++) rBase[d * F + hot[j]] += wd
 				for (let i = 0; i < G; i++) {
+					if (codes[i] === 2) continue
 					const k = (d * G + i) * 2 + codes[i]
 					rWsum[k] += wd
 					const off = k * F
@@ -336,7 +388,7 @@ export function simulateConditional(ctx: Context, opts: { sims?: number; exactMa
 			g.swingHi = shi
 		}
 	}
-	return { sims, exact, baseline, games: gamesOut, range }
+	return { sims, exact, baseline, games: gamesOut, range, draft: Array.from(draft, (v) => (total > 0 ? v / total : 0)), tieRate: total > 0 && G > 0 ? tied / (total * G) : 0 }
 }
 
 /** Each (team, goal)'s chance if open game `index` ended in a tie, the rest played on the same dice. */

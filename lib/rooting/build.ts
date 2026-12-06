@@ -25,7 +25,7 @@ import {
 	simulateTie,
 } from "./engine"
 import { tieTargets } from "./guide"
-import { type CompletedGame, type HistoryPoint, type RootingData, SCALE } from "./types"
+import { type CompletedGame, DRAFT_SLOTS, type HistoryPoint, type RootingData, SCALE } from "./types"
 
 /** How many of the most recent weeks with a played game get "what was this result worth" worked out. */
 export const COMPLETED_WEEKS = 2
@@ -119,6 +119,8 @@ export function buildRooting(games: readonly Game[], opts: BuildOptions): Rootin
 		ties: {},
 		completed: [],
 		history: [],
+		draft: { slots: DRAFT_SLOTS, dist: ints(cond.draft) },
+		tieRate: Math.round(cond.tieRate * 1e6) / 1e6,
 	}
 
 	// Ties: only for the games a fan is shown (the top few for every team and goal), since each one needs its own run.

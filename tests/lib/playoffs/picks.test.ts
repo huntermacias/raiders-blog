@@ -155,7 +155,7 @@ describe("picking a team's games", () => {
     const win = pickTeamGames(games, {}, "LV", "W")
     const lose = pickTeamGames(games, {}, "LV", "L")
     const mine = open.filter((g) => g.homeTeam === "LV" || g.awayTeam === "LV")
-    expect(mine.length).toBeGreaterThan(5)
+    expect(mine.length).toBeGreaterThan(0) // however many the schedule file has left
     expect(Object.keys(win).sort()).toEqual(mine.map((g) => g.id).sort())
     for (const g of mine) {
       const home = g.homeTeam === "LV"

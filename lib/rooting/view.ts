@@ -21,6 +21,7 @@ import {
 	rankGames,
 	recommend,
 	sinceLastWeek,
+	isDraftGoal,
 } from "./guide"
 import { type Settled, overdueGames } from "./live"
 import type { GuideQuery } from "./share"
@@ -140,6 +141,7 @@ function standingOf(schedule: readonly Game[], team: string): { standing: Standi
 
 function statusText(team: string, goal: Goal, status: GoalStatus): string {
 	const nick = nickOf(team)
+	if (isDraftGoal(goal)) return status === "out" ? `The ${nick} have clinched a playoff spot, so they will pick after every team that missed the playoffs.` : ""
 	if (status === "clinched") return goal === "playoffs" ? `The ${nick} have clinched a playoff spot.` : goal === "division" ? `The ${nick} have clinched the division.` : `The ${nick} have clinched the No. 1 seed.`
 	if (status === "out") return goal === "playoffs" ? `The ${nick} have been eliminated from the playoffs.` : goal === "division" ? `The ${nick} can no longer win the division.` : `The ${nick} can no longer get the No. 1 seed.`
 	return ""
