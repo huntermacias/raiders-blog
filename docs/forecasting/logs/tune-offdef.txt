@@ -1,0 +1,101 @@
+== offense/defense per play, pass: walk-forward margin RMSE
+  half_life= 4 season_keep=0.3 lam= 1  14.3863
+  half_life= 4 season_keep=0.3 lam= 3  14.3955
+  half_life= 4 season_keep=0.3 lam= 6  14.4124
+  half_life= 4 season_keep=0.3 lam=12  14.4316
+  half_life= 4 season_keep=0.5 lam= 1  14.3521
+  half_life= 4 season_keep=0.5 lam= 3  14.3582
+  half_life= 4 season_keep=0.5 lam= 6  14.3733
+  half_life= 4 season_keep=0.5 lam=12  14.3917
+  half_life= 4 season_keep=0.7 lam= 1  14.3330
+  half_life= 4 season_keep=0.7 lam= 3  14.3358
+  half_life= 4 season_keep=0.7 lam= 6  14.3479
+  half_life= 4 season_keep=0.7 lam=12  14.3642
+  half_life= 8 season_keep=0.3 lam= 1  14.2808
+  half_life= 8 season_keep=0.3 lam= 3  14.2828
+  half_life= 8 season_keep=0.3 lam= 6  14.2958
+  half_life= 8 season_keep=0.3 lam=12  14.3153
+  half_life= 8 season_keep=0.5 lam= 1  14.2539
+  half_life= 8 season_keep=0.5 lam= 3  14.2506
+  half_life= 8 season_keep=0.5 lam= 6  14.2568
+  half_life= 8 season_keep=0.5 lam=12  14.2698
+  half_life= 8 season_keep=0.7 lam= 1  14.2482
+  half_life= 8 season_keep=0.7 lam= 3  14.2429
+  half_life= 8 season_keep=0.7 lam= 6  14.2447
+  half_life= 8 season_keep=0.7 lam=12  14.2522
+  half_life=16 season_keep=0.3 lam= 1  14.2420
+  half_life=16 season_keep=0.3 lam= 3  14.2391
+  half_life=16 season_keep=0.3 lam= 6  14.2468
+  half_life=16 season_keep=0.3 lam=12  14.2635
+  half_life=16 season_keep=0.5 lam= 1  14.2394
+  half_life=16 season_keep=0.5 lam= 3  14.2333
+  half_life=16 season_keep=0.5 lam= 6  14.2331
+  half_life=16 season_keep=0.5 lam=12  14.2389
+  half_life=16 season_keep=0.7 lam= 1  14.2618
+  half_life=16 season_keep=0.7 lam= 3  14.2564
+  half_life=16 season_keep=0.7 lam= 6  14.2538
+  half_life=16 season_keep=0.7 lam=12  14.2546
+  half_life=32 season_keep=0.3 lam= 1  14.2357
+  half_life=32 season_keep=0.3 lam= 3  14.2305
+  half_life=32 season_keep=0.3 lam= 6  14.2343
+  half_life=32 season_keep=0.3 lam=12  14.2472
+  half_life=32 season_keep=0.5 lam= 1  14.2617
+  half_life=32 season_keep=0.5 lam= 3  14.2557
+  half_life=32 season_keep=0.5 lam= 6  14.2530
+  half_life=32 season_keep=0.5 lam=12  14.2543
+  half_life=32 season_keep=0.7 lam= 1  14.3222
+  half_life=32 season_keep=0.7 lam= 3  14.3181
+  half_life=32 season_keep=0.7 lam= 6  14.3149
+  half_life=32 season_keep=0.7 lam=12  14.3128
+  chosen: (14.2305126587391, 32, 0.3, 3)
+== offense/defense per play, rush: walk-forward margin RMSE
+  half_life= 4 season_keep=0.3 lam= 1  15.0128
+  half_life= 4 season_keep=0.3 lam= 3  15.0186
+  half_life= 4 season_keep=0.3 lam= 6  15.0247
+  half_life= 4 season_keep=0.3 lam=12  15.0309
+  half_life= 4 season_keep=0.5 lam= 1  14.9906
+  half_life= 4 season_keep=0.5 lam= 3  14.9983
+  half_life= 4 season_keep=0.5 lam= 6  15.0063
+  half_life= 4 season_keep=0.5 lam=12  15.0142
+  half_life= 4 season_keep=0.7 lam= 1  14.9749
+  half_life= 4 season_keep=0.7 lam= 3  14.9832
+  half_life= 4 season_keep=0.7 lam= 6  14.9922
+  half_life= 4 season_keep=0.7 lam=12  15.0012
+  half_life= 8 season_keep=0.3 lam= 1  14.9235
+  half_life= 8 season_keep=0.3 lam= 3  14.9248
+  half_life= 8 season_keep=0.3 lam= 6  14.9292
+  half_life= 8 season_keep=0.3 lam=12  14.9353
+  half_life= 8 season_keep=0.5 lam= 1  14.8845
+  half_life= 8 season_keep=0.5 lam= 3  14.8861
+  half_life= 8 season_keep=0.5 lam= 6  14.8910
+  half_life= 8 season_keep=0.5 lam=12  14.8981
+  half_life= 8 season_keep=0.7 lam= 1  14.8591
+  half_life= 8 season_keep=0.7 lam= 3  14.8610
+  half_life= 8 season_keep=0.7 lam= 6  14.8660
+  half_life= 8 season_keep=0.7 lam=12  14.8735
+  half_life=16 season_keep=0.3 lam= 1  14.8576
+  half_life=16 season_keep=0.3 lam= 3  14.8573
+  half_life=16 season_keep=0.3 lam= 6  14.8606
+  half_life=16 season_keep=0.3 lam=12  14.8670
+  half_life=16 season_keep=0.5 lam= 1  14.8105
+  half_life=16 season_keep=0.5 lam= 3  14.8102
+  half_life=16 season_keep=0.5 lam= 6  14.8127
+  half_life=16 season_keep=0.5 lam=12  14.8181
+  half_life=16 season_keep=0.7 lam= 1  14.7911
+  half_life=16 season_keep=0.7 lam= 3  14.7914
+  half_life=16 season_keep=0.7 lam= 6  14.7937
+  half_life=16 season_keep=0.7 lam=12  14.7986
+  half_life=32 season_keep=0.3 lam= 1  14.8183
+  half_life=32 season_keep=0.3 lam= 3  14.8174
+  half_life=32 season_keep=0.3 lam= 6  14.8199
+  half_life=32 season_keep=0.3 lam=12  14.8258
+  half_life=32 season_keep=0.5 lam= 1  14.7812
+  half_life=32 season_keep=0.5 lam= 3  14.7802
+  half_life=32 season_keep=0.5 lam= 6  14.7812
+  half_life=32 season_keep=0.5 lam=12  14.7847
+  half_life=32 season_keep=0.7 lam= 1  14.7970
+  half_life=32 season_keep=0.7 lam= 3  14.7963
+  half_life=32 season_keep=0.7 lam= 6  14.7966
+  half_life=32 season_keep=0.7 lam=12  14.7986
+  chosen: (14.780203314442094, 32, 0.5, 3)
+wrote /sessions/rcw-01uvsep3henbygltaevrkzen/mnt/raiders-blog/scripts/forecast/params.json

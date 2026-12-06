@@ -1,0 +1,43 @@
+{
+ "elo_log": {
+  "k": 26.0,
+  "hfa": 65.0,
+  "carry": 0.55,
+  "mov": "log"
+ },
+ "_chosenOn": "2002-2014",
+ "kf_margin": {
+  "obs_sd": 12.871241112422544,
+  "drift_sd": 0.545708194588164,
+  "carry": 0.6432226908188621,
+  "season_sd": 3.770348741749528,
+  "hfa0": 1.8739145508386703,
+  "hfa_drift_sd": 0.0004458603115232256,
+  "init_sd": 6.0
+ },
+ "kf_eff": {
+  "obs_sd": 10.659389979402988,
+  "drift_sd": 0.4281001108882753,
+  "carry": 0.6702189881181126,
+  "season_sd": 3.101596998920938,
+  "hfa0": 2.8567347296911754,
+  "hfa_drift_sd": 0.0017305492626793204,
+  "init_sd": 6.0
+ },
+ "offdef_pass": {
+  "half_life": 32.0,
+  "season_keep": 0.3,
+  "lam": 3.0
+ },
+ "offdef_rush": {
+  "half_life": 32.0,
+  "season_keep": 0.5,
+  "lam": 3.0
+ },
+ "qb": {
+  "decay": 0.94,
+  "prior_db": 500.0,
+  "novice_db": 200.0,
+  "team_decay": 0.9
+ }
+}

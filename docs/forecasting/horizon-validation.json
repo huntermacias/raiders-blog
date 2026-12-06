@@ -1,0 +1,1270 @@
+{
+ "split": "validation",
+ "seasons": [
+  2015,
+  2020
+ ],
+ "reference": "site ratings model (Elo + market ratings), in production",
+ "rows": [
+  {
+   "horizon": "1 week ahead",
+   "model": "coin flip",
+   "independent": true,
+   "n": 1441,
+   "logLoss": 0.6931471805599453,
+   "brier": 0.2493060374739764,
+   "accuracy": 0.4474599860821155,
+   "auc": 0.5,
+   "ece": 0.05239417071478136,
+   "calSlope": 0.0,
+   "calIntercept": 0.21034886845823167,
+   "vsReference": [
+    0.0644850525542868,
+    0.04682773191893997,
+    0.08212817013812014
+   ]
+  },
+  {
+   "horizon": "1 week ahead",
+   "model": "home field only",
+   "independent": true,
+   "n": 1441,
+   "logLoss": 0.6877918680848586,
+   "brier": 0.24662966052295895,
+   "accuracy": 0.5553235908141962,
+   "auc": 0.4930074313180894,
+   "ece": 0.01579706158666234,
+   "calSlope": 1.6595073536944636,
+   "calIntercept": -0.24518610947786107,
+   "vsReference": [
+    0.0591297400792002,
+    0.04253134749050788,
+    0.07535961436279662
+   ]
+  },
+  {
+   "horizon": "1 week ahead",
+   "model": "win percentage",
+   "independent": true,
+   "n": 1441,
+   "logLoss": 0.6546303436581576,
+   "brier": 0.23050136310265515,
+   "accuracy": 0.6116910229645094,
+   "auc": 0.6484520372466908,
+   "ece": 0.02359906362979934,
+   "calSlope": 1.2666637076000216,
+   "calIntercept": -0.1390300932545761,
+   "vsReference": [
+    0.025968215652499065,
+    0.014495556105288711,
+    0.037514879807361165
+   ]
+  },
+  {
+   "horizon": "1 week ahead",
+   "model": "site Elo 'The Math', as shipped",
+   "independent": true,
+   "n": 1441,
+   "logLoss": 0.6528609738201476,
+   "brier": 0.22962933866462368,
+   "accuracy": 0.6242171189979123,
+   "auc": 0.6755722349973166,
+   "ece": 0.040142674051366796,
+   "calSlope": 2.0597852835045614,
+   "calIntercept": -0.32719282798250193,
+   "vsReference": [
+    0.02419884581448922,
+    0.013906520334839611,
+    0.03442579632204839
+   ]
+  },
+  {
+   "horizon": "1 week ahead",
+   "model": "site Elo, flat start each season, as shipped before Oct 2026",
+   "independent": true,
+   "n": 1441,
+   "logLoss": 0.6561811947316628,
+   "brier": 0.23123182979824075,
+   "accuracy": 0.6214335421016005,
+   "auc": 0.6635937885619596,
+   "ece": 0.040368868536609905,
+   "calSlope": 2.031576830136994,
+   "calIntercept": -0.3210705214759444,
+   "vsReference": [
+    0.02751906672600432,
+    0.016373782002439722,
+    0.038423075583435384
+   ]
+  },
+  {
+   "horizon": "1 week ahead",
+   "model": "Elo, tuned (log margin)",
+   "independent": true,
+   "n": 1441,
+   "logLoss": 0.6376479587802154,
+   "brier": 0.22261362103450918,
+   "accuracy": 0.6346555323590815,
+   "auc": 0.6792663483121859,
+   "ece": 0.024299295062458027,
+   "calSlope": 1.022432179995294,
+   "calIntercept": -0.06977827576871239,
+   "vsReference": [
+    0.008985830774556886,
+    0.0032673282680582365,
+    0.014702143720975083
+   ]
+  },
+  {
+   "horizon": "1 week ahead",
+   "model": "Kalman margin rating",
+   "independent": true,
+   "n": 1441,
+   "logLoss": 0.6387278069840204,
+   "brier": 0.2229918367657981,
+   "accuracy": 0.639526791927627,
+   "auc": 0.6788981122023262,
+   "ece": 0.013159357815802594,
+   "calSlope": 1.047286260116218,
+   "calIntercept": -0.07985409553789216,
+   "vsReference": [
+    0.010065678978361983,
+    0.005052947068818341,
+    0.015029308416764026
+   ]
+  },
+  {
+   "horizon": "1 week ahead",
+   "model": "Kalman margin, the filter's own probability (nothing fitted)",
+   "independent": true,
+   "n": 1441,
+   "logLoss": 0.6386520214631993,
+   "brier": 0.2229122934095189,
+   "accuracy": 0.6381350034794712,
+   "auc": 0.6794289206372836,
+   "ece": 0.011773898037063427,
+   "calSlope": 1.0551921026524567,
+   "calIntercept": -0.07892658928077564,
+   "vsReference": [
+    0.009989893457540913,
+    0.005029336619948264,
+    0.014800335721863659
+   ]
+  },
+  {
+   "horizon": "1 week ahead",
+   "model": "Kalman margin + quarterback",
+   "independent": true,
+   "n": 1441,
+   "logLoss": 0.6356628802477494,
+   "brier": 0.2215926345558299,
+   "accuracy": 0.6360473208072372,
+   "auc": 0.6848036008790658,
+   "ece": 0.027708300527647216,
+   "calSlope": 1.0628398327850215,
+   "calIntercept": -0.08161096826697631,
+   "vsReference": [
+    0.007000752242090949,
+    0.0016379393509261667,
+    0.012026048743808774
+   ]
+  },
+  {
+   "horizon": "1 week ahead",
+   "model": "Kalman margin + quarterback, shrinking with weeks ahead",
+   "independent": true,
+   "n": 1441,
+   "logLoss": 0.6352537021022255,
+   "brier": 0.22130444382273884,
+   "accuracy": 0.6464857341684064,
+   "auc": 0.6850836953668846,
+   "ece": 0.0330924621450901,
+   "calSlope": 0.9593748855052351,
+   "calIntercept": -0.050500853878059256,
+   "vsReference": [
+    0.0065915740965670055,
+    0.0009127221285013697,
+    0.01212734294932982
+   ]
+  },
+  {
+   "horizon": "1 week ahead",
+   "model": "site ratings model (Elo + market ratings), in production",
+   "independent": false,
+   "n": 1441,
+   "logLoss": 0.6286621280056585,
+   "brier": 0.21826768653495693,
+   "accuracy": 0.6534446764091858,
+   "auc": 0.6952826603883716,
+   "ece": 0.02655061790133735,
+   "calSlope": 1.0559032191982605,
+   "calIntercept": -0.07919212790658861,
+   "vsReference": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "horizon": "1 week ahead",
+   "model": "market ratings only",
+   "independent": false,
+   "n": 1441,
+   "logLoss": 0.6303897359790351,
+   "brier": 0.21930853657318342,
+   "accuracy": 0.651356993736952,
+   "auc": 0.6917236975606317,
+   "ece": 0.023669242257337953,
+   "calSlope": 1.1494032669788594,
+   "calIntercept": -0.10843625255230975,
+   "vsReference": [
+    0.0017276079733766184,
+    -0.003232120945510338,
+    0.006782463835209107
+   ]
+  },
+  {
+   "horizon": "1 week ahead",
+   "model": "Kalman margin + quarterback + market ratings",
+   "independent": false,
+   "n": 1441,
+   "logLoss": 0.6297289022851427,
+   "brier": 0.21890092925428542,
+   "accuracy": 0.6464857341684064,
+   "auc": 0.6943679462218584,
+   "ece": 0.029247653566953802,
+   "calSlope": 1.0838846160814852,
+   "calIntercept": -0.08795519906321334,
+   "vsReference": [
+    0.001066774279484064,
+    -0.0017039630395905912,
+    0.003941363911944907
+   ]
+  },
+  {
+   "horizon": "1 week ahead",
+   "model": "Kalman margin + market ratings",
+   "independent": false,
+   "n": 1441,
+   "logLoss": 0.6319096901244983,
+   "brier": 0.21986122635813393,
+   "accuracy": 0.6374391092553932,
+   "auc": 0.690472086527651,
+   "ece": 0.03096032353643372,
+   "calSlope": 1.0767827563049737,
+   "calIntercept": -0.08851061560943081,
+   "vsReference": [
+    0.003247562118839765,
+    0.0009533576846615277,
+    0.005504493625242901
+   ]
+  },
+  {
+   "horizon": "2-4 weeks ahead",
+   "model": "coin flip",
+   "independent": true,
+   "n": 3752,
+   "logLoss": 0.6931471805599453,
+   "brier": 0.24953358208955223,
+   "accuracy": 0.44886515353805073,
+   "auc": 0.5,
+   "ece": 0.05103944562899787,
+   "calSlope": 0.0,
+   "calIntercept": 0.20487136383052384,
+   "vsReference": [
+    0.06159218774458718,
+    0.04327397932529631,
+    0.07874463224470765
+   ]
+  },
+  {
+   "horizon": "2-4 weeks ahead",
+   "model": "home field only",
+   "independent": true,
+   "n": 3752,
+   "logLoss": 0.6880460385580313,
+   "brier": 0.24698360392544258,
+   "accuracy": 0.5546061415220294,
+   "auc": 0.4968869466771809,
+   "ece": 0.01707467552987501,
+   "calSlope": 1.9298681847251256,
+   "calIntercept": -0.32429889421504077,
+   "vsReference": [
+    0.056491045742673274,
+    0.039439910428792704,
+    0.07280461575946358
+   ]
+  },
+  {
+   "horizon": "2-4 weeks ahead",
+   "model": "win percentage",
+   "independent": true,
+   "n": 3752,
+   "logLoss": 0.6549618539918385,
+   "brier": 0.230803571646945,
+   "accuracy": 0.6101468624833111,
+   "auc": 0.6494318915466523,
+   "ece": 0.03617308037609439,
+   "calSlope": 1.2414398188909899,
+   "calIntercept": -0.1364104812076846,
+   "vsReference": [
+    0.023406861176480463,
+    0.011908638763915454,
+    0.034643801991901854
+   ]
+  },
+  {
+   "horizon": "2-4 weeks ahead",
+   "model": "site Elo 'The Math', as shipped",
+   "independent": true,
+   "n": 3752,
+   "logLoss": 0.6545992045207554,
+   "brier": 0.2306980094987412,
+   "accuracy": 0.6165554072096128,
+   "auc": 0.6782504761377733,
+   "ece": 0.03549345957183004,
+   "calSlope": 2.2152629647976947,
+   "calIntercept": -0.3824660476989027,
+   "vsReference": [
+    0.023044211705397322,
+    0.012222763069030007,
+    0.03359209878063918
+   ]
+  },
+  {
+   "horizon": "2-4 weeks ahead",
+   "model": "site Elo, flat start each season, as shipped before Oct 2026",
+   "independent": true,
+   "n": 3752,
+   "logLoss": 0.6577651651536318,
+   "brier": 0.23222417329030323,
+   "accuracy": 0.6114819759679573,
+   "auc": 0.6680410389257041,
+   "ece": 0.03271495702097447,
+   "calSlope": 2.2039456608040573,
+   "calIntercept": -0.3812670934679064,
+   "vsReference": [
+    0.026210172338273732,
+    0.014579470513752964,
+    0.037743446359620784
+   ]
+  },
+  {
+   "horizon": "2-4 weeks ahead",
+   "model": "Elo, tuned (log margin)",
+   "independent": true,
+   "n": 3752,
+   "logLoss": 0.6400264641602881,
+   "brier": 0.22384615413226125,
+   "accuracy": 0.6376502002670227,
+   "auc": 0.6767223390469866,
+   "ece": 0.018484777246240293,
+   "calSlope": 1.0251373491959228,
+   "calIntercept": -0.08202204265646192,
+   "vsReference": [
+    0.008471471344930016,
+    0.0030684188180823933,
+    0.013963480162326689
+   ]
+  },
+  {
+   "horizon": "2-4 weeks ahead",
+   "model": "Kalman margin rating",
+   "independent": true,
+   "n": 3752,
+   "logLoss": 0.6400867684556462,
+   "brier": 0.2237866578314267,
+   "accuracy": 0.635781041388518,
+   "auc": 0.6780541990048374,
+   "ece": 0.022892543051560098,
+   "calSlope": 1.0513050796867114,
+   "calIntercept": -0.09213079378168801,
+   "vsReference": [
+    0.00853177564028809,
+    0.0036784434111121864,
+    0.013099797088918588
+   ]
+  },
+  {
+   "horizon": "2-4 weeks ahead",
+   "model": "Kalman margin, the filter's own probability (nothing fitted)",
+   "independent": true,
+   "n": 3752,
+   "logLoss": 0.6400202917874389,
+   "brier": 0.22372732250138913,
+   "accuracy": 0.6371161548731642,
+   "auc": 0.6785487827935568,
+   "ece": 0.01837899749034388,
+   "calSlope": 1.0651963092498922,
+   "calIntercept": -0.09171203237110157,
+   "vsReference": [
+    0.00846529897208084,
+    0.003742627341942676,
+    0.012989455306238462
+   ]
+  },
+  {
+   "horizon": "2-4 weeks ahead",
+   "model": "Kalman margin + quarterback",
+   "independent": true,
+   "n": 3752,
+   "logLoss": 0.6384768085706317,
+   "brier": 0.22310643267923305,
+   "accuracy": 0.6440587449933244,
+   "auc": 0.6805928318784039,
+   "ece": 0.021401773265524827,
+   "calSlope": 1.054191347205385,
+   "calIntercept": -0.09245885446603201,
+   "vsReference": [
+    0.00692181575527369,
+    0.001814947538140185,
+    0.011935678673137296
+   ]
+  },
+  {
+   "horizon": "2-4 weeks ahead",
+   "model": "Kalman margin + quarterback, shrinking with weeks ahead",
+   "independent": true,
+   "n": 3752,
+   "logLoss": 0.6382769922489969,
+   "brier": 0.22296790695198265,
+   "accuracy": 0.6435246995994659,
+   "auc": 0.680532882328256,
+   "ece": 0.018435264718566602,
+   "calSlope": 0.9891918151927239,
+   "calIntercept": -0.07329345557287582,
+   "vsReference": [
+    0.006721999433638809,
+    0.001588126049834315,
+    0.011840564574701642
+   ]
+  },
+  {
+   "horizon": "2-4 weeks ahead",
+   "model": "site ratings model (Elo + market ratings), in production",
+   "independent": false,
+   "n": 3752,
+   "logLoss": 0.6315549928153581,
+   "brier": 0.2197229054570254,
+   "accuracy": 0.6544726301735647,
+   "auc": 0.6935465462141859,
+   "ece": 0.023532524400100462,
+   "calSlope": 1.0652037833279986,
+   "calIntercept": -0.09122270665091493,
+   "vsReference": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "horizon": "2-4 weeks ahead",
+   "model": "market ratings only",
+   "independent": false,
+   "n": 3752,
+   "logLoss": 0.6341382517829874,
+   "brier": 0.22113287520043978,
+   "accuracy": 0.6499332443257677,
+   "auc": 0.6882773266189837,
+   "ece": 0.022006680934729878,
+   "calSlope": 1.1286305023336014,
+   "calIntercept": -0.10771349059000561,
+   "vsReference": [
+    0.002583258967629455,
+    -0.0015864968415903193,
+    0.006331693011921924
+   ]
+  },
+  {
+   "horizon": "2-4 weeks ahead",
+   "model": "Kalman margin + quarterback + market ratings",
+   "independent": false,
+   "n": 3752,
+   "logLoss": 0.6334608271437528,
+   "brier": 0.2207576539311064,
+   "accuracy": 0.6477970627503338,
+   "auc": 0.6894267439554713,
+   "ece": 0.02631892871892282,
+   "calSlope": 1.0689347570344565,
+   "calIntercept": -0.09404408768039961,
+   "vsReference": [
+    0.00190583432839474,
+    -0.0010469212280044082,
+    0.004888569825116153
+   ]
+  },
+  {
+   "horizon": "2-4 weeks ahead",
+   "model": "Kalman margin + market ratings",
+   "independent": false,
+   "n": 3752,
+   "logLoss": 0.6344146033140485,
+   "brier": 0.22111947376565366,
+   "accuracy": 0.6472630173564753,
+   "auc": 0.6882438932160166,
+   "ece": 0.02720797517430736,
+   "calSlope": 1.0713801140433536,
+   "calIntercept": -0.09513128104841596,
+   "vsReference": [
+    0.0028596104986905032,
+    0.00048400203968292066,
+    0.005130134009897589
+   ]
+  },
+  {
+   "horizon": "5-8 weeks ahead",
+   "model": "coin flip",
+   "independent": true,
+   "n": 3775,
+   "logLoss": 0.6931471805599452,
+   "brier": 0.24966887417218542,
+   "accuracy": 0.4435013262599469,
+   "auc": 0.5,
+   "ece": 0.05642384105960263,
+   "calSlope": 0.0,
+   "calIntercept": 0.22666079813191137,
+   "vsReference": [
+    0.04861550157056351,
+    0.02762418385335941,
+    0.06776918185729776
+   ]
+  },
+  {
+   "horizon": "5-8 weeks ahead",
+   "model": "home field only",
+   "independent": true,
+   "n": 3775,
+   "logLoss": 0.6863761701463362,
+   "brier": 0.2462893984210255,
+   "accuracy": 0.5612732095490717,
+   "auc": 0.4995250660232347,
+   "ece": 0.0118993173583932,
+   "calSlope": 3.0058290236916902,
+   "calIntercept": -0.6002240654187959,
+   "vsReference": [
+    0.04184449115695453,
+    0.02242684466798485,
+    0.060192165328241676
+   ]
+  },
+  {
+   "horizon": "5-8 weeks ahead",
+   "model": "win percentage",
+   "independent": true,
+   "n": 3775,
+   "logLoss": 0.6646845982261507,
+   "brier": 0.23546602903440103,
+   "accuracy": 0.6031830238726791,
+   "auc": 0.6227516180823842,
+   "ece": 0.022709239512309923,
+   "calSlope": 0.9762464486637301,
+   "calIntercept": -0.044422183781922794,
+   "vsReference": [
+    0.020152919236768863,
+    0.00722140031629858,
+    0.032631855122121724
+   ]
+  },
+  {
+   "horizon": "5-8 weeks ahead",
+   "model": "site Elo 'The Math', as shipped",
+   "independent": true,
+   "n": 3775,
+   "logLoss": 0.6632918084383858,
+   "brier": 0.23498292901533746,
+   "accuracy": 0.5997347480106101,
+   "auc": 0.6503089066369885,
+   "ece": 0.032295322836165735,
+   "calSlope": 2.098952645561003,
+   "calIntercept": -0.3364880308913764,
+   "vsReference": [
+    0.018760129449003942,
+    0.006081613410178534,
+    0.03138096431719859
+   ]
+  },
+  {
+   "horizon": "5-8 weeks ahead",
+   "model": "site Elo, flat start each season, as shipped before Oct 2026",
+   "independent": true,
+   "n": 3775,
+   "logLoss": 0.6665839540605778,
+   "brier": 0.2365816522577369,
+   "accuracy": 0.593368700265252,
+   "auc": 0.6356853017911795,
+   "ece": 0.02553656367176703,
+   "calSlope": 2.0445307693733668,
+   "calIntercept": -0.3252057092292238,
+   "vsReference": [
+    0.022052275071195997,
+    0.008167381654830438,
+    0.035548819244206734
+   ]
+  },
+  {
+   "horizon": "5-8 weeks ahead",
+   "model": "Elo, tuned (log margin)",
+   "independent": true,
+   "n": 3775,
+   "logLoss": 0.653239918722708,
+   "brier": 0.23011247227985795,
+   "accuracy": 0.6151193633952254,
+   "auc": 0.6503650662969062,
+   "ece": 0.02972889665528508,
+   "calSlope": 0.9047950966699122,
+   "calIntercept": -0.026092778522346316,
+   "vsReference": [
+    0.00870823973332623,
+    0.0016979522671185074,
+    0.015582498884949461
+   ]
+  },
+  {
+   "horizon": "5-8 weeks ahead",
+   "model": "Kalman margin rating",
+   "independent": true,
+   "n": 3775,
+   "logLoss": 0.6530688843060877,
+   "brier": 0.22980843889388547,
+   "accuracy": 0.6241379310344828,
+   "auc": 0.6540525038656091,
+   "ece": 0.018385672051824276,
+   "calSlope": 0.9096846606994675,
+   "calIntercept": -0.03008842471245203,
+   "vsReference": [
+    0.008537205316705826,
+    0.0037159143248566384,
+    0.01314323964312124
+   ]
+  },
+  {
+   "horizon": "5-8 weeks ahead",
+   "model": "Kalman margin, the filter's own probability (nothing fitted)",
+   "independent": true,
+   "n": 3775,
+   "logLoss": 0.6529781593676509,
+   "brier": 0.2296866339708485,
+   "accuracy": 0.6251989389920425,
+   "auc": 0.6544772647451891,
+   "ece": 0.014071086016616743,
+   "calSlope": 0.9283258486922428,
+   "calIntercept": -0.029820455780570063,
+   "vsReference": [
+    0.008446480378269092,
+    0.003726165454153179,
+    0.013002423109255751
+   ]
+  },
+  {
+   "horizon": "5-8 weeks ahead",
+   "model": "Kalman margin + quarterback",
+   "independent": true,
+   "n": 3775,
+   "logLoss": 0.653161578600398,
+   "brier": 0.22982783069436838,
+   "accuracy": 0.6257294429708223,
+   "auc": 0.6546571467015749,
+   "ece": 0.018969728811982396,
+   "calSlope": 0.8957886059869603,
+   "calIntercept": -0.029079895574000782,
+   "vsReference": [
+    0.008629899611016316,
+    0.0032592126221778696,
+    0.013648388523810206
+   ]
+  },
+  {
+   "horizon": "5-8 weeks ahead",
+   "model": "Kalman margin + quarterback, shrinking with weeks ahead",
+   "independent": true,
+   "n": 3775,
+   "logLoss": 0.6529862778178168,
+   "brier": 0.2297800878372916,
+   "accuracy": 0.6254641909814324,
+   "auc": 0.6548019645048143,
+   "ece": 0.012840374451702332,
+   "calSlope": 0.908035881524103,
+   "calIntercept": -0.03289373088971592,
+   "vsReference": [
+    0.008454598828435033,
+    0.002997154313111299,
+    0.013585922290932802
+   ]
+  },
+  {
+   "horizon": "5-8 weeks ahead",
+   "model": "site ratings model (Elo + market ratings), in production",
+   "independent": false,
+   "n": 3775,
+   "logLoss": 0.6445316789893818,
+   "brier": 0.22554085653924746,
+   "accuracy": 0.6392572944297082,
+   "auc": 0.6722026217723874,
+   "ece": 0.01961383397708154,
+   "calSlope": 0.9738901067807674,
+   "calIntercept": -0.04319517197955401,
+   "vsReference": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "horizon": "5-8 weeks ahead",
+   "model": "market ratings only",
+   "independent": false,
+   "n": 3775,
+   "logLoss": 0.6447781795387442,
+   "brier": 0.22570839143165686,
+   "accuracy": 0.6416445623342175,
+   "auc": 0.6724574783001355,
+   "ece": 0.025666035798246205,
+   "calSlope": 1.0162454401951335,
+   "calIntercept": -0.051262436832107336,
+   "vsReference": [
+    0.0002465005493624659,
+    -0.003952720012857468,
+    0.004354034649222266
+   ]
+  },
+  {
+   "horizon": "5-8 weeks ahead",
+   "model": "Kalman margin + quarterback + market ratings",
+   "independent": false,
+   "n": 3775,
+   "logLoss": 0.6477064193303652,
+   "brier": 0.22708411717888227,
+   "accuracy": 0.6344827586206897,
+   "auc": 0.6661661710172824,
+   "ece": 0.021353687103847406,
+   "calSlope": 0.9297447788731739,
+   "calIntercept": -0.034985666703243413,
+   "vsReference": [
+    0.0031747403409833896,
+    -0.00023066959390952588,
+    0.006134712316503468
+   ]
+  },
+  {
+   "horizon": "5-8 weeks ahead",
+   "model": "Kalman margin + market ratings",
+   "independent": false,
+   "n": 3775,
+   "logLoss": 0.6471847681045311,
+   "brier": 0.2268284702646082,
+   "accuracy": 0.6371352785145888,
+   "auc": 0.6669136361355769,
+   "ece": 0.024956456236813408,
+   "calSlope": 0.9470334127291626,
+   "calIntercept": -0.036847875300069007,
+   "vsReference": [
+    0.00265308911514935,
+    0.00030562277649482853,
+    0.004809483964735225
+   ]
+  },
+  {
+   "horizon": "9+ weeks ahead",
+   "model": "coin flip",
+   "independent": true,
+   "n": 3400,
+   "logLoss": 0.6931471805599453,
+   "brier": 0.25,
+   "accuracy": 0.44882352941176473,
+   "auc": 0.5,
+   "ece": 0.05117647058823527,
+   "calSlope": 0.0,
+   "calIntercept": 0.20542525070972695,
+   "vsReference": [
+    0.03810924624133168,
+    0.016813883022924834,
+    0.05885621625951527
+   ]
+  },
+  {
+   "horizon": "9+ weeks ahead",
+   "model": "home field only",
+   "independent": true,
+   "n": 3400,
+   "logLoss": 0.6878962629480107,
+   "brier": 0.24737490669836226,
+   "accuracy": 0.5567647058823529,
+   "auc": 0.4802164474613634,
+   "ece": 0.017650599352350027,
+   "calSlope": 5.697351919624061,
+   "calIntercept": -1.374350069529642,
+   "vsReference": [
+    0.03285832862939712,
+    0.011936897783129997,
+    0.053193569407503125
+   ]
+  },
+  {
+   "horizon": "9+ weeks ahead",
+   "model": "win percentage",
+   "independent": true,
+   "n": 3400,
+   "logLoss": 0.6755493473936534,
+   "brier": 0.2411739439799162,
+   "accuracy": 0.5838235294117647,
+   "auc": 0.579155016358222,
+   "ece": 0.019953550407355834,
+   "calSlope": 0.8145362708323632,
+   "calIntercept": -0.032313041053941595,
+   "vsReference": [
+    0.02051141307503978,
+    0.0031903088523566993,
+    0.037240258819579555
+   ]
+  },
+  {
+   "horizon": "9+ weeks ahead",
+   "model": "site Elo 'The Math', as shipped",
+   "independent": true,
+   "n": 3400,
+   "logLoss": 0.6730243331517876,
+   "brier": 0.24005349288618505,
+   "accuracy": 0.5752941176470588,
+   "auc": 0.6319970039066707,
+   "ece": 0.029514579654541708,
+   "calSlope": 2.7012621066224107,
+   "calIntercept": -0.5415264758352893,
+   "vsReference": [
+    0.017986398833173874,
+    0.00258880092779783,
+    0.03311212551945381
+   ]
+  },
+  {
+   "horizon": "9+ weeks ahead",
+   "model": "site Elo, flat start each season, as shipped before Oct 2026",
+   "independent": true,
+   "n": 3400,
+   "logLoss": 0.6770739927494325,
+   "brier": 0.24202958641548733,
+   "accuracy": 0.57,
+   "auc": 0.6028569540277313,
+   "ece": 0.02866112476772217,
+   "calSlope": 2.4789286812302924,
+   "calIntercept": -0.4817504815626196,
+   "vsReference": [
+    0.022036058430818774,
+    0.004720134598349636,
+    0.03891241580453481
+   ]
+  },
+  {
+   "horizon": "9+ weeks ahead",
+   "model": "Elo, tuned (log margin)",
+   "independent": true,
+   "n": 3400,
+   "logLoss": 0.6642217871729225,
+   "brier": 0.23547573357185203,
+   "accuracy": 0.6161764705882353,
+   "auc": 0.6296457280492803,
+   "ece": 0.02888467323548443,
+   "calSlope": 0.8501324534841187,
+   "calIntercept": -0.048564058288553404,
+   "vsReference": [
+    0.009183852854308805,
+    0.0025538463252398917,
+    0.016364930182811634
+   ]
+  },
+  {
+   "horizon": "9+ weeks ahead",
+   "model": "Kalman margin rating",
+   "independent": true,
+   "n": 3400,
+   "logLoss": 0.6596932923510026,
+   "brier": 0.23306451088919877,
+   "accuracy": 0.6141176470588235,
+   "auc": 0.6442369962975448,
+   "ece": 0.025051319945329557,
+   "calSlope": 0.8930460013751571,
+   "calIntercept": -0.06559847254119491,
+   "vsReference": [
+    0.004655358032389036,
+    0.000760156757745147,
+    0.009049453704531864
+   ]
+  },
+  {
+   "horizon": "9+ weeks ahead",
+   "model": "Kalman margin, the filter's own probability (nothing fitted)",
+   "independent": true,
+   "n": 3400,
+   "logLoss": 0.6593809279516694,
+   "brier": 0.23280328651289384,
+   "accuracy": 0.6132352941176471,
+   "auc": 0.6449153834425979,
+   "ece": 0.02055389707319638,
+   "calSlope": 0.9273051271714874,
+   "calIntercept": -0.06580204670550797,
+   "vsReference": [
+    0.004342993633055803,
+    0.00044316147469412555,
+    0.008641783871790942
+   ]
+  },
+  {
+   "horizon": "9+ weeks ahead",
+   "model": "Kalman margin + quarterback",
+   "independent": true,
+   "n": 3400,
+   "logLoss": 0.6607975861966653,
+   "brier": 0.23352691653879248,
+   "accuracy": 0.6141176470588235,
+   "auc": 0.6421332967796892,
+   "ece": 0.027768443585088336,
+   "calSlope": 0.8676762234137845,
+   "calIntercept": -0.05920995681886035,
+   "vsReference": [
+    0.0057596518780515865,
+    0.0007551617683825764,
+    0.011009375915944936
+   ]
+  },
+  {
+   "horizon": "9+ weeks ahead",
+   "model": "Kalman margin + quarterback, shrinking with weeks ahead",
+   "independent": true,
+   "n": 3400,
+   "logLoss": 0.6597786734671268,
+   "brier": 0.23330137657548294,
+   "accuracy": 0.6147058823529412,
+   "auc": 0.6432015816911003,
+   "ece": 0.02831363044367096,
+   "calSlope": 0.9998035746674494,
+   "calIntercept": -0.0985896667903363,
+   "vsReference": [
+    0.004740739148513275,
+    -0.00016234338800056173,
+    0.010021908134171571
+   ]
+  },
+  {
+   "horizon": "9+ weeks ahead",
+   "model": "site ratings model (Elo + market ratings), in production",
+   "independent": false,
+   "n": 3400,
+   "logLoss": 0.6550379343186137,
+   "brier": 0.2307244571649867,
+   "accuracy": 0.6232352941176471,
+   "auc": 0.6546803118063141,
+   "ece": 0.01753135034186197,
+   "calSlope": 0.9837654823220442,
+   "calIntercept": -0.09355712278239371,
+   "vsReference": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "horizon": "9+ weeks ahead",
+   "model": "market ratings only",
+   "independent": false,
+   "n": 3400,
+   "logLoss": 0.6559392226624245,
+   "brier": 0.23101717777630548,
+   "accuracy": 0.6241176470588236,
+   "auc": 0.6545208558588171,
+   "ece": 0.023858210145940775,
+   "calSlope": 0.959523928351673,
+   "calIntercept": -0.08394542265083699,
+   "vsReference": [
+    0.0009012883438108575,
+    -0.0035400923737277934,
+    0.005238840432646179
+   ]
+  },
+  {
+   "horizon": "9+ weeks ahead",
+   "model": "Kalman margin + quarterback + market ratings",
+   "independent": false,
+   "n": 3400,
+   "logLoss": 0.6571284773712349,
+   "brier": 0.2315223995858339,
+   "accuracy": 0.6217647058823529,
+   "auc": 0.651833883269854,
+   "ece": 0.021690468107725378,
+   "calSlope": 0.8953371373301231,
+   "calIntercept": -0.06835658521182698,
+   "vsReference": [
+    0.0020905430526212596,
+    -0.0011522911721821428,
+    0.005370564784612631
+   ]
+  },
+  {
+   "horizon": "9+ weeks ahead",
+   "model": "Kalman margin + market ratings",
+   "independent": false,
+   "n": 3400,
+   "logLoss": 0.655951963361437,
+   "brier": 0.23099249620787274,
+   "accuracy": 0.6226470588235294,
+   "auc": 0.6546012832007564,
+   "ece": 0.020120151689339765,
+   "calSlope": 0.9190206342877862,
+   "calIntercept": -0.07440049240451117,
+   "vsReference": [
+    0.0009140290428234115,
+    -0.001633260154318498,
+    0.0034957440469355876
+   ]
+  },
+  {
+   "horizon": "all later weeks",
+   "model": "coin flip",
+   "independent": true,
+   "n": 12368,
+   "logLoss": 0.6931471805599453,
+   "brier": 0.24967658473479948,
+   "accuracy": 0.44705310880829013,
+   "auc": 0.5,
+   "ece": 0.052878395860284644,
+   "calSlope": 0.0,
+   "calIntercept": 0.21230747561341864,
+   "vsReference": [
+    0.051512920827767095,
+    0.033672508441259144,
+    0.06819652565533647
+   ]
+  },
+  {
+   "horizon": "all later weeks",
+   "model": "home field only",
+   "independent": true,
+   "n": 12368,
+   "logLoss": 0.6874655687989707,
+   "brier": 0.24683804855721597,
+   "accuracy": 0.5573186528497409,
+   "auc": 0.49266340733167424,
+   "ece": 0.015504504298220867,
+   "calSlope": 2.717181124471644,
+   "calIntercept": -0.5357943768954977,
+   "vsReference": [
+    0.04583130906679263,
+    0.028553498094360225,
+    0.06144643410561148
+   ]
+  },
+  {
+   "horizon": "all later weeks",
+   "model": "win percentage",
+   "independent": true,
+   "n": 12368,
+   "logLoss": 0.6635503994850357,
+   "brier": 0.23504229739544327,
+   "accuracy": 0.600955310880829,
+   "auc": 0.6231763217329007,
+   "ece": 0.01644406612558049,
+   "calSlope": 1.0488513628008849,
+   "calIntercept": -0.08181949979158067,
+   "vsReference": [
+    0.021916139752857663,
+    0.010695194073361286,
+    0.03300792971137106
+   ]
+  },
+  {
+   "horizon": "all later weeks",
+   "model": "site Elo 'The Math', as shipped",
+   "independent": true,
+   "n": 12368,
+   "logLoss": 0.6621149893440889,
+   "brier": 0.2344532051666339,
+   "accuracy": 0.600955310880829,
+   "auc": 0.6570672984887285,
+   "ece": 0.03070735300879523,
+   "calSlope": 2.218731585167861,
+   "calIntercept": -0.3843856561196298,
+   "vsReference": [
+    0.020480729611910636,
+    0.008829714489450776,
+    0.03166708716663842
+   ]
+  },
+  {
+   "horizon": "all later weeks",
+   "model": "site Elo, flat start each season, as shipped before Oct 2026",
+   "independent": true,
+   "n": 12368,
+   "logLoss": 0.6655803689514476,
+   "brier": 0.23613409573173483,
+   "accuracy": 0.5956930051813472,
+   "auc": 0.6410255689606806,
+   "ece": 0.024520706129960542,
+   "calSlope": 2.1584026909331104,
+   "calIntercept": -0.37023088715799685,
+   "vsReference": [
+    0.023946109219269405,
+    0.011309013959431407,
+    0.035756447371492556
+   ]
+  },
+  {
+   "horizon": "all later weeks",
+   "model": "Elo, tuned (log margin)",
+   "independent": true,
+   "n": 12368,
+   "logLoss": 0.6504337622653501,
+   "brier": 0.22881218266621384,
+   "accuracy": 0.6245142487046632,
+   "auc": 0.6566307908257825,
+   "ece": 0.012728124861082685,
+   "calSlope": 0.9469436957048023,
+   "calIntercept": -0.05679748756025523,
+   "vsReference": [
+    0.008799502533171924,
+    0.003956324954408935,
+    0.013904324750107055
+   ]
+  },
+  {
+   "horizon": "all later weeks",
+   "model": "Kalman margin rating",
+   "independent": true,
+   "n": 12368,
+   "logLoss": 0.6492807695147516,
+   "brier": 0.2280825493863779,
+   "accuracy": 0.6267001295336787,
+   "auc": 0.6617589538027844,
+   "ece": 0.010891831207731092,
+   "calSlope": 0.9677367288110412,
+   "calIntercept": -0.0659337931387151,
+   "vsReference": [
+    0.007646509782573394,
+    0.003979826000685417,
+    0.01145576601149468
+   ]
+  },
+  {
+   "horizon": "all later weeks",
+   "model": "Kalman margin, the filter's own probability (nothing fitted)",
+   "independent": true,
+   "n": 12368,
+   "logLoss": 0.649138211866389,
+   "brier": 0.22794629254625814,
+   "accuracy": 0.6270239637305699,
+   "auc": 0.662327901226188,
+   "ece": 0.010102979865898096,
+   "calSlope": 0.9886128913425091,
+   "calIntercept": -0.06558931775260061,
+   "vsReference": [
+    0.007503952134210811,
+    0.0038374404871118813,
+    0.01132319581919059
+   ]
+  },
+  {
+   "horizon": "all later weeks",
+   "model": "Kalman margin + quarterback",
+   "independent": true,
+   "n": 12368,
+   "logLoss": 0.6487671368434008,
+   "brier": 0.2278462078679308,
+   "accuracy": 0.6292908031088082,
+   "auc": 0.6629385559054876,
+   "ece": 0.012758046360698395,
+   "calSlope": 0.9600178213506835,
+   "calIntercept": -0.06465601137154206,
+   "vsReference": [
+    0.007132877111222667,
+    0.0029153784638489486,
+    0.011257432712504043
+   ]
+  },
+  {
+   "horizon": "all later weeks",
+   "model": "Kalman margin + quarterback, shrinking with weeks ahead",
+   "independent": true,
+   "n": 12368,
+   "logLoss": 0.6483252383730622,
+   "brier": 0.2276940331803706,
+   "accuracy": 0.6304242227979274,
+   "auc": 0.6635026511815112,
+   "ece": 0.014359675947298364,
+   "calSlope": 0.9619672252392901,
+   "calIntercept": -0.06470310608512347,
+   "vsReference": [
+    0.0066909786408839945,
+    0.002232962526865119,
+    0.010896435488620253
+   ]
+  },
+  {
+   "horizon": "all later weeks",
+   "model": "site ratings model (Elo + market ratings), in production",
+   "independent": false,
+   "n": 12368,
+   "logLoss": 0.6416342597321782,
+   "brier": 0.22435349008475472,
+   "accuracy": 0.6411107512953368,
+   "auc": 0.6770514110203668,
+   "ece": 0.0168888130058506,
+   "calSlope": 1.017282282173587,
+   "calIntercept": -0.07706213258808174,
+   "vsReference": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "horizon": "all later weeks",
+   "model": "market ratings only",
+   "independent": false,
+   "n": 12368,
+   "logLoss": 0.6429422149940621,
+   "brier": 0.22503409856467904,
+   "accuracy": 0.6404630829015544,
+   "auc": 0.6747404896585626,
+   "ece": 0.023139994567140623,
+   "calSlope": 1.054559613689254,
+   "calIntercept": -0.08575548876113838,
+   "vsReference": [
+    0.001307955261884027,
+    -0.002084856965779797,
+    0.0045939591346910134
+   ]
+  },
+  {
+   "horizon": "all later weeks",
+   "model": "Kalman margin + quarterback + market ratings",
+   "independent": false,
+   "n": 12368,
+   "logLoss": 0.6438804113575822,
+   "brier": 0.22543156998278238,
+   "accuracy": 0.6364151554404145,
+   "auc": 0.6728372282200892,
+   "ece": 0.016144348856270047,
+   "calSlope": 0.9848992407010791,
+   "calIntercept": -0.07016099778121256,
+   "vsReference": [
+    0.002246151625404122,
+    -9.582313029446698e-05,
+    0.004472935582719982
+   ]
+  },
+  {
+   "horizon": "all later weeks",
+   "model": "Kalman margin + market ratings",
+   "independent": false,
+   "n": 12368,
+   "logLoss": 0.6439411893699226,
+   "brier": 0.22542951609851772,
+   "accuracy": 0.6362532383419689,
+   "auc": 0.6730168902454868,
+   "ece": 0.017930380748507127,
+   "calSlope": 0.9959306824289031,
+   "calIntercept": -0.07238645828125365,
+   "vsReference": [
+    0.0023069296377444424,
+    0.0005423343914898581,
+    0.00415680889010215
+   ]
+  }
+ ]
+}

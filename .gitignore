@@ -46,3 +46,6 @@ next-env.d.ts
 
 # private working guides (Claude notes, not for the repo)
 /guides/
+
+# python bytecode from the forecasting research scripts
+scripts/forecast/__pycache__/

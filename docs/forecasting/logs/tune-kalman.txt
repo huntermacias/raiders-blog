@@ -1,0 +1,3 @@
+== kf_margin: maximum likelihood on 2002-2014: KalmanParams(obs_sd=12.871241112422544, drift_sd=0.545708194588164, carry=0.6432226908188621, season_sd=3.770348741749528, hfa0=1.8739145508386703, hfa_drift_sd=0.0004458603115232256, init_sd=6.0)  (negative log likelihood 14034.4)
+== kf_eff: maximum likelihood on 2002-2014: KalmanParams(obs_sd=10.659389979402988, drift_sd=0.4281001108882753, carry=0.6702189881181126, season_sd=3.101596998920938, hfa0=2.8567347296911754, hfa_drift_sd=0.0017305492626793204, init_sd=6.0)  (negative log likelihood 13377.3)
+wrote /sessions/rcw-01uvsep3henbygltaevrkzen/mnt/raiders-blog/scripts/forecast/params.json

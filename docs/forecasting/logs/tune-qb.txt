@@ -1,0 +1,31 @@
+== quarterback value: walk-forward margin RMSE of [home, kalman margin rating, quarterback adjustment]
+  without a quarterback adjustment: 13.9964
+  decay=0.94 prior_db=100 team_decay=0.6  13.9461
+  decay=0.94 prior_db=100 team_decay=0.8  13.9159
+  decay=0.94 prior_db=100 team_decay=0.9  13.9006
+  decay=0.94 prior_db=250 team_decay=0.6  13.9426
+  decay=0.94 prior_db=250 team_decay=0.8  13.9082
+  decay=0.94 prior_db=250 team_decay=0.9  13.8915
+  decay=0.94 prior_db=500 team_decay=0.6  13.9411
+  decay=0.94 prior_db=500 team_decay=0.8  13.9046
+  decay=0.94 prior_db=500 team_decay=0.9  13.8873
+  decay=0.97 prior_db=100 team_decay=0.6  13.9485
+  decay=0.97 prior_db=100 team_decay=0.8  13.9194
+  decay=0.97 prior_db=100 team_decay=0.9  13.9028
+  decay=0.97 prior_db=250 team_decay=0.6  13.9454
+  decay=0.97 prior_db=250 team_decay=0.8  13.9121
+  decay=0.97 prior_db=250 team_decay=0.9  13.8941
+  decay=0.97 prior_db=500 team_decay=0.6  13.9445
+  decay=0.97 prior_db=500 team_decay=0.8  13.9089
+  decay=0.97 prior_db=500 team_decay=0.9  13.8905
+  decay=0.985 prior_db=100 team_decay=0.6  13.9513
+  decay=0.985 prior_db=100 team_decay=0.8  13.9239
+  decay=0.985 prior_db=100 team_decay=0.9  13.9079
+  decay=0.985 prior_db=250 team_decay=0.6  13.9490
+  decay=0.985 prior_db=250 team_decay=0.8  13.9175
+  decay=0.985 prior_db=250 team_decay=0.9  13.9002
+  decay=0.985 prior_db=500 team_decay=0.6  13.9489
+  decay=0.985 prior_db=500 team_decay=0.8  13.9151
+  decay=0.985 prior_db=500 team_decay=0.9  13.8975
+  chosen: (13.887304765528222, 0.94, 500, 0.9)
+wrote /sessions/rcw-01uvsep3henbygltaevrkzen/mnt/raiders-blog/scripts/forecast/params.json
