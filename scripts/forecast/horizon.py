@@ -37,6 +37,7 @@ MODELS = {
     "Kalman margin + quarterback": ("fit", ["home", "kf_margin", "qb_adj"], True),
     "Kalman margin + quarterback, shrinking with weeks ahead": ("fit", ["home", "kf_margin", "qb_adj", "kf_x_ahead", "qb_x_ahead"], True),
     "site ratings model (Elo + market ratings), in production": ("fit", ["home", "elo_site_ratings", "market"], False),
+    "production formula, market ratings from weeks already played only": ("fit", ["home", "elo_site_ratings", "market_strict"], False),
     "market ratings only": ("fit", ["home", "market"], False),
     "Kalman margin + quarterback + market ratings": ("fit", ["home", "kf_margin", "qb_adj", "market"], False),
     "Kalman margin + market ratings": ("fit", ["home", "kf_margin", "market"], False),
