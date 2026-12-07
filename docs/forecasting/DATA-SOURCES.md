@@ -42,3 +42,32 @@ Availability was checked on the day, not assumed: every nflverse row below is th
 - nflfastR expected points added, as published by nflverse. Measured here: home-minus-away net EPA averages close to zero once filtered, so EPA already removes most of home field; the back-tests add home field back as its own term.
 - Proper scoring rules (log loss, Brier score) and calibration slope for judging probabilities; cluster bootstrap for intervals.
 - NFL Football Operations: tiebreaking procedures and the rules of the draft (read 2026-12-06).
+
+## Odds history: what exists (researched December 6, 2026; nothing purchased)
+
+The back-tests use closing spreads from nflverse `games.csv`, one number per game. Opening and mid-week lines would settle open
+questions 2 and 6 in the ledger. Checked from the providers' own pages; prices and terms change, so confirm before buying.
+
+| Provider | Coverage | Resolution | Cost seen | Notes |
+|---|---|---|---|---|
+| The Odds API (the-odds-api.com) | NFL moneyline, spreads, totals from June 2020; many US books | Snapshots every 10 minutes, every 5 from September 2022 | Free plan has no history. Paid plans listed at $30, $59, $119 and $249 a month by request credits | Simple REST, one request per timestamp. Credit cost of a historical request and redistribution terms were not stated on the pages read; check both first |
+| SportsDataIO | Historical NFL odds "vault", closing lines, line-movement timestamps | Not stated on the pages read | Not listed publicly | Enterprise sales; licence needed to display |
+| TheRundown | Opening and closing lines, full price history per market | Per-market history | Opening/closing on "Pro and above"; history window depends on plan | Price not on the page read |
+| SportsGameOdds | Opening and closing per book, 80+ books | Open, close, moves between | "Historical depth on the Pro plan and above" | Price not on the page read |
+| odds-api.io | Closing-lines endpoint by league and date range | Closing only for the bulk endpoint | Historical events and odds on every plan including free; closing-lines endpoint is paid | Cheapest way to test coverage before paying |
+
+What this would buy: a fair test of the production model with lines as they stood on Tuesday rather than at kickoff, for 2020 on
+(five or six seasons, about 1,500 games). What it would not buy: anything before mid-2020, so the long back-tests stay on closing lines.
+
+In the meantime the site records every line it sees (`data/lab/market-log.json`, one entry per change, with the time seen). That
+costs nothing and is point-in-time by construction, but it only starts now and only has the one consensus number nflverse carries.
+
+## Draft-pick trades
+
+- nflverse `nfldata/data/trades.csv`: every trade 2002 on, with picks by season and round. **Last updated 2026-04-17** (checked
+  December 6, 2026). It has the Packers-to-Cowboys and Colts-to-Jets 2027 first-round picks but not the three traded since
+  (Rams to Browns, Jaguars to Eagles, Bears to Titans, per CBS Sports' draft order of November 16, 2026). It also does not say
+  which team's pick moves when the seller holds two. Not usable unattended.
+- So first-round ownership is a hand-kept file, `data/lab/draft-picks.json`, with its sources, an "as of" date and a "checked"
+  date. It needs a look after the trade deadline, after the season and before the draft.
+

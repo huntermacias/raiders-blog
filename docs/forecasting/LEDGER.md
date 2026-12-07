@@ -115,3 +115,45 @@ Entries above are Phase I and are left as written. Corrections to them are R-ent
 
 6. Does a mid-week line beat the independent model plus the Friday report? Needs line history (prospective logging started).
 7. Is the small "actual absences" gain (A3) real? Seven seasons, already-read period. Revisit on logged forecasts.
+
+## Phase II, second half (December 6, 2026)
+
+### Decisions
+
+| # | Decision | Why | Evidence |
+|---|---|---|---|
+| D20 | Two-game scenarios are computed by conditioning (splitting simulated seasons four ways), not by forcing results | Consistent with the single-game numbers; the cells must average back to the baseline, and they do | `tests/lib/rooting/scenarios.test.ts` |
+| D21 | Pairs are stored for two goals only (playoffs, top-10 pick) and each team's five biggest games | 429 tables add 55 KB and about 8 s; all five goals and all pairs would triple the file for little use | build log |
+| D22 | A pair seen in fewer than 120 simulated seasons is not quoted | Same floor as the single-game numbers (`MIN_BUCKET`) | `lib/rooting/guide.ts` |
+| D23 | First-round pick ownership comes from a short hand-kept file with sources and dates, not from an automatic feed | The only free feed (nflverse `trades.csv`) stopped on 2026-04-17 and misses three 2027 first-round trades; using it would publish wrong owners | `data/lab/draft-picks.json`, `DATA-SOURCES.md` |
+| D24 | Where two reports disagree about a traded pick (Dallas / Green Bay to the Jets), the page says so and names both possibilities | Not ours to settle | `lib/playoffs/draftPicks.ts` |
+| D25 | Picks 19 to 32 are still not forecast | They depend on playoff results; the engine does not play the playoffs. Stated on the page | methodology, "Known limits" |
+| D26 | The site keeps its own log of the point spreads it sees, starting empty | No free source has line history; nothing earlier is reconstructed | `lib/forecast/marketLog.ts` |
+| D27 | No odds-history subscription | Needs the owner's approval; options and prices recorded | `DATA-SOURCES.md` |
+| D28 | "Why it moved" compares the same model on last week's results with now, and quotes the published number only when the log has one | A like-for-like comparison attributes the change to results; mixing in a model change would not | `lib/forecast/explain.ts` |
+| D29 | Each result in "why it moved" is labelled a size, not a share of the change | Swings against the opposite result do not add up to a difference between two dates | `components/rooting/Intel.tsx` |
+| D30 | Schedule strength is reported four ways and ranked on one (an average team's expected win rate at the actual venues) | The other three answer different questions; the team's own expected wins is never called schedule strength | `lib/independent/schedule.ts` |
+| D31 | Tests that pinned this week's data (a name, a count) now derive the expected value from the data | They failed on every data refresh without any code changing | `tests/lib/v2Kit.test.ts` and others |
+| D32 | Tests that compare two data files run only when both come from the same build, and say so in their name when skipped | A game-day gap between two jobs is not a defect; the check returns by itself when the older file is refreshed | `tests/helpers/paired.ts` |
+| D33 | The contracts-coverage test keeps a loose bound that always runs (under 15% unmatched, no team over 20%) and its tight bound (3%) only for a contracts file under three weeks old | The file is hand-refreshed (as of 2026-10-12) and 89 of 1,306 graded players have signed or moved since. A broken matcher still fails | `tests/lib/contractsKit.test.ts` |
+
+### Checks run
+
+| # | Check | Result |
+|---|---|---|
+| C1 | Law of total probability, two-game tables (6,000 seasons, 8 pairs, plus every stored table) | Cells weighted by frequency equal the baseline up to the share of tied seasons; stored tables within 3 points of the 60,000-season baseline (they use 30,000) |
+| C2 | Summing out the second game gives the single-game conditional | Equal up to seasons where the other game was tied |
+| C3 | Conditioning shifts the winner's strength draw by the Bayes value | Mean of the home team's draw among its wins matches direct numerical integration within 4 standard errors (40,000 seasons); unconditioned mean is zero |
+| C4 | ESPN integration, from the owner's machine (the build VM cannot reach ESPN) | ESPN's scoreboard listed 12 Week 13 finals on Dec 6; the guide's live notice counted the 11 not yet in its file and listed the same 11 scores, including the WSH to WAS mapping |
+| C5 | Cross-page consistency | Playoff Machine with no picks equals the guide's published odds for all 32 teams (test); The Math equals the stored independent simulation (same file) |
+| C6 | Full test suite, run in four parts (the VM stops a command at 180 s) | 3,402 passed, 0 failed, 118 skipped, 1 todo. Before: 14 failing on this branch, 16 on main |
+| C7 | Type check | Clean |
+
+### Not done, and why
+
+- The new workflow (`forecast-intel.yml`) has not run on GitHub: nothing has been pushed. Its steps are the commands run by hand here.
+- Phone layout was checked at 530 px wide, the narrowest the built-in browser would emulate, not at 390 px.
+- No two-game tables for the division, No. 1 seed or top-5 goals (D21).
+- Traded picks beyond the first round, playoff-round draft slots, depth charts and a transaction feed.
+- A prospective evaluation needs forecasts published before games. The logs are in place and empty; the first entries are written by the first rebuild after release.
+

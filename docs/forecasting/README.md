@@ -5,6 +5,9 @@
 | `AUDIT.md` | The audit of the forecasting code as it stood on 2026-12-06, with evidence and severities |
 | `DATA-SOURCES.md` | Every data source considered, what was verified, and why it is or is not used |
 | `LEDGER.md` | Decisions, experiments (including the ones that failed), assumptions and open questions |
+| `REVIEW-PHASE-1.md` | The independent review of Phase I: seven questions, the E13/E14 reconciliation, every correction |
+| `PHASE-2.md` | What Phase II did, with the evidence for each of its thirteen deliverables |
+| `availability.json` | The player-availability study: who plays by status, the forecast ablation, return timing |
 | `backtest-*.json`, `horizon-*.json`, `season-replay.json`, `convergence.json` | Result files, written by the scripts below |
 | `logs/` | The scripts' printed output, including the full settings searches |
 
