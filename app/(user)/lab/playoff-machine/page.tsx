@@ -5,6 +5,9 @@ import MoreFromLab from "@/components/lab/MoreFromLab"
 import UpdatedStamp from "@/components/lab/UpdatedStamp"
 import { labWeeks } from "@/lib/lab/toolsData"
 import { updatedText } from "@/lib/lab/unitsKit"
+import { publishedFrom } from "@/lib/playoffs/published"
+import { getRooting } from "@/lib/rooting/data"
+import { GOALS, SCALE } from "@/lib/rooting/types"
 import PlayoffMachine from "@/components/playoffs/PlayoffMachine"
 import { getGames, getSchedule } from "@/lib/playoffs/data"
 import { supportedSteps } from "@/lib/playoffs/tiebreakers"
@@ -69,7 +72,7 @@ export default function PlayoffMachinePage() {
 			</section>
 
 			<section className="container py-6 sm:py-10" aria-label="The playoff machine">
-				<PlayoffMachine games={games} season={schedule.season} throughWeek={schedule.throughWeek} stamp={Date.parse(schedule.generatedAt) || 0} />
+				<PlayoffMachine games={games} season={schedule.season} throughWeek={schedule.throughWeek} stamp={Date.parse(schedule.generatedAt) || 0} published={publishedFrom(getRooting(), games, GOALS.length, SCALE)} />
 			</section>
 
 			<section className="border-t border-lab-line" aria-label="About the playoff machine">

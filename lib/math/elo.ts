@@ -56,7 +56,7 @@ function marginMultiplier(margin: number, winnerEloEdge: number): number {
 }
 
 /** One game's effect on the ratings: the home team's rating moved by `shiftHome`, the away team's by minus that. */
-export type EloShift = { week: number; home: string; away: string; homeScore: number; awayScore: number; shiftHome: number }
+export type EloShift = { week: number; home: string; away: string; homeScore: number; awayScore: number; shiftHome: number; /** The away team's own shift, when it is not simply the home team's reversed (a rating that is not zero-sum). */ shiftAway?: number }
 
 export type EloRun = {
 	/** Every game in the order it was played, with how far it moved the ratings. */

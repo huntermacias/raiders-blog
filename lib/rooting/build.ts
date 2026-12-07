@@ -24,7 +24,11 @@ import {
 	simulateConditional,
 	simulateTie,
 } from "./engine"
+import { SEED_RULE, fingerprint, scheduleFingerprint } from "../forecast/contract"
 import { tieTargets } from "./guide"
+
+/** The model behind the Rooting Guide and the Playoff Machine: the one that reads betting lines. */
+export const OPERATIONAL_MODEL = "rr-operational"
 import { type CompletedGame, DRAFT_SLOTS, type HistoryPoint, type RootingData, SCALE } from "./types"
 
 /** How many of the most recent weeks with a played game get "what was this result worth" worked out. */
@@ -120,6 +124,21 @@ export function buildRooting(games: readonly Game[], opts: BuildOptions): Rootin
 		completed: [],
 		history: [],
 		draft: { slots: DRAFT_SLOTS, dist: ints(cond.draft) },
+		contract: {
+			model: OPERATIONAL_MODEL,
+			modelVersion: `${MODEL_VERSION}.${model.version}`,
+			purpose: "market-informed",
+			generatedAt: opts.generatedAt,
+			dataCutoff: lastFinal,
+			scheduleSnapshot: scheduleFingerprint(games),
+			// the fitted model, every team's two ratings and every posted spread the open games are priced from
+			ratingSnapshot: fingerprint([model.generatedAt, ...ctx.teams.map((t) => `${t}:${(ctx.strength.elo[t] ?? 1500).toFixed(2)}:${(ctx.strength.market[t] ?? 0).toFixed(3)}`), ...ctx.open.map((g) => `${g.id}@${g.spread ?? ""}`)]),
+			availabilitySnapshot: null,
+			simulation: { engine: MODEL_VERSION, seasons: cond.sims, seedRule: SEED_RULE, strengthSpread: ctx.sigma, ties: ctx.tieChances !== null },
+			sources: ["nflverse nfldata games.csv (schedule, scores, point spreads), CC BY 4.0", "ESPN public scoreboard (final scores not yet in nflverse)"],
+			method: "Posted point spread where there is one; otherwise Elo and market ratings with fitted weights. Season simulated with the NFL tiebreakers. See /lab/methodology.",
+			limits: ["Reads no injury report or depth chart: an absence counts only once a betting line or a result reflects it.", "Spreads are the lines posted when the forecast was built.", "Draft slots are the ones a record earns; trades are not tracked."],
+		},
 		tieRate: Math.round(cond.tieRate * 1e6) / 1e6,
 	}
 

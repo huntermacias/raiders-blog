@@ -1,5 +1,6 @@
 "use client"
 
+import type { Published } from "@/lib/playoffs/published"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { trackPlayoff } from "@/lib/analytics"
@@ -56,7 +57,7 @@ function writeMode(mode: Mode) {
 	}
 }
 
-export default function PlayoffMachine({ games, season, throughWeek, stamp }: { games: Game[]; season: number; throughWeek: number; stamp: number }) {
+export default function PlayoffMachine({ games, season, throughWeek, stamp, published = null }: { games: Game[]; season: number; throughWeek: number; stamp: number; published?: Published | null }) {
 	const s = usePlayoffScenario(games, season)
 	const { sim, picks } = s
 	const team = s.team
@@ -89,7 +90,7 @@ export default function PlayoffMachine({ games, season, throughWeek, stamp }: { 
 	const simulated = useMemo(() => new Set(Array.from(simmed).filter(([id, o]) => picks[id] === o).map(([id]) => id)), [simmed, picks])
 	const chances = useMemo(() => gameChances(games, ratingsFor(games)), [games])
 	const progress = useMemo(() => weekProgress(games, picks), [games, picks])
-	const { odds, working } = useOdds(games, picks, team, s.ready)
+	const { odds, working } = useOdds(games, picks, team, s.ready, published)
 	const rivals = useMemo(() => rivalsOf(sim, team), [sim, team])
 	const openGames = sim.openGames
 

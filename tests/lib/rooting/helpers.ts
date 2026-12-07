@@ -40,6 +40,7 @@ export function dataFor(games: readonly Game[], league: League, opts: { sims?: n
 		history: [],
 		draft: { slots: DRAFT_SLOTS, dist: ints(cond.draft) },
 		tieRate: cond.tieRate,
+		contract: { model: "test", modelVersion: "0", purpose: "market-informed", generatedAt: "2026-10-05T12:00:00Z", dataCutoff: null, scheduleSnapshot: "s", ratingSnapshot: "r", availabilitySnapshot: null, sources: [], method: "", limits: [] },
 	}
 }
 

@@ -5,6 +5,7 @@
 // (The weekly snapshots inside rooting.json are a different thing: they are worked out again from the results, with today's model,
 // so they answer "what would the current model have said then", not "what did the site say then".) Pure.
 
+import type { ForecastContract } from "../forecast/contract"
 import { GOALS, type RootingData } from "./types"
 
 export const LOG_VERSION = 1
@@ -27,6 +28,8 @@ export type ForecastEntry = {
 	teams: string[]
 	/** Each (team, goal)'s chance out of 10,000, index teamIndex * goals.length + goalIndex. */
 	p: number[]
+	/** The forecast's full contract (model, snapshots, simulation settings). Absent on entries written before contracts existed. */
+	contract?: ForecastContract
 }
 
 export type ForecastLog = { version: number; entries: ForecastEntry[] }
@@ -45,6 +48,7 @@ export function entryOf(data: RootingData): ForecastEntry {
 		goals: [...GOALS],
 		teams: [...data.teams],
 		p: [...data.baseline],
+		...(data.contract ? { contract: data.contract } : {}),
 	}
 }
 

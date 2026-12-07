@@ -24,9 +24,13 @@ export type CompareTeam = {
 	turnoverMargin: number | null
 	/** Games still to play, so a scheduled meeting can be found. */
 	upcoming: TeamUpcoming[]
+	/** Independent model: the team's strength in log-odds against an average team, its points, and the log-odds of home field. */
+	strength?: number | null
+	points?: number | null
+	homeEdge?: number | null
 }
 
-export function toCompareTeam(t: TeamDetail): CompareTeam {
+export function toCompareTeam(t: TeamDetail, homeEdge: number | null = null): CompareTeam {
 	const info = teamByAbbr(t.abbr)
 	return {
 		abbr: t.abbr,
@@ -45,6 +49,9 @@ export function toCompareTeam(t: TeamDetail): CompareTeam {
 		margin: t.under?.margin ?? null,
 		turnoverMargin: t.under?.turnoverMargin ?? null,
 		upcoming: t.upcoming,
+		strength: t.makeup?.strength ?? null,
+		points: t.makeup?.points ?? null,
+		homeEdge: homeEdge ?? null,
 	}
 }
 
@@ -63,9 +70,24 @@ export type HeadToHead = {
 	mathPick: string
 }
 
+const logistic = (z: number) => 1 / (1 + Math.exp(-z))
+
 export function headToHead(a: CompareTeam, b: CompareTeam): HeadToHead {
 	const diff = a.rating - b.rating
 	const next = a.upcoming.find((g) => g.opp === b.abbr) ?? null
+	// With the independent model the head-to-head is the model's own arithmetic, so it agrees with the slate and the schedule.
+	if (a.strength != null && b.strength != null && a.homeEdge != null && a.points != null && b.points != null) {
+		const d = a.strength - b.strength
+		return {
+			neutral: logistic(d),
+			margin: a.points - b.points,
+			atA: logistic(d + a.homeEdge),
+			atB: logistic(d - a.homeEdge),
+			meeting: next ? { week: next.week, aHome: next.home, chance: next.chance } : null,
+			bloggerPick: a.blogger <= b.blogger ? a.abbr : b.abbr,
+			mathPick: a.rating >= b.rating ? a.abbr : b.abbr,
+		}
+	}
 	return {
 		neutral: normalCdf(diff / ELO_PER_POINT / MARGIN_SD),
 		margin: diff / ELO_PER_POINT,

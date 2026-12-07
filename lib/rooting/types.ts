@@ -1,6 +1,8 @@
 // The shapes of the Sunday Rooting Guide's data. Plain types, no imports from the site, so the engine, the page, the share card and
 // the tests can all use them.
 
+import type { ForecastContract } from "../forecast/contract"
+
 /**
  * What a fan can root for: make the playoffs, win the division, take the conference's top seed (the bye), or, for a season that has
  * gone the other way, finish with one of the first five or first ten picks of the draft (the slot the record earns; trades are not tracked).
@@ -58,6 +60,8 @@ export type RootingData = {
 	draft: { slots: number; dist: number[] }
 	/** The chance a simulated game ended in a tie in the main pass (0 when every ending was counted exactly, which leaves ties out). */
 	tieRate: number
+	/** What this forecast is: model, snapshots, simulation settings, sources and limits (lib/forecast/contract.ts). */
+	contract: ForecastContract
 }
 
 /** What the team-strength model was when the guide was built, so the page can say how it was checked. */

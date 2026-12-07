@@ -1,6 +1,7 @@
 // A check that a rooting.json is the shape the page expects, so a damaged or out-of-date file shows the "numbers are not available"
 // state instead of crashing a page or printing nonsense. Pure.
 
+import { isContract } from "../forecast/contract"
 import { MODEL_VERSION } from "./engine"
 import { GOALS, type RootingData } from "./types"
 
@@ -22,6 +23,7 @@ export function isRootingData(value: unknown): value is RootingData {
 		if ((g.swingLo.length !== 0 && g.swingLo.length !== size) || (g.swingHi.length !== 0 && g.swingHi.length !== size)) return false
 	}
 	for (const t of Object.values(d.ties)) if (!Array.isArray(t) || t.length !== size) return false
+	if (!isContract(d.contract)) return false
 	if (!d.draft || typeof d.draft.slots !== "number" || !Array.isArray(d.draft.dist) || d.draft.dist.length !== d.teams.length * d.draft.slots) return false
 	return true
 }
