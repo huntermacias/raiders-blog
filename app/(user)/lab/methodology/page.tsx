@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 
 import Link from "@/components/SiteLink"
 import UpdatedStamp from "@/components/lab/UpdatedStamp"
+import { getForecastLog } from "@/lib/forecast/logs"
 import { getModel } from "@/lib/ratings/data"
 import { getTieModel } from "@/lib/ratings/ties"
 import { type GameWeekRow, getValidation, productionReplay } from "@/lib/ratings/validation"
@@ -73,6 +74,9 @@ export default function MethodologyPage() {
 	const v = getValidation()
 	const model = getModel()
 	const avail = getValidation().availability
+	const allForecasts = getForecastLog()?.entries ?? []
+	const recordTotal = allForecasts.length
+	const record = allForecasts.slice(-8).reverse()
 	const tie = getTieModel()
 	const guide = getRooting()
 	const val = v.gameWeek.validation
@@ -511,6 +515,39 @@ export default function MethodologyPage() {
 					<li><strong>Engine 1, October 2026.</strong> Elo from this season&rsquo;s scores only, starting every team level.</li>
 				</ul>
 				<p className={para}>The ratings model in use was fitted {day(model.generatedAt)} on {model.fitSeasons[0]} to {model.fitSeasons[1]}.{guide ? ` The guide's current numbers were built ${day(guide.generatedAt)} from results through Week ${guide.throughWeek}.` : ""} Since engine 3, every set of odds the guide publishes is added to a log that is never rewritten, so a forecast can be checked later against what it said at the time.</p>
+
+				<h2 id="record" className={h2}>The record of published forecasts</h2>
+				<p className={para}>
+					Every time the guide is rebuilt from new results, the odds it publishes for all 32 teams are added to a file in the site&rsquo;s public repository (<code>data/lab/forecast-log.json</code>) with the forecast&rsquo;s contract: model and version, build time, the results it included, and fingerprints of the schedule and ratings. Entries are
+					never recomputed or rewritten, so a forecast can be checked later against what was actually said, not against a reconstruction. To cite a forecast, give its build time and its key; both are in the &ldquo;About this forecast&rdquo; note on the page and in the log.
+				</p>
+				{record.length ? (
+					<div className="mt-3 overflow-x-auto">
+						<table id="forecast-record" className="w-full min-w-[560px] border-collapse text-sm">
+							<caption className="mb-2 text-left text-sm text-lab-muted">The latest {record.length} of {recordTotal} published forecasts.</caption>
+							<thead>
+								<tr>
+									<th scope="col" className={th}>Built</th>
+									<th scope="col" className={th}>Key</th>
+									<th scope="col" className={th}>Results through</th>
+									<th scope="col" className={th}>Model</th>
+								</tr>
+							</thead>
+							<tbody>
+								{record.map((e) => (
+									<tr key={`${e.at}-${e.key}`} id={`forecast-${e.key}`}>
+										<th scope="row" className={`${td} text-left font-normal`}>{e.at}</th>
+										<td className={td}><code>{e.key}</code></td>
+										<td className={td}>Week {e.throughWeek} ({e.finals} finals)</td>
+										<td className={td}>{e.contract ? `${e.contract.model} ${e.contract.modelVersion}` : `engine ${e.engine}`}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				) : (
+					<p className={para}>The log is empty until the first rebuild after this release; nothing earlier has been back-filled, because a back-filled entry would be a reconstruction and the point of the log is that it holds none.</p>
+				)}
 
 				<h2 id="cite" className={h2}>Citing this work</h2>
 				<p className={para}>

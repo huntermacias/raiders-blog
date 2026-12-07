@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { getPlayers } from "../../lib/lab/data"
+import { sameBuild } from "../helpers/paired"
 import { getSituations } from "../../lib/lab/situationData"
 import {
 	BUCKETS,
@@ -23,6 +24,7 @@ import {
 
 const sit = getSituations()
 const data = getPlayers()
+const paired = sameBuild(data.generatedAt, sit.generatedAt)
 const ctx = { opp: () => "NE", result: () => ({ text: "W 31–14", won: true }) }
 
 describe("cells", () => {
@@ -121,7 +123,8 @@ describe("the situations file", () => {
 		expect(checked).toBeGreaterThan(150)
 	})
 
-	it("agrees with the box score: carries, targets and dropbacks are the same plays", () => {
+	// The box score lives in players.json and the plays in player-situations.json; they are rebuilt by different jobs.
+	it.skipIf(!paired)(`agrees with the box score: carries, targets and dropbacks are the same plays${paired ? "" : " (skipped: the two files are from different builds)"}`, () => {
 		const tol: Record<Role, [string, number]> = { rush: ["car", 1], rec: ["tgt", 1], pass: ["att", 3] }
 		let checked = 0
 		const off: string[] = []
@@ -156,7 +159,7 @@ describe("the situations file", () => {
 })
 
 describe("situationView", () => {
-	it("gives Brock Bowers' targets by down, in the grid, and a read a reader can follow", () => {
+	it.skipIf(!paired)(`gives Brock Bowers' targets by down, in the grid, and a read a reader can follow${paired ? "" : " (skipped: the two files are from different builds)"}`, () => {
 		const v = situationView(sit, "brock-bowers", "rec", "te", ctx)!
 		const box = data.players.find((p) => p.slug === "brock-bowers")!.box.tgt
 		expect(v.total).toBe(box)

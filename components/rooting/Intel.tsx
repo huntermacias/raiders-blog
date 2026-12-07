@@ -141,14 +141,14 @@ export function CombosPanel({ team, goalPhrase, baseline, best, worst }: { team:
 				The {nick(team)}&rsquo; chance to {goalPhrase} is {pctText(baseline)} now. Here is what it becomes when two games both go a certain way, and how often that pair happens.
 			</p>
 			<div className="-mx-1 overflow-x-auto">
-				<table className="mt-3 w-full min-w-[30rem] border-collapse text-sm">
+				<table className="mt-3 w-full border-collapse text-sm">
 					<caption className="sr-only">Chance to {goalPhrase} after pairs of results</caption>
 					<thead>
 						<tr className="text-left text-[11px] font-bold uppercase tracking-[0.1em] text-lab-muted">
 							<th scope="col" className="border-b border-lab-line-strong px-1 py-1">If both happen</th>
 							<th scope="col" className="border-b border-lab-line-strong px-1 py-1 text-right">Chance then</th>
 							<th scope="col" className="border-b border-lab-line-strong px-1 py-1 text-right">How often</th>
-							<th scope="col" className="border-b border-lab-line-strong px-1 py-1 text-right">If swings just added</th>
+							<th scope="col" className="hidden border-b border-lab-line-strong px-1 py-1 text-right sm:table-cell">If swings just added</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -160,14 +160,14 @@ export function CombosPanel({ team, goalPhrase, baseline, best, worst }: { team:
 								</th>
 								<td className="border-b border-lab-line px-1 py-1.5 text-right font-semibold tabular-nums">{pctText(c.p)}</td>
 								<td className="border-b border-lab-line px-1 py-1.5 text-right tabular-nums">{pctText(c.chance)}</td>
-								<td className="border-b border-lab-line px-1 py-1.5 text-right tabular-nums text-lab-muted">{pctText(Math.min(1, Math.max(0, c.additive)))}</td>
+								<td className="hidden border-b border-lab-line px-1 py-1.5 text-right tabular-nums text-lab-muted sm:table-cell">{pctText(Math.min(1, Math.max(0, c.additive)))}</td>
 							</tr>
 						))}
 					</tbody>
 				</table>
 			</div>
 			<p className="m-0 mt-2 text-xs text-lab-muted">
-				Counted from the simulated seasons where both results happened, not by adding two single-game numbers: the last column shows what adding would have said. A pair that came up in too few simulated seasons to
+				Counted from the simulated seasons where both results happened, not by adding two single-game numbers<span className="hidden sm:inline">: the last column shows what adding would have said</span>. A pair that came up in too few simulated seasons to
 				trust is left out.
 			</p>
 		</section>

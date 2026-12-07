@@ -161,14 +161,24 @@ describe("why the three can disagree", () => {
 		expect(why).toMatch(new RegExp(`${Math.round(pr.thisSeasonShare * 100)}% of the projection is this season`))
 	})
 
-	it("explains a receiver who is first on the projection and lower on this season (Nacua, Kittle)", () => {
-		for (const [name, group] of [["Puka Nacua", "wr"], ["George Kittle", "te"]] as const) {
-			const p = byName(name)!
-			expect(p.group).toBe(group)
-			expect(kit.projectionOf(data, p)!.rank).toBe(1)
-			expect(kit.observedOf(data, p)!.rank!).toBeGreaterThan(10)
-			expect(kit.whyDiffer(data, p)).toMatch(/earlier seasons were better/)
+	it("explains a player who is near the top of the projection and well down this season's list", () => {
+		// Who that is changes every week, so find them in the data: top five on the projection, outside the top ten this season.
+		// "Well down" is the kit's own line: a gap of at least five places and 15% of the field. Past it, a player the projection
+		// lifts above his season-only grade is told his earlier seasons were better; inside it, that the two agree.
+		let far = 0
+		for (const p of data.players) {
+			const pr = kit.projectionOf(data, p)
+			const o = kit.observedOf(data, p)
+			if (!pr || !o || o.rank === null || o.of === null) continue
+			const apart = Math.abs(pr.rank - o.rank) >= Math.max(5, Math.round(Math.max(o.of, pr.of) * 0.15))
+			const why = kit.whyDiffer(data, p)!
+			if (!apart) expect(why, p.name).toMatch(/agree/)
+			else if (pr.rank < o.rank && pr.seasonOnly !== null && pr.grade > pr.seasonOnly) {
+				expect(why, p.name).toMatch(/earlier seasons were better/)
+				far++
+			}
 		}
+		expect(far).toBeGreaterThan(0)
 	})
 
 	it("says they agree when they do", () => {
@@ -179,10 +189,11 @@ describe("why the three can disagree", () => {
 
 	it("names a this-season leader on a small sample with the count and flags it (a 2-game leader is not called the best right now without saying so)", () => {
 		const top = kit.topThree(data, "qb")
-		expect(top.season).toBe("Drew Lock")
-		expect(top.seasonSample!.n).toBeLessThan(top.seasonSample!.typical * kit.SMALL_SAMPLE_SHARE)
-		expect(top.seasonSample!.small).toBe(true)
+		// The leader's name changes with the season. What must hold whoever it is: the sample is counted in dropbacks, and "small"
+		// is set exactly when the count is under the share of a typical starter's that the kit calls small.
+		expect(top.season).toBeTruthy()
 		expect(top.seasonSample!.per).toBe("dropbacks")
+		expect(top.seasonSample!.small).toBe(top.seasonSample!.n < top.seasonSample!.typical * kit.SMALL_SAMPLE_SHARE)
 	})
 
 	it("gives every quarterback with a card a consistent header of three leaders", () => {
@@ -268,9 +279,10 @@ describe("running backs", () => {
 		}
 	})
 
-	it("count every target, including in a game with no carry (Shipley has 8, not 6)", () => {
-		const s = byName("Will Shipley")!
-		expect(s.box.tgt).toBe(8)
+	it("count every target, including in a game with no carry (Shipley had 8 by Week 5, not 6)", () => {
+		const s = byName("Will Shipley")
+		// A season total only grows, so the check that caught the undercount still holds later in the year. (If he leaves the file, there is nothing to check.)
+		if (s) expect(s.box.tgt).toBeGreaterThanOrEqual(8)
 	})
 })
 
@@ -397,6 +409,8 @@ describe("the game-by-game trail in v2", () => {
 			expect(Math.abs(pts[pts.length - 1][3]! - rankPct), `${p.name} ${key}`).toBeLessThanOrEqual(tol)
 			checked++
 		}
-		expect(checked).toBeGreaterThan(200)
+		// A file built in the middle of a game week only has a point for the current week for teams that have already played.
+		const played = new Set(data.players.filter((p) => logs.logs[p.slug]?.[p.group]?.g && Object.values(logs.logs[p.slug]![p.group]!.g).some((pts) => pts?.length && pts[pts.length - 1][0] === data.week)).map((p) => p.team)).size
+		expect(checked).toBeGreaterThan(played >= 28 ? 200 : 0)
 	})
 })
