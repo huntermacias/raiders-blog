@@ -206,6 +206,24 @@
   },
   {
    "horizon": "1 week ahead",
+   "model": "production formula, market ratings from weeks already played only",
+   "independent": false,
+   "n": 1441,
+   "logLoss": 0.6307380990087336,
+   "brier": 0.21914851093029217,
+   "accuracy": 0.6548364648573417,
+   "auc": 0.6931731375675263,
+   "ece": 0.020203320406093288,
+   "calSlope": 1.0311024431783398,
+   "calIntercept": -0.07023132324992523,
+   "vsReference": [
+    0.002354810865661898,
+    -0.00046904094799630976,
+    0.004973293968187695
+   ]
+  },
+  {
+   "horizon": "1 week ahead",
    "model": "market ratings only",
    "independent": false,
    "n": 1441,
@@ -454,6 +472,24 @@
     0.0,
     0.0,
     0.0
+   ]
+  },
+  {
+   "horizon": "2-4 weeks ahead",
+   "model": "production formula, market ratings from weeks already played only",
+   "independent": false,
+   "n": 3752,
+   "logLoss": 0.6335023738021526,
+   "brier": 0.22057175849212543,
+   "accuracy": 0.648064085447263,
+   "auc": 0.6907199825685154,
+   "ece": 0.017026469870226015,
+   "calSlope": 1.0484319616266478,
+   "calIntercept": -0.08556000605018439,
+   "vsReference": [
+    0.002298321031683654,
+    0.0008759419169755402,
+    0.0037459570600761917
    ]
   },
   {
@@ -710,6 +746,24 @@
   },
   {
    "horizon": "5-8 weeks ahead",
+   "model": "production formula, market ratings from weeks already played only",
+   "independent": false,
+   "n": 3775,
+   "logLoss": 0.6467779006255486,
+   "brier": 0.22658400203804757,
+   "accuracy": 0.6342175066312997,
+   "auc": 0.6681106636076282,
+   "ece": 0.019755243450800514,
+   "calSlope": 0.9625504112508416,
+   "calIntercept": -0.041192800573219564,
+   "vsReference": [
+    0.0025811048553698963,
+    0.0007638355915527924,
+    0.004493549634473221
+   ]
+  },
+  {
+   "horizon": "5-8 weeks ahead",
    "model": "market ratings only",
    "independent": false,
    "n": 3775,
@@ -962,6 +1016,24 @@
   },
   {
    "horizon": "9+ weeks ahead",
+   "model": "production formula, market ratings from weeks already played only",
+   "independent": false,
+   "n": 3400,
+   "logLoss": 0.6574869817879603,
+   "brier": 0.2320555459510787,
+   "accuracy": 0.6211764705882353,
+   "auc": 0.6481580040591329,
+   "ece": 0.0248398376120277,
+   "calSlope": 1.0044928445299957,
+   "calIntercept": -0.10024544906981638,
+   "vsReference": [
+    0.0026145047401041352,
+    0.00045666139713725973,
+    0.004855268522005844
+   ]
+  },
+  {
+   "horizon": "9+ weeks ahead",
    "model": "market ratings only",
    "independent": false,
    "n": 3400,
@@ -1210,6 +1282,24 @@
     0.0,
     0.0,
     0.0
+   ]
+  },
+  {
+   "horizon": "all later weeks",
+   "model": "production formula, market ratings from weeks already played only",
+   "independent": false,
+   "n": 12368,
+   "logLoss": 0.6438257454817087,
+   "brier": 0.22539793871606587,
+   "accuracy": 0.6372247409326425,
+   "auc": 0.6728954539886507,
+   "ece": 0.017463893058474622,
+   "calSlope": 1.0098240503179545,
+   "calIntercept": -0.07495375692142546,
+   "vsReference": [
+    0.00247813469547795,
+    0.001323589698352556,
+    0.0037009037732739446
    ]
   },
   {

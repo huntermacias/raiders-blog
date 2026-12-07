@@ -67,3 +67,51 @@ this folder; raw logs are in `logs/`.
 
 - ESPN is not reachable from the build sandbox, so the ESPN merge path was not exercised end to end here (unit-tested only).
 - The repo's `node_modules` are built for macOS; tests were run in a Linux copy of the repo with the same lockfile.
+
+---
+
+# Phase II (branch `feat/forecast-intel`, from December 6 2026)
+
+Entries above are Phase I and are left as written. Corrections to them are R-entries here; see `REVIEW-PHASE-1.md` for the reasoning.
+
+## Corrections to Phase I
+
+| # | Entry | Correction |
+|---|---|---|
+| R1 | D1 | Production's margin over the independent model for later games was partly next week's closing lines. With lines from weeks already played only: 0.6438 / 0.6530 (was 0.6413 / 0.6510) against the independent model's 0.6488 / 0.6549. D1 stands on validation; on the test seasons the two are within noise |
+| R2 | E13, E14 | Not a like-for-like pair: E14 varies the team-strength spread with production probabilities; E13 varies the probabilities at the production spread. Full two-by-two in the review. E13 does not show the independent model is better |
+| R3 | D2, E14 | The season replay was read with validation and test side by side. No blind step existed. It is a sensitivity check throughout |
+| R4 | Ground rules | Production's own Elo settings were chosen on 2006-2019, so the validation seasons are not clean for production. 2021-2025 is |
+| R5 | Ground rules | 2021-2025 has been read repeatedly since. It is a development set from now on; untouched evaluation is prospective (forecast log) |
+| R6 | E6, D3 | The selected independent row uses the actual starter: kickoff information. Start-of-week is the "last week's starter" row |
+| R7 | Game-week table title | "At the start of its week" was wrong for rows that use the actual starter or the closing line. Now "at kickoff" |
+
+## Decisions
+
+| # | Decision | Why | Evidence |
+|---|---|---|---|
+| D12 | Two named products on one engine: `rr-operational` (reads lines; Rooting Guide, Playoff Machine) and `rr-independent` (never does; `/rankings/math`) | They answer different questions; each is the best of its kind found; hiding either would hide information | `lib/forecast/contract.ts` |
+| D13 | `/rankings/math` moves from its own Elo and simulator to the independent model on the shared engine | The old Elo was miscalibrated (slope 1.88) and its simulator used simplified tiebreakers | AUDIT findings 1-2; `lib/math/model.ts` |
+| D14 | The old Elo stays in the code as a labelled, retired view and as the fallback | History and migration: every number the page used to show can be reproduced | `?model=season` |
+| D15 | With no picks, the Playoff Machine and its card show the guide's published odds | Same model and snapshot must give the same number; 2,000 local seasons differ from 60,000 by sampling noise | `lib/playoffs/published.ts` |
+| D16 | No availability adjustment in either model | A1-A3 below | `availability.json` |
+| D17 | Availability is published as context with historical rates, and marked as not changing any forecast | The user's rule for an unvalidated adjustment | `data/lab/availability.json` |
+| D18 | Return-timing tables use 2022 on | Injured-reserve rules changed; earlier seasons overstate quick returns | A3 |
+| D19 | A sampled probability is never printed as 0% or 100% anywhere | Zero observed is not proof | `lib/math/format.ts` |
+
+## Experiments
+
+| # | Experiment | Result | Verdict |
+|---|---|---|---|
+| A1 | Identity layer: snap counts (PFR ids) to league ids | Roster file lacks PFR ids for 39% of rows (2024). Via the nflverse players file plus a name/team/week fallback: all but 0-19 of ~25,000 snap rows per season matched | Adopted |
+| A2 | P(plays) for a lineup regular by final status, estimated on earlier seasons, scored on later | Out 0.0%, Doubtful 1.3%, Questionable 47.5% / 74.7% / 90.4% after no / limited / full practice, not listed 98.0%, reserve 0.0%. Forecast vs outcome within 5 points in every cell with at least 500 cases | Adopted for context |
+| A3 | Position-group availability added to the independent model, walk-forward 2019-2025 (1,647 games, weeks 3 on) | As it turned out (kickoff knowledge), offense + defense: -0.0043 (-0.0083 to -0.0002). By group: -0.0036 (-0.0079 to +0.0008). From the final injury report: -0.0014 (-0.0055 to +0.0029); by group +0.0016. On top of the closing spread: +0.0004 | Not adopted: what is knowable before kickoff does not clear noise, and the line already has it. A missing non-QB starter has been worth about 0.11-0.16 log-odds (about a point) |
+| A4 | Return timing after a missed game (empirical hazard by roster status and games missed), fit 2016-2021, checked 2022-2025 | Active roster: 44-48% play the next game, 79-84% within three, stable. Reserve list: not stable across the 2022 rule change. Brier for "plays next game" 0.1519 vs 0.1879 for a flat rate | Adopted for context (D18) |
+| A5 | Team-strength spread for the independent model, seasons before the current one only | 0.501 | Used by `rr-independent` |
+| A6 | Weeks-ahead back-test with market ratings from past weeks only | R1 | Recorded |
+| A7 | Season replay, independent probabilities at spread 0 | 0.1252 / 0.1397 | Completes the two-by-two (R2) |
+
+## Open questions added
+
+6. Does a mid-week line beat the independent model plus the Friday report? Needs line history (prospective logging started).
+7. Is the small "actual absences" gain (A3) real? Seven seasons, already-read period. Revisit on logged forecasts.
