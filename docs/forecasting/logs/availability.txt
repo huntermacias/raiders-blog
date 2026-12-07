@@ -1,0 +1,47 @@
+1. play probability by final status (estimated from earlier seasons, scored on later ones)
+                            forecast  played       n
+cat                                                
+Doubtful                     0.0112  0.0129     856
+Not listed                   0.9796  0.9798  128059
+Out                          0.0000  0.0000    5315
+Questionable, full           0.9407  0.9040    1334
+Questionable, limited        0.7726  0.7467    5416
+Questionable, no practice    0.4306  0.4751    1547
+Questionable, unknown        0.7501  0.6542     107
+Reserve list                 0.0108  0.0002    4260
+
+2. position-group availability, walk-forward on 2019-2025 (weeks 3 on, 1647 games); differences in log loss with 95% intervals from resampling weeks
+   independent model                                                            0.6353  acc 0.645   +0.0000 [+0.0000,+0.0000] vs independent model
+   + lineup missing, offense and defense, as it turned out                      0.6309  acc 0.646   -0.0043 [-0.0083,-0.0002] vs independent model
+   + lineup missing, by position group, as it turned out                        0.6317  acc 0.641   -0.0036 [-0.0079,+0.0008] vs independent model
+   + lineup missing, offense and defense, from the final injury report          0.6339  acc 0.644   -0.0014 [-0.0055,+0.0029] vs independent model
+   + lineup missing, by position group, from the final injury report            0.6369  acc 0.633   +0.0016 [-0.0034,+0.0068] vs independent model
+   closing spread                                                               0.6078  acc 0.666   +0.0000 [+0.0000,+0.0000] vs closing spread
+   closing spread + lineup missing, offense and defense, as it turned out       0.6082  acc 0.666   +0.0004 [-0.0010,+0.0018] vs closing spread
+   weights in the last fit (log-odds per starter-equivalent missing, away minus home):
+     + lineup missing, offense and defense, as it turned out {'base_logit': 0.908, 'actual_OFF': 0.158, 'actual_DEF': 0.108}
+     + lineup missing, by position group, as it turned out {'base_logit': 0.91, 'actual_OT': 0.0, 'actual_IOL': 0.133, 'actual_WR': 0.229, 'actual_TE': 0.158, 'actual_RB': 0.097, 'actual_EDGE': 0.0, 'actual_IDL': 0.113, 'actual_LB': 0.012, 'actual_CB': 0.0, 'actual_S': 0.148}
+     + lineup missing, offense and defense, from the final injury report {'base_logit': 0.908, 'expected_OFF': 0.12, 'expected_DEF': 0.144}
+   spread of the inputs across games (starter-equivalents): {'OFF': 1.068, 'DEF': 1.167}
+
+3. return timing for lineup regulars who missed a game (fit 2016-2021, checked on 2022-2025)
+                      n_fit  next_game_fit  next_game_check  within_3_fit  within_3_check  not_again_fit  not_again_check  n_check
+roster        missed                                                                                                              
+active roster 1        3632          0.444            0.476         0.792           0.839          0.186            0.145     2561
+              2        1687          0.417            0.452         0.749           0.812          0.219            0.179     1164
+              3         853          0.372            0.454         0.686           0.760          0.288            0.230      551
+              4         459          0.303            0.343         0.616           0.638          0.373            0.335      254
+              5         772          0.197            0.210         0.459           0.477          0.569            0.512      420
+reserve       1        1192          0.192            0.013         0.376           0.026          0.549            0.651      694
+              2        1026          0.077            0.006         0.265           0.182          0.672            0.645      693
+              3         902          0.106            0.003         0.236           0.285          0.706            0.618      650
+              4         753          0.069            0.164         0.166           0.354          0.773            0.588      609
+              5        3045          0.038            0.069         0.137           0.206          0.877            0.800     2099
+   'plays the next game', checked out of sample: Brier 0.1519 with the table, 0.1879 with one overall rate (9695 absences)
+
+current picture: season 2026 week 13; LV listed/absent regulars: 5
+    Brock Bowers TE 0.51 Questionable, no practice Ankle missed 2 pPlay None back {'next': 0.452, 'within2': 0.704, 'within3': 0.812, 'notAgain': 0.179, 'n': 1164}
+    Jermod McCoy S 0.51 Not listed None missed 1 pPlay None back {'next': 0.476, 'within2': 0.712, 'within3': 0.839, 'notAgain': 0.145, 'n': 2561}
+    Adam Butler IDL 0.49 Out Concussion missed 1 pPlay None back {'next': 0.476, 'within2': 0.712, 'within3': 0.839, 'notAgain': 0.145, 'n': 2561}
+    Tonka Hemingway IDL 0.32 Out Stinger missed 2 pPlay None back {'next': 0.452, 'within2': 0.704, 'within3': 0.812, 'notAgain': 0.179, 'n': 1164}
+    Tim Keenan III IDL 0.3 Out Knee missed 1 pPlay None back {'next': 0.013, 'within2': 0.021, 'within3': 0.026, 'notAgain': 0.651, 'n': 694}
