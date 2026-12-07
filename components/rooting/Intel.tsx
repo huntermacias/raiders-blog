@@ -167,7 +167,7 @@ export function CombosPanel({ team, goalPhrase, baseline, best, worst }: { team:
 				</table>
 			</div>
 			<p className="m-0 mt-2 text-xs text-lab-muted">
-				Counted from the simulated seasons where both results happened, not by adding two single-game numbers<span className="hidden sm:inline">: the last column shows what adding would have said</span>. A pair that came up in too few simulated seasons to
+				Counted from the played-out seasons where both results happened, not by adding two single-game numbers<span className="hidden sm:inline">: the last column shows what adding would have said</span>. A pair that came up in too few of them to
 				trust is left out.
 			</p>
 		</section>
