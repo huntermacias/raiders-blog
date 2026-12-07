@@ -72,6 +72,7 @@ function GameWeekTable({ id, caption, rows }: { id: string; caption: string; row
 export default function MethodologyPage() {
 	const v = getValidation()
 	const model = getModel()
+	const avail = getValidation().availability
 	const tie = getTieModel()
 	const guide = getRooting()
 	const val = v.gameWeek.validation
@@ -187,8 +188,31 @@ export default function MethodologyPage() {
 				<p className={para}>
 					For readers who want a forecast that owes nothing to a sportsbook, the back-tests also select the best model that never reads a line: a Bayesian (Kalman filter) rating of scoring margin whose settings were fitted by maximum
 					likelihood, plus a quarterback adjustment (the starter&rsquo;s shrunken, time-decayed expected points added per dropback against the team&rsquo;s recent quarterback play). It picked {pct1(sel.accuracy)} of winners on the test seasons against{" "}
-					{pct1(math.accuracy)} for the Elo on the rankings page, and it trails the closing line by {f4(sel.vsMarket[0])} in log loss. It is reported here as a benchmark; it does not drive the playoff odds, because for games weeks ahead it lost to the production model (below).
+					{pct1(math.accuracy)} for the Elo on the rankings page, and it trails the closing line by {f4(sel.vsMarket[0])} in log loss. It does not drive the headline playoff odds, because for games weeks ahead it did not beat the production model (below; the two are close, and on the test seasons the difference is inside the noise). Since December 2026 it does drive{" "}
+					<Link href="/rankings/math" className="underline underline-offset-4">The Math</Link> on the rankings page and the &ldquo;second opinion&rdquo; on the Rooting Guide.
 				</p>
+
+				<h2 id="two-models" className={h2}>Two models, and why they can disagree</h2>
+				<p className={para}>
+					The site publishes two forecasts on purpose. They share one simulation engine, one schedule file, one set of tiebreakers and one way of labelling a forecast, and they differ in exactly one thing: what a single game&rsquo;s win chance is made from.
+				</p>
+				<ul className="mt-3 grid list-disc gap-2 pl-5 leading-relaxed text-lab-soft">
+					<li><strong>The operational model</strong> (the Rooting Guide and the Playoff Machine) reads betting lines. A line carries injuries, quarterback changes and everything else the market knows, which is why nothing we built beats it. Its weakness is that it is not ours: it cannot be explained beyond &ldquo;the market says so&rdquo;.</li>
+					<li><strong>The independent model</strong> (The Math on the rankings page, and the second opinion on the guide) never reads a line. It is a rating of scoring margin plus a quarterback term, and every number in it can be traced to results. It is less accurate, by the margin the tables below show.</li>
+				</ul>
+				<p className={para}>
+					When the two give different playoff odds for a team, neither is a mistake. The gap is the most honest measure the site has of <em>model uncertainty</em>, the kind no amount of simulation removes. Every page says which model its numbers come from, in an &ldquo;About this forecast&rdquo; note that also carries the
+					time it was built, the results it includes, and fingerprints of the schedule and ratings it used. Two pages showing the same model from the same fingerprints show the same numbers: with no picks made, the Playoff Machine shows the Rooting Guide&rsquo;s published odds rather than a fresh sample of its own.
+				</p>
+
+				<h2 id="uncertainty" className={h2}>Four kinds of uncertainty</h2>
+				<p className={para}>These are different things, and the site tries not to blur them.</p>
+				<ul className="mt-3 grid list-disc gap-2 pl-5 leading-relaxed text-lab-soft">
+					<li><strong>Simulation (Monte Carlo) error.</strong> The wobble from using {ROOTING_SIMS.toLocaleString("en-US")} simulated seasons instead of infinitely many: at most about {(100 * 0.5 / Math.sqrt(ROOTING_SIMS)).toFixed(1)} points. It says how exactly the computer worked out the model&rsquo;s answer, and nothing about whether the model is right. More simulations shrink only this.</li>
+					<li><strong>Confidence intervals</strong> on back-test scores (the ranges in the tables). They say how much a score could differ with a different sample of past weeks. They are about our measurement of a model, not about any team.</li>
+					<li><strong>Predictive uncertainty.</strong> The forecast itself. &ldquo;30%&rdquo; means that in about 30 of 100 seasons like this one, it happens. It is the largest of the four and cannot be reduced: games are not decided in advance. The calibration tables check that these percentages mean what they say.</li>
+					<li><strong>Model uncertainty.</strong> The chance the model itself is off: wrong weights, a missing input, a league that has changed. The &ldquo;if the model were refit&rdquo; range beside a team&rsquo;s number covers only the weights, so it is too narrow. The gap between the two models is a second, blunter reading of it.</li>
+				</ul>
 
 				<h2 id="simulation" className={h2}>The season simulation</h2>
 				<ul className="mt-3 grid list-disc gap-2 pl-5 leading-relaxed text-lab-soft">
@@ -239,13 +263,18 @@ export default function MethodologyPage() {
 					Three periods, each with one job. Settings of every rating system were chosen on {v.periods.training[0]} to {v.periods.training[1]}. Models were compared and one picked on {v.periods.validation[0]} to {v.periods.validation[1]}. Then {v.periods.test[0]} to {v.periods.test[1]} was scored once and is reported whatever it said. Every forecast
 					for a season comes from a model fitted only on earlier seasons, with ratings that had only seen earlier weeks. Lower log loss and Brier score are better; a coin flip scores 0.6931 and 0.25. Ranges are 95% intervals from resampling whole weeks, because games in the same week are not independent.
 				</p>
-				<h3 id="game-week" className={h3}>Forecasting a game at the start of its week</h3>
+				<h3 id="game-week" className={h3}>Forecasting a game at kickoff</h3>
+				<p className={para}>
+					Corrected in December 2026: this table was first headed &ldquo;at the start of its week&rdquo;, which was wrong for two of its rows. The closing spread and the rows that use the game&rsquo;s actual starting quarterback are both kickoff information, and they are compared with each other on that footing. The row that assumes last week&rsquo;s starter is the
+					one a reader could have had at the start of the week; the difference between it and the actual-starter row is what knowing the starter is worth.
+				</p>
 				<GameWeekTable id="game-week-test" caption={`Test seasons ${test.seasons[0]} to ${test.seasons[1]}: ${test.games.toLocaleString("en-US")} regular-season games, scored once.`} rows={test.rows} />
 				<GameWeekTable id="game-week-validation" caption={`Validation seasons ${val.seasons[0]} to ${val.seasons[1]}: ${val.games.toLocaleString("en-US")} games, used to choose between models.`} rows={val.rows} />
 				<GameWeekTable id="game-week-live" caption={`The ${live.seasons[0]} season so far: ${live.games} games. Too few to separate most rows; the ranges say so.`} rows={live.rows} />
 
 				<h3 id="weeks-ahead" className={h3}>Forecasting games weeks ahead (what the simulation runs on)</h3>
-				<p className={para}>Before every week, every later game of that season was forecast from what was known then. Log loss by how far ahead the game was; the last column compares each model with the production model over all later weeks.</p>
+				<p className={para}>Before every week, every later game of that season was forecast from what was known then. Log loss by how far ahead the game was; the last column compares each model with the production model over all later weeks. One row was added in review: the production model as first tested was allowed the coming week&rsquo;s <em>closing</em> lines, which on the site it only sees before they close. The row &ldquo;without the coming week&rsquo;s closing lines&rdquo; removes them, so the
+					production model&rsquo;s real standing lies between that row and its own.</p>
 				{([["test", aheadT], ["validation", aheadV]] as const).map(([name, a]) => (
 					<div key={name} className="mt-4 overflow-x-auto">
 						<table id={`weeks-ahead-${name}`} className="w-full min-w-[720px] border-collapse text-sm">
@@ -346,7 +375,10 @@ export default function MethodologyPage() {
 
 				<h2 id="experiments" className={h2}>What we tried and did not adopt</h2>
 				<ul className="mt-3 grid list-disc gap-2 pl-5 leading-relaxed text-lab-soft">
-					<li><strong>Replacing the production ratings with a Bayesian rating and a quarterback adjustment.</strong> Better than any Elo at the start of a game&rsquo;s week, but for games weeks ahead it lost to the production model on the validation seasons and did not beat it on the test seasons. Not adopted for the simulation.</li>
+					<li><strong>Replacing the production ratings with a Bayesian rating and a quarterback adjustment.</strong> Better than any Elo for the coming week. For games weeks ahead it was behind the production model on the validation seasons; on the test seasons, once the production model is denied closing lines it would not have had, the two are inside each other&rsquo;s noise. Not adopted for the headline simulation; adopted as the site&rsquo;s independent model.</li>
+					{avail ? (
+						<li><strong>An injury adjustment.</strong> See <a href="#availability" className="underline underline-offset-4">player availability</a> below: real after the fact, not reliably useful before kickoff, so it is shown as context and left out of the forecasts.</li>
+					) : null}
 					<li><strong>Adding our features on top of the spread.</strong> No gain in either period: the line already contains them.</li>
 					<li><strong>Opponent-adjusted offense and defense per play</strong> (expected points added, passing and rushing separately). On its own about as good as a rating from scores; added to one, nothing.</li>
 					<li><strong>A rating built from play-by-play efficiency instead of points.</strong> Slightly worse than the rating from points, and no better combined with it.</li>
@@ -355,21 +387,125 @@ export default function MethodologyPage() {
 					<li><strong>The quarterback adjustment for games weeks away.</strong> It helps when the starter is known; assuming last week&rsquo;s starter for later games added nothing.</li>
 				</ul>
 				<p className={para}>One thing the tests exposed in our own pages: the Elo behind the rankings page&rsquo;s &ldquo;Math&rdquo; is too timid. On the test seasons its calibration slope was {math.calSlope.toFixed(2)} where 1 is calibrated, meaning its forecasts sat about half as far from 50% as the results justified; recalibrating it closes{" "}
-					{Math.round((100 * (math.logLoss - pick(test.rows, "\"The Math\" Elo, recalibrated").logLoss)) / (math.logLoss - sel.logLoss))}% of its gap to the independent model above. That page has not been changed yet.</p>
+					{Math.round((100 * (math.logLoss - pick(test.rows, "\"The Math\" Elo, recalibrated").logLoss)) / (math.logLoss - sel.logLoss))}% of its gap to the independent model above. That page now runs on the independent model above; the old Elo is still available there, labelled as retired.</p>
+
+				{avail ? (
+					<>
+						<h2 id="availability" className={h2}>Player availability</h2>
+						<p className={para}>
+							The site now tracks who is missing: one table joins rosters, snap counts and injury reports for {avail.seasons[0]} to {avail.seasons[1]}, so a player&rsquo;s role (his share of his unit&rsquo;s snaps over the previous four games) and his status sit side by side. A &ldquo;regular&rdquo; is anyone at {Math.round(avail.regularShare * 100)}% or more.
+							Three questions were tested, each on seasons the numbers were not fitted on.
+						</p>
+						<h3 className={h3}>Does a listed player play?</h3>
+						<div className="mt-3 overflow-x-auto">
+							<table id="availability-status" className="w-full min-w-[480px] border-collapse text-sm">
+								<caption className="mb-2 text-left text-sm text-lab-muted">Final injury-report status against whether the player took a snap. The forecast for each season comes from earlier seasons only.</caption>
+								<thead>
+									<tr>
+										<th scope="col" className={th}>Final status</th>
+										<th scope="col" className={th}>Forecast to play</th>
+										<th scope="col" className={th}>Played</th>
+										<th scope="col" className={th}>Player-games</th>
+									</tr>
+								</thead>
+								<tbody>
+									{Object.entries(avail.playByStatus).map(([k, r]) => (
+										<tr key={k}>
+											<th scope="row" className={`${td} text-left font-normal`}>{k}</th>
+											<td className={td}>{pct1(r.forecast)}</td>
+											<td className={td}>{pct1(r.played)}</td>
+											<td className={td}>{r.n.toLocaleString("en-US")}</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+						<h3 className={h3}>Does knowing who is out improve the game forecast?</h3>
+						<div className="mt-3 overflow-x-auto">
+							<table id="availability-ablation" className="w-full min-w-[640px] border-collapse text-sm">
+								<caption className="mb-2 text-left text-sm text-lab-muted">
+									{avail.ablation.games.toLocaleString("en-US")} games, {avail.ablation.seasons[0]} to {avail.ablation.seasons[1]}, walk-forward. &ldquo;Lineup missing&rdquo; is the snap share of absent regulars. Negative is better.
+								</caption>
+								<thead>
+									<tr>
+										<th scope="col" className={th}>Model</th>
+										<th scope="col" className={th}>Log loss</th>
+										<th scope="col" className={th}>Change from its base (95% range)</th>
+									</tr>
+								</thead>
+								<tbody>
+									{avail.ablation.rows.map((r) => (
+										<tr key={r.model}>
+											<th scope="row" className={`${td} text-left font-normal`}>{r.model}</th>
+											<td className={td}>{f4(r.logLoss)}</td>
+											<td className={td}>{r.model === r.base ? "base" : `${range(r.vsBase)} vs. ${r.base}`}</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+						<p className={para}>
+							Read the rows in pairs. Knowing who <em>actually</em> sat out helps the independent model, which is hindsight. Using only the final injury report, which is what a forecast can have, the gain shrinks and its range includes zero. Added to the closing spread it does nothing, because the line has already moved on the news.
+							So no injury adjustment is applied to any forecast on the site. The table is kept as context beside the forecasts and for &ldquo;what if&rdquo; reading, which is what the evidence supports.
+						</p>
+						<h3 className={h3}>When does a missing player come back?</h3>
+						<p className={para}>
+							Public data has no return dates and the site does not invent them. What it can give is a base rate: of regulars who missed a game, how many were back the next game, within two, within three, or not again that season, by how long they had been out and whether they were on the active roster or a reserve list. Rates were
+							measured on {avail.returnTiming.fit[0]} to {avail.returnTiming.fit[1]} and checked on {avail.returnTiming.check[0]} to {avail.returnTiming.check[1]} ({avail.returnTiming.absences.toLocaleString("en-US")} absences; Brier score {avail.returnTiming.brierTable.toFixed(4)} against {avail.returnTiming.brierFlat.toFixed(4)} for one flat rate).
+							Reserve-list rates shown on the site use 2022 onward only, because the injured-reserve rules changed that year. Being eligible to return (after four games on injured reserve) is not the same as being expected back, and the guide says so wherever it shows these rates.
+						</p>
+					</>
+				) : null}
+
+				<h2 id="schedule-strength" className={h2}>Remaining schedule strength</h2>
+				<p className={para}>&ldquo;Strength of schedule&rdquo; means several different things, so the guide reports them separately instead of one blended number.</p>
+				<ul className="mt-3 grid list-disc gap-2 pl-5 leading-relaxed text-lab-soft">
+					<li><strong>An average team&rsquo;s expected win rate</strong> against the opponents left, at the venues they will be played at. This is about the schedule alone, so it is the one ranked across the league. Its give-or-take comes from the uncertainty in each opponent&rsquo;s rating, and when several teams sit inside it the rank is called approximate.</li>
+					<li><strong>The same without home field</strong>: opponent quality only.</li>
+					<li><strong>Opponents&rsquo; average rating in points</strong>, the easiest to read and the least exact, since a win chance is not a straight line in points.</li>
+					<li><strong>The team&rsquo;s own expected wins</strong> in those games. This depends on the team as much as the schedule, so it is never called schedule strength.</li>
+				</ul>
+				<p className={para}>
+					All four use the independent model&rsquo;s current ratings, with each opponent&rsquo;s current quarterback. The guide also re-rates the same remaining opponents as of every earlier week, which shows whether the road ahead has turned out easier or harder than it looked. (The draft-order tiebreaker called strength of schedule is a
+					different thing again: opponents&rsquo; combined win percentage over the whole season, by rule.)
+				</p>
+
+				<h2 id="scenarios" className={h2}>Scenarios: conditioning is not forcing</h2>
+				<p className={para}>The site answers &ldquo;what if this team wins?&rdquo; in two ways, and they are meant to differ.</p>
+				<ul className="mt-3 grid list-disc gap-2 pl-5 leading-relaxed text-lab-soft">
+					<li><strong>Conditioning</strong> (the Rooting Guide). Among the simulated seasons, take the ones where the result happened and count. In those seasons the winner is, on average, a little better than its rating, because that is partly why it won, and its later games reflect that. This is the right answer to &ldquo;if I learn they won, what should I now believe?&rdquo;. A test checks the size of that shift against Bayes&rsquo; rule by direct integration.</li>
+					<li><strong>Forcing</strong> (a pick in the Playoff Machine). Set the result by hand and simulate everything else as before. Nothing is learned about either team. This is the right answer to &ldquo;suppose it just happens&rdquo;.</li>
+				</ul>
+				<p className={para}>
+					Two games at once are handled the same way as one: the simulated seasons are split four ways by who won both, and the goal is counted in each. The numbers obey the law of total probability (the four cells, weighted by how often each happens, give back the team&rsquo;s overall chance) and that is tested on every build. Two swings do not
+					simply add, so the guide shows what adding would have said next to the real figure. A combination seen in too few simulated seasons is not quoted.
+				</p>
+
+				<h2 id="freshness" className={h2}>How fresh the numbers are</h2>
+				<ul className="mt-3 grid list-disc gap-2 pl-5 leading-relaxed text-lab-soft">
+					<li><strong>Results.</strong> On game days a job checks for new final scores every 30 minutes and rebuilds the guide when one arrives. Between rebuilds the page compares itself with the live scoreboard and says how many finished games it has not counted yet.</li>
+					<li><strong>Betting lines.</strong> Read at each rebuild. Free sources keep no history, so from December 2026 every line the site sees is added to its own log with the time it was seen. Nothing before that date is reconstructed.</li>
+					<li><strong>Injuries, inactives and roster moves.</strong> Refreshed from public weekly files, which lag the news by hours to days. They are shown as context and labelled with the week they cover.</li>
+					<li><strong>Quarterback changes.</strong> The independent model assumes each team&rsquo;s most recent starter. An announced change can be entered by hand with its source; nothing guesses one.</li>
+					<li><strong>Why a number changed.</strong> The guide compares the current forecast with the same model on last week&rsquo;s results (so the difference is the games played), lists the results that moved it most, and, once the log holds one, quotes the number actually published before.</li>
+					<li><strong>When something fails.</strong> A rebuild that fails its checks is not published; the page keeps the last good numbers and says they are behind.</li>
+				</ul>
 
 				<h2 id="limitations" className={h2}>Known limits</h2>
 				<ul className="mt-3 grid list-disc gap-2 pl-5 leading-relaxed text-lab-soft">
-					<li><strong>Injuries and rosters.</strong> No injury report, depth chart or transaction is read. A change is priced only once it moves a betting line (the coming week) or a result. For games beyond the coming week, a team is assumed to be as strong as its ratings say, whoever is hurt today and whenever they return. We did not ship a per-player availability model. We tested the largest single-player effect, the quarterback: it improved forecasts only when the starter was known, which for the coming week the betting line already reflects, and public injury reports give a weekly status, not a return date, so there is nothing to project a later week from.</li>
+					<li><strong>Injuries and rosters.</strong> Injury reports and rosters are now read and shown, but they do not change a forecast (see player availability above). No depth chart or transaction feed is read, and a player&rsquo;s value is measured only by his share of snaps, which treats a guard and a quarterback alike. A change is priced only once it moves a betting line (the coming week) or a result. For games beyond the coming week, a team is assumed to be as strong as its ratings say, whoever is hurt today and whenever they return. We did not ship a per-player availability model. We tested the largest single-player effect, the quarterback: it improved forecasts only when the starter was known, which for the coming week the betting line already reflects, and public injury reports give a weekly status, not a return date, so there is nothing to project a later week from.</li>
 					<li><strong>Spreads are closing lines in the back-tests</strong> and the lines posted at build time on the site. A line taken earlier in the week is slightly less informed than the close.</li>
 					<li><strong>Expected points added</strong> comes from a model (nflfastR) fitted on many seasons at once, so the research models that use it are not perfectly &ldquo;as known at the time&rdquo;. The production model does not use it.</li>
 					<li><strong>Home field</strong> has been worth less since 2019 (home teams won {pct1(0.5318)} of non-neutral games from 2019 to 2025, {pct1(0.5742)} from 2010 to 2018). The fitted home-field weight is an average over {model.fitSeasons[0]} to {model.fitSeasons[1]} and adapts only when the model is refitted.</li>
 					<li><strong>The range shown beside a team&rsquo;s chance</strong> covers refits of the model&rsquo;s weights only. It is narrower than the real uncertainty, as the calibration table shows.</li>
 					<li><strong>Weather, travel, coaching changes and motivation</strong> (resting starters in Week 18) are not modeled.</li>
-					<li><strong>Draft slots</strong> ignore trades and stop at the 18 teams that miss the playoffs.</li>
+					<li><strong>Draft slots</strong> are the slots a team&rsquo;s own record earns. Who uses a pick is shown for first-round picks only, from a short hand-checked list of trades with its date; later rounds, compensatory picks and conditions that depend on playing time are not tracked. Slots stop at the 18 teams that miss the playoffs, because picks 19 to 32 depend on playoff results the simulation does not play out.</li>
+					<li><strong>The back-test seasons have been looked at.</strong> {v.periods.test[0]} to {v.periods.test[1]} was scored once for the first model choices, then inspected again during review. Anything chosen after that is treated as chosen with those seasons in view, and the only untouched evidence from here on is the log of forecasts published before the games they describe.</li>
 				</ul>
 
 				<h2 id="versions" className={h2}>Version history</h2>
 				<ul className="mt-3 grid list-disc gap-2 pl-5 leading-relaxed text-lab-soft">
+					<li><strong>December 2026, second release.</strong> One labelled forecast contract on every page; the independent model replaces the old Elo on the rankings page; two-game scenario tables; remaining schedule strength; player availability as context; first-round pick ownership; a log of the betting lines the site sees; corrections to this page from an independent review (the kickoff table&rsquo;s heading, the closing-line row, the four kinds of uncertainty).</li>
 					<li><strong>Engine {MODEL_VERSION}, December 2026.</strong> Simulated ties; a fair draw instead of alphabetical order for ties the standings cannot settle; draft-slot odds; a permanent log of every published forecast; this page and its back-tests. The win-chance model is unchanged because nothing beat it.</li>
 					<li><strong>Engine 2, October 2026.</strong> One fitted ratings model for every playoff-odds page (spreads where posted, Elo plus market ratings elsewhere), uncertain team strength, ranges from refits.</li>
 					<li><strong>Engine 1, October 2026.</strong> Elo from this season&rsquo;s scores only, starting every team level.</li>

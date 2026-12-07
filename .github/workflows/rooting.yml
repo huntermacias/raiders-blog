@@ -99,12 +99,12 @@ jobs:
       # probability must add up, and the guide must not be missing a final score the schedule has.
       - name: Check the data before committing
         if: steps.sched.outputs.skip != 'true'
-        run: yarn vitest run tests/lib/rooting/freshness.test.ts tests/lib/rooting/consistency.test.ts
+        run: yarn vitest run tests/lib/rooting/freshness.test.ts tests/lib/rooting/consistency.test.ts tests/lib/rooting/scenarios.test.ts tests/lib/forecast/intel.test.ts
 
       - name: Commit if changed
         if: steps.sched.outputs.skip != 'true'
         run: |
-          git add data/lab/schedule.json data/lab/rooting.json data/lab/forecast-log.json
+          git add data/lab/schedule.json data/lab/rooting.json data/lab/forecast-log.json data/lab/market-log.json
           if git diff --cached --quiet; then
             echo "Nothing new."
             exit 0
@@ -114,4 +114,4 @@ jobs:
           git commit -m "data: refresh results and the Rooting Guide"
           # Another job or a person may have pushed to main since this run started. The script rebuilds this commit on top of
           # the new main (our files win) rather than stopping on a rebase conflict. See scripts/ci/push-data.sh.
-          bash scripts/ci/push-data.sh data/lab/schedule.json data/lab/rooting.json data/lab/forecast-log.json
+          bash scripts/ci/push-data.sh data/lab/schedule.json data/lab/rooting.json data/lab/forecast-log.json data/lab/market-log.json

@@ -49,3 +49,4 @@ next-env.d.ts
 
 # python bytecode from the forecasting research scripts
 scripts/forecast/__pycache__/
+.forecast-cache/

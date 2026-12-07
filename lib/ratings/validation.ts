@@ -17,11 +17,22 @@ export type ReplayPeriod = {
 }
 export type ReplayRun = { mode: "site" | "independent" | "coin"; sigma: number; sims: number; periods: Record<"validation" | "test", ReplayPeriod> }
 
+export type AvailabilityStudy = {
+	seasons: [number, number]
+	regularShare: number
+	/** Out-of-sample: the chance the status forecast, how often those players played, and how many player-games. */
+	playByStatus: Record<string, { forecast: number; played: number; n: number }>
+	ablation: { seasons: [number, number]; games: number; rows: { model: string; n: number; logLoss: number; accuracy: number; vsBase: [number, number, number]; base: string }[] }
+	returnTiming: { fit: [number, number]; check: [number, number]; brierTable: number; brierFlat: number; absences: number }
+}
+
 export type Validation = {
 	generatedAt: string
 	periods: { training: [number, number]; validation: [number, number]; test: [number, number] }
 	gameWeek: Record<"validation" | "test" | "live", { seasons: [number, number]; games: number; rows: GameWeekRow[] }>
 	weeksAhead: Record<"validation" | "test", { seasons: [number, number]; rows: AheadRow[] }>
+	/** The player-availability study (scripts/forecast/availability_test.py). Absent on files published before it existed. */
+	availability?: AvailabilityStudy
 	seasonReplay: { runs: ReplayRun[] }
 	convergence: { sims: number; observed: number; theory: number; worstCase: number }[]
 }

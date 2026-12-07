@@ -43,6 +43,7 @@ HORIZON = [
     ("Kalman margin + quarterback", "Bayesian rating + quarterback", "independent"),
     ("market ratings only", "Ratings backed out of the spreads only", "market"),
     ("Kalman margin + quarterback + market ratings", "Bayesian rating + quarterback + spread ratings", "market"),
+    ("production formula, market ratings from weeks already played only", "The production model, without the coming week's closing lines", "market"),
     ("site ratings model (Elo + market ratings), in production", "The production model (Elo + spread ratings)", "market"),
 ]
 
@@ -75,6 +76,10 @@ def main() -> int:
                          "vsProduction": [r(v) for v in cells["all later weeks"]["vsReference"]], "n": cells["all later weeks"]["n"]})
         hz[split] = {"seasons": d["seasons"], "rows": rows}
     out["weeksAhead"] = hz
+
+    av = DOCS / "availability.json"
+    if av.exists():
+        out["availability"] = json.loads(av.read_text())
 
     d = json.loads((DOCS / "season-replay.json").read_text())
     season = {"runs": []}

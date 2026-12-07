@@ -3,6 +3,8 @@ import type { Metadata } from "next"
 import Link from "@/components/SiteLink"
 import MoreFromLab from "@/components/lab/MoreFromLab"
 import UpdatedStamp from "@/components/lab/UpdatedStamp"
+import Provenance from "@/components/forecast/Provenance"
+import { AvailabilityPanel, ChangePanel, CombosPanel, PickOwnership, SchedulePanel, SecondOpinion } from "@/components/rooting/Intel"
 import NextGame from "@/components/rooting/NextGame"
 import OpenPing from "@/components/rooting/OpenPing"
 import RootingControls from "@/components/rooting/RootingControls"
@@ -11,16 +13,22 @@ import RootingShare from "@/components/rooting/RootingShare"
 import StandingsPanel from "@/components/rooting/StandingsPanel"
 import PlayoffMachineLink from "@/components/rooting/TrackedLink"
 import { TeamBadge } from "@/components/rooting/parts"
+import { getAvailability, teamAbsences } from "@/lib/availability/data"
+import { explainChange } from "@/lib/forecast/explain"
+import { getForecastLog, getMarketLog } from "@/lib/forecast/logs"
+import { getIndependentModel, getIndependentOdds } from "@/lib/independent/data"
+import { remainingTrend, scheduleRanks } from "@/lib/independent/schedule"
 import { getScoreboard } from "@/lib/live/service"
 import { getModel } from "@/lib/ratings/data"
 import { labWeeks } from "@/lib/lab/toolsData"
 import { matchupPath } from "@/lib/lab/unitsKit"
 import { teamByAbbr } from "@/lib/nfl"
 import { getGames, getSchedule } from "@/lib/playoffs/data"
+import { getDraftPicks, pickHolding } from "@/lib/playoffs/draftPicks"
 import { NFL_LEAGUE } from "@/lib/playoffs/season"
 import { PLAYOFFS_PATH, scenarioQuery } from "@/lib/playoffs/share"
 import { gameFactsFor } from "@/lib/rooting/facts"
-import { GOAL_INFO, draftOutlook, isDraftGoal, pctText, pointsText } from "@/lib/rooting/guide"
+import { GOAL_INFO, combosFor, draftOutlook, isDraftGoal, pctText, pointsText } from "@/lib/rooting/guide"
 import { getTieModel } from "@/lib/ratings/ties"
 import { getValidation, productionReplay } from "@/lib/ratings/validation"
 import { type BoardGame, settledGames } from "@/lib/rooting/live"
@@ -143,6 +151,16 @@ export default async function RootingGuidePage(props: Props) {
 	const replay = productionReplay(getValidation(), model.sigma)
 	const periods = getValidation().periods
 	const tieModel = getTieModel()
+	// The panels under the headline: a second model, why the number moved, pairs of results, the schedule left and who is missing.
+	const indepOdds = getIndependentOdds()
+	const indepTeam = indepOdds ? (indepOdds.weeks[String(indepOdds.throughWeek)]?.teams[view.team] ?? null) : null
+	const schedRank = indepOdds ? (scheduleRanks(indepOdds).find((r) => r.team === view.team) ?? null) : null
+	const trend = indepOdds ? remainingTrend(getIndependentModel(), games, view.team) : []
+	const availability = getAvailability()
+	const absences = teamAbsences(availability, view.team)
+	const change = explainChange(data, view.team, view.goal, { forecasts: getForecastLog(), market: getMarketLog() })
+	const combos = view.status === "live" ? combosFor(data, view.team, view.goal) : { best: [], worst: [] }
+	const picks = getDraftPicks()
 	const calibrationGap = Math.max(1, Math.round(100 * Math.max(...model.calibration.later.filter((b) => b.n >= 1000).map((b) => Math.abs(b.predicted - b.observed)))))
 	const jsonLd = {
 		"@context": "https://schema.org",
@@ -246,8 +264,25 @@ export default async function RootingGuidePage(props: Props) {
 								</tbody>
 							</table>
 						) : null}
+						<PickOwnership team={view.team} holding={pickHolding(view.team, picks)} asOf={picks.asOf} />
 					</section>
 				) : null}
+
+				<CombosPanel team={view.team} goalPhrase={goalInfo.phrase} baseline={baseGoal?.baseline ?? 0} best={combos.best} worst={combos.worst} />
+
+				<div className="grid gap-6 lg:grid-cols-2" data-section="behind-the-number">
+					{indepOdds && indepTeam ? (
+						<SecondOpinion team={view.team} goal={view.goal} goalShort={goalInfo.short} headline={baseGoal?.baseline ?? 0} outlook={indepTeam} week={indepOdds.throughWeek} guideWeek={data.throughWeek} color={info.color} />
+					) : null}
+					{change ? <ChangePanel x={change} goalShort={goalInfo.short} /> : null}
+					{schedRank ? <SchedulePanel team={view.team} rank={schedRank} trend={trend} /> : null}
+					{availability ? <AvailabilityPanel team={view.team} week={availability.week} absences={absences} seasons={availability.history.returnSeasons} /> : null}
+				</div>
+
+				<div className="grid gap-3 lg:grid-cols-2">
+					<Provenance contract={data.contract} note="The headline numbers on this page." />
+					{indepOdds ? <Provenance contract={indepOdds.contract} note="The second opinion and the schedule ratings." /> : null}
+				</div>
 
 				{view.weekNote ? (
 					<p role="status" className="m-0 rounded-lg border border-lab-line bg-lab-tint px-4 py-3 text-sm text-lab-soft">

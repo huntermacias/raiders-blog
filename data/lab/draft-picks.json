@@ -1,0 +1,62 @@
+{
+ "draft": 2027,
+ "round": 1,
+ "checked": "2026-12-06",
+ "asOf": "2026-11-16",
+ "note": "First-round picks that have changed hands, from public reporting. Kept by hand: the free trade file (nflverse nfldata trades.csv) stopped on 2026-04-17 and misses later trades. A trade made after the 'asOf' date is not here.",
+ "sources": [
+  {
+   "name": "CBS Sports, 2027 NFL Draft order (Nov. 16, 2026)",
+   "url": "https://cbssports.com/nfl/news/2027-nfl-draft-order-team-needs-first-round-picks-week-11"
+  },
+  {
+   "name": "Sports Illustrated, 2027 NFL Draft team-by-team picks and trades",
+   "url": "https://www.si.com/nfl/2027-nfl-draft-team-by-team-picks-and-trades-already-made"
+  },
+  {
+   "name": "nflverse nfldata trades.csv (through 2026-04-17), CC BY 4.0",
+   "url": "https://github.com/nflverse/nfldata/blob/master/data/trades.csv"
+  }
+ ],
+ "moved": [
+  {
+   "from": "IND",
+   "to": "NYJ"
+  },
+  {
+   "from": "LAR",
+   "to": "CLE"
+  },
+  {
+   "from": "JAX",
+   "to": "PHI"
+  },
+  {
+   "from": "CHI",
+   "to": "TEN"
+  },
+  {
+   "from": "GB",
+   "to": "DAL",
+   "either": "pair-dal-gb"
+  },
+  {
+   "from": "DAL",
+   "to": "NYJ",
+   "either": "pair-dal-gb"
+  }
+ ],
+ "conditions": {
+  "pair-dal-gb": {
+   "teams": [
+    "DAL",
+    "GB"
+   ],
+   "holders": [
+    "DAL",
+    "NYJ"
+   ],
+   "text": "Dallas holds its own first-round pick and Green Bay's, and owes one of the two to the Jets. Reports differ on which: one lists Dallas' own pick as the Jets', another says it depends on which of the two teams finishes worse."
+  }
+ }
+}
