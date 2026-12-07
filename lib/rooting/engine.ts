@@ -56,6 +56,8 @@ export const EXACT_MAX_OPEN = 12
 export const TIE_SIMS = 3_000
 export const SWING_SIMS = 3_000
 export const HISTORY_SIMS = 4_000
+/** Simulated seasons for the two-game tables. */
+export const PAIR_SIMS = 30_000
 /** Refits of the model replayed to measure model error, and how many of the simulated seasons they are replayed on. */
 export const RANGE_DRAWS = 16
 export const RANGE_SIMS = 20_000
@@ -390,6 +392,37 @@ export function simulateConditional(ctx: Context, opts: { sims?: number; exactMa
 		}
 	}
 	return { sims, exact, baseline, games: gamesOut, range, draft: Array.from(draft, (v) => (total > 0 ? v / total : 0)), tieRate: total > 0 && G > 0 ? tied / (total * G) : 0 }
+}
+
+/** One question for simulatePairs: the chance of goal slot `f` (team * GOALS.length + goal) under each joint result of open games `i` and `j`. */
+export type PairTarget = { f: number; i: number; j: number }
+/** Cells in the order [i home & j home, i home & j away, i away & j home, i away & j away]: weight of seasons in the cell, and of those that reached the goal. */
+export type PairResult = { n: [number, number, number, number]; hits: [number, number, number, number]; total: number }
+
+/**
+ * Two games at once. For each target, the seasons are split four ways by who won both games, and the goal counted in each: the
+ * chance of the goal given both results, and how often that pair of results happens. This is conditioning, like the single-game
+ * numbers: a season where a team wins is, on average, a season where it is stronger than its rating, and the cells carry that.
+ * (Forcing a result, which leaves every team's strength draw alone, is what the Playoff Machine does with a pick.) A season in
+ * which either game is tied belongs to no cell. Same dice as every other pass.
+ */
+export function simulatePairs(ctx: Context, targets: readonly PairTarget[], opts: { sims?: number; exactMax?: number } = {}): PairResult[] {
+	const out: PairResult[] = targets.map(() => ({ n: [0, 0, 0, 0], hits: [0, 0, 0, 0], total: 0 }))
+	const exact = canEnumerate(ctx, opts.exactMax ?? EXACT_MAX_OPEN)
+	scenarios(ctx, { sims: opts.sims ?? PAIR_SIMS, exact }, (codes, w, flags) => {
+		for (let t = 0; t < targets.length; t++) {
+			const q = targets[t]
+			const r = out[t]
+			r.total += w
+			const a = codes[q.i]
+			const b = codes[q.j]
+			if (a === 2 || b === 2) continue
+			const cell = a * 2 + b
+			r.n[cell] += w
+			if (flags[q.f]) r.hits[cell] += w
+		}
+	})
+	return out
 }
 
 /** Each (team, goal)'s chance if open game `index` ended in a tie, the rest played on the same dice. */

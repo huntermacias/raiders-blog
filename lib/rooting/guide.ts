@@ -380,3 +380,58 @@ export function draftOutlook(data: RootingData, team: string): DraftOutlook | nu
 	}
 	return { miss, slots, likeliest, low: at(0.1), high: at(0.9) }
 }
+
+// ---------------------------------------------------------------------------------------------- two games at once
+
+export type ComboView = {
+	a: { gameId: string; away: string; home: string; week: number; winner: string }
+	b: { gameId: string; away: string; home: string; week: number; winner: string }
+	/** The team's chance at the goal when both results happen, and how often they both do. */
+	p: number
+	chance: number
+	/** What adding the two single-game changes to the baseline would have said, and how far the real joint number is from that. */
+	additive: number
+	interaction: number
+	/** Simulated seasons in this cell (0 when every ending was counted). */
+	n: number
+}
+
+/**
+ * The best and the worst pair of results for a team and goal, among the two-game tables the build stored. A cell that came up in
+ * fewer than MIN_BUCKET simulated seasons is not quoted. `additive` shows why two swings cannot simply be added.
+ */
+export function combosFor(data: RootingData, team: string, goal: Goal): { best: ComboView[]; worst: ComboView[] } {
+	const base = baselineOf(data, team, goal)
+	const list = (data.combos?.[team] ?? []).filter((c) => c.goal === goal)
+	if (base === null || !list.length) return { best: [], worst: [] }
+	const byId = new Map(data.games.map((g) => [g.id, g]))
+	const idx = teamIndex(data, team) * GOALS.length + goalIndex(goal)
+	const cells: ComboView[] = []
+	for (const c of list) {
+		const ga = byId.get(c.a)
+		const gb = byId.get(c.b)
+		if (!ga || !gb) continue
+		for (let cell = 0; cell < 4; cell++) {
+			const n = c.seasons ? (c.share[cell] / SCALE) * c.seasons : Infinity
+			if (n < MIN_BUCKET) continue
+			const sa = cell < 2 ? "H" : "A"
+			const sb = cell % 2 === 0 ? "H" : "A"
+			const pa = (sa === "H" ? ga.H[idx] : ga.A[idx]) / SCALE
+			const pb = (sb === "H" ? gb.H[idx] : gb.A[idx]) / SCALE
+			const p = c.p[cell] / SCALE
+			const additive = base + (pa - base) + (pb - base)
+			cells.push({
+				a: { gameId: ga.id, away: ga.away, home: ga.home, week: ga.week, winner: sa === "H" ? ga.home : ga.away },
+				b: { gameId: gb.id, away: gb.away, home: gb.home, week: gb.week, winner: sb === "H" ? gb.home : gb.away },
+				p,
+				chance: c.share[cell] / SCALE,
+				additive,
+				interaction: p - additive,
+				n: Number.isFinite(n) ? Math.round(n) : 0,
+			})
+		}
+	}
+	const best = [...cells].sort((x, y) => y.p - x.p || y.chance - x.chance).slice(0, 3)
+	const worst = [...cells].sort((x, y) => x.p - y.p || y.chance - x.chance).slice(0, 1)
+	return { best, worst }
+}

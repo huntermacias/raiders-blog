@@ -1,4 +1,8 @@
 // @vitest-environment node
+import { publishedFrom, withPublished } from "@/lib/playoffs/published"
+import { getRooting } from "@/lib/rooting/data"
+import { baselineOf } from "@/lib/rooting/guide"
+import { GOALS, type RootingData, SCALE } from "@/lib/rooting/types"
 import { describe, expect, it } from "vitest"
 import satori from "satori"
 import { Resvg } from "@resvg/resvg-js"
@@ -97,10 +101,26 @@ describe("the playoff machine card's spec", () => {
 		expect(buildPlayoffsSpec({ sim, odds, team: "LV", picks: 1, size: "wide", ...ctx })!.odds).toBeNull()
 	})
 
-	it("gives the odds the page shows: the same number of simulated seasons, so the card and the page agree", () => {
+	it("gives the odds the page shows: with no picks, the Rooting Guide's published number, so the card, the page and the guide agree", () => {
 		const fromCard = playoffsSpec({}) as ReturnType<typeof spec>
-		const page = simulateOdds({ games, sims: PAGE_SIMS, track: "LV" })
+		const guide = getRooting() as RootingData
+		const published = publishedFrom(guide, games, GOALS.length, SCALE)
+		// The guide in the repo is built from the schedule in the repo, so it speaks for this forecast.
+		expect(published).not.toBeNull()
+		expect(fromCard.odds).toBe(baselineOf(guide, "LV", "playoffs"))
+		// The page applies the same rule to its own simulation.
+		const page = withPublished(simulateOdds({ games, sims: PAGE_SIMS, track: "LV" }), {}, published)
 		expect(fromCard.odds).toBe(page.teams.LV.playoffs)
+	})
+
+	it("answers a scenario with picks from its own simulation, and falls back to it when the guide was built from other results", () => {
+		const local = simulateOdds({ games, sims: 300, track: "LV" })
+		const published = publishedFrom(getRooting() as RootingData, games, GOALS.length, SCALE)
+		const open = games.find((g) => g.status !== "final") as (typeof games)[number]
+		expect(withPublished(local, { [open.id]: "H" }, published)).toBe(local)
+		expect(withPublished(local, {}, null)).toBe(local)
+		const other = games.map((g) => (g.id === open.id ? { ...g, status: "final" as const, homeScore: 20, awayScore: 17, winner: g.homeTeam } : g))
+		expect(publishedFrom(getRooting() as RootingData, other, GOALS.length, SCALE)).toBeNull()
 	})
 })
 
