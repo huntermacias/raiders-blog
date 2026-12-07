@@ -20,7 +20,7 @@ type Props = {
 	color: string
 }
 
-const tile = "relative flex min-h-[76px] flex-1 flex-col justify-center rounded-xl border px-3.5 py-2.5 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lab-ink"
+const tile = "flex min-w-[6.75rem] shrink-0 flex-col justify-between border-b-2 px-3 py-2.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lab-ink sm:min-w-0"
 
 /** The team picker, the three goals (each with the team's chance) and the week / all-games switch. Every choice is a link to a URL, so it can be shared. */
 export default function RootingControls({ team, goal, scope, week, goals, counts, color }: Props) {
@@ -40,7 +40,7 @@ export default function RootingControls({ team, goal, scope, week, goals, counts
 				<p className="m-0 text-xs text-lab-muted">Pick any of the 32 teams. The link updates, so you can share it.</p>
 			</div>
 
-			<div role="group" aria-label="What you are rooting for" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+			<div role="group" aria-label="What you are rooting for" className="-mx-1 flex gap-px overflow-x-auto px-1 sm:grid sm:grid-cols-5 sm:overflow-visible">
 				{goals.map((g) => {
 					const on = g.goal === goal
 					return (
@@ -52,10 +52,13 @@ export default function RootingControls({ team, goal, scope, week, goals, counts
 							onClick={() => {
 								if (!on) trackRooting("rooting_goal_changed", { goal: g.goal })
 							}}
-							className={`${tile} ${on ? "border-lab-ink bg-lab-ink text-lab-page" : "border-lab-line bg-lab-surface text-lab-ink hover:border-lab-line-strong hover:bg-lab-tint"}`}
-							style={on ? { boxShadow: `inset 4px 0 0 ${color}` } : undefined}
+							className={`${tile} ${on ? "border-lab-ink bg-lab-ink text-lab-page" : "border-lab-line-strong bg-lab-tint text-lab-ink hover:border-lab-ink"}`}
+							style={on ? { boxShadow: `inset 0 3px 0 ${color}` } : undefined}
 						>
-							<span className={`text-[11px] font-bold uppercase tracking-[0.14em] ${on ? "opacity-80" : "text-lab-muted"}`}>{g.label}</span>
+							<span className={`text-[13px] leading-tight ${on ? "font-semibold" : "text-lab-soft"}`}>
+								<span className="sm:hidden">{g.short}</span>
+								<span className="hidden sm:inline">{g.label}</span>
+							</span>
 							<span className="mt-1 font-serif text-3xl font-bold leading-none tabular-nums">{g.text}</span>
 						</Link>
 					)

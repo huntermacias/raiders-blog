@@ -47,12 +47,12 @@ export default function StandingsPanel({ rows, team, goal, goalShort, week, colo
 	}
 
 	return (
-		<aside aria-labelledby={`${id}-h`} className="hidden self-start rounded-2xl border border-lab-line bg-lab-surface lg:sticky lg:top-28 lg:block lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
+		<aside aria-labelledby={`${id}-h`} className="hidden self-start rounded-none border border-lab-line bg-lab-surface lg:sticky lg:top-28 lg:block lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
 			<div className="border-b border-lab-line px-4 pb-3 pt-4">
 				<h2 id={`${id}-h`} className="m-0 font-serif text-xl font-bold">
 					The race{week ? `, Week ${week}` : ""}
 				</h2>
-				<div role="tablist" aria-label="Which teams to compare" className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-lab-tint p-1">
+				<div role="tablist" aria-label="Which teams to compare" className="mt-3 grid grid-cols-3 gap-1 rounded-md bg-lab-tint p-1">
 					{SCOPES.map((s, i) => {
 						const on = s.key === scope
 						return (

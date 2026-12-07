@@ -337,7 +337,7 @@ function freshnessOf(data: RootingData, pending: number, overdue: number, stale:
 			pending: k,
 			overdue,
 			through,
-			text: k > 0 ? `${n(k, "game has", "games have")} ended since these numbers were worked out, so they do not include ${k === 1 ? "that result" : "those results"} yet. They are being recalculated.` : "A newer score has come in than these numbers include. They are being recalculated.",
+			text: k > 0 ? `${n(k, "game has", "games have")} ended since these numbers were worked out, so they do not include ${k === 1 ? "that result" : "those results"} yet.` : "A newer score has come in than these numbers include.",
 		}
 	}
 	if (overdue > 0) {

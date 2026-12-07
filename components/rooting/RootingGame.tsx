@@ -59,7 +59,7 @@ export default function RootingGame({ rec, rank, team, color, facts }: Props) {
 	const awayNick = away.nick
 
 	return (
-		<li className="rounded-2xl border border-lab-line bg-lab-surface">
+		<li className="border-b border-lab-line">
 			<button
 				type="button"
 				aria-expanded={open}
@@ -68,7 +68,7 @@ export default function RootingGame({ rec, rank, team, color, facts }: Props) {
 					setOpen(!open)
 					if (!open) trackRooting("rooting_game_expanded", { week: rec.week, rank })
 				}}
-				className="flex w-full items-start gap-3 rounded-2xl p-3.5 text-left transition hover:bg-lab-tint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lab-ink sm:gap-4 sm:p-4"
+				className="flex w-full items-start gap-3 px-1 py-4 text-left transition hover:bg-lab-tint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lab-ink sm:gap-4 sm:p-4"
 			>
 				<span className="mt-1 w-6 shrink-0 text-center font-mono text-sm font-bold text-lab-muted tabular-nums">{rank}</span>
 				<span className="min-w-0 flex-1">
@@ -108,7 +108,7 @@ export default function RootingGame({ rec, rank, team, color, facts }: Props) {
 				<ChevronDown className={`mt-1 h-5 w-5 shrink-0 text-lab-muted transition ${open ? "rotate-180" : ""}`} aria-hidden="true" />
 			</button>
 
-			<div id={panel} hidden={!open} className="border-t border-lab-line px-4 pb-4 pt-3 sm:px-5">
+			<div id={panel} hidden={!open} className="border-t border-lab-line pb-5 pl-10 pr-1 pt-3">
 				<p className="m-0 text-sm leading-relaxed text-lab-soft">{facts.why}</p>
 				<div className="mt-3 divide-y divide-lab-line rounded-xl border border-lab-line px-3.5">
 					<Outcome label={`If the ${forInfo.nick} win (your best case)`} p={best} base={rec.baseline} strong />
