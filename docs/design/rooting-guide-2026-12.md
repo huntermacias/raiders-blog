@@ -84,3 +84,69 @@ the findings, the series and the grid against the stored value.
 - The season line's solid series is today's model replayed, not what was published; it says so. The published record starts at release.
 - The race panel and each game's expanded detail keep their previous design.
 - The long method text is unchanged in content; it folds on a phone.
+
+## 7. Refinement pass (December 7, 2026)
+
+Same direction; no forecast number, data file, engine or build script changed. Checked on a local production build (`next build`,
+Next 15.5.28) with a saved snapshot of ESPN's real scoreboard from Monday night (12 finals the forecast had not counted, the Monday game
+at halftime), in headless Chrome at 320, 375, 390, 430, 768, 1024 and 1440 pixels.
+
+### What the audit found
+
+| Area | Finding |
+|---|---|
+| Freshness | The page said the numbers "are being recalculated". Nothing recalculates on a page view. Git history on `main` shows why results can lag for hours: `scripts/ci/push-data.sh` holds a data commit until three hours after the bot's last data commit of *any* kind, so grade, flag and injury commits push the guide's results back. Sunday night's final (HOU 10, PIT 13) was still missing from the published guide about 22 hours later. |
+| Dead end | With the week's last game under way, the list said "Nothing this week moves the needle" and showed nothing. |
+| Phone | The race panel was `hidden lg:block`, so its "Show" control on a phone opened nothing. The five goals scrolled sideways. The headline number sat below the first screen. Folds closed after load, moving the page. |
+| Screen readers | Each game row was a button whose name was about 200 characters of every number on the row. Four "Play it out" links had the same name. |
+| Repetition | Nine of twelve "Just finished" rows said "Did not move this goal". Each row repeated a paragraph explaining what a swing is. The weekly change appeared twice, rounded differently. |
+| Charts | Static; values were only in `title` attributes, which keyboards and touch screens cannot reach. |
+
+### What changed
+
+- **Status line**: what the forecast counts (through which day and week), when it was built, and what the live scoreboard says at the time
+  the page was served, including games under way. No promised timing; a "How updates work" note describes the actual mechanism.
+- **Look-ahead**: when nothing left this week matters, the list shows next week's games and the week tab is named for it.
+- **Game rows**: one short button name ("Root for the Vikings. Vikings at Patriots, Week 14. Worth 4 points."); bars on one shared scale
+  with a drawn key instead of a paragraph; live score on a game under way; details (all endings, reason, sampling and refit ranges) built
+  only when opened; a "Play it out" link with the helpful result set.
+- **Just finished**: games that mattered first, with whether they went your way; the rest on one line.
+- **Race panel**: restyled to match (underline tabs, no card), labelled with the forecast's cutoff, beside the list from 1280 pixels and
+  folded below it on smaller screens, including phones.
+- **Sticky contents line** under the site header, marking the section being read; anchors and keyboard focus stop below it.
+- **Explorable charts**: the season line (both models, with the team's result that week), the league's schedules, and the final-record
+  chart (with "or better") each keep a cursor that follows hover, touch and the arrow keys, and write the value out in a line a screen
+  reader hears.
+- **Pairs of results**: the chosen pair goes in the address after `#pair=` (never sent to the server), with a copy-link button.
+- **Margin figures**: each section's key number sits in the left margin on wide screens.
+- **Folds** are decided by CSS at each width, so nothing moves when script loads.
+
+### Measurements (local production build)
+
+| | Before this pass | After |
+|---|---|---|
+| Route JS | 6.9 KB | 11 KB |
+| First-load JS | 130 KB | 135 KB |
+| HTML, default view | 308 KB (48.2 KB gzipped), showing 0 games | 308 KB (48.4 KB gzipped), showing 5 games |
+| HTML, all 25 games | | 384 KB (54.1 KB gzipped) |
+| Elements, default view | 1,605 | about 1,760 |
+| Script time at load (390 px) | | 95 to 116 ms |
+| Headline number, 390 px | below the first screen | 675 px down |
+| First game, 390 px | none shown | 2,131 px down |
+| Requests | 22 | 22 (no new requests; all links still skip prefetching) |
+
+### Checks
+
+- axe-core: no violations at any of the seven widths, in the all-games view, or with a draft goal (the one contrast failure found during
+  the pass, the build stamp inside the alert bar, was fixed).
+- Keyboard: every control in order with a visible outline; charts move with arrow keys, Home and End; folds and rows open with Enter.
+- Accessibility tree read for the next-game tree and the list rows.
+- Tests: 3,420 passed, 0 failed (118 skipped, 1 todo). New tests cover live games, the look-ahead week, the explorable charts (keyboard
+  and "or better" sums), folds, and the short row names.
+
+### Not done
+
+- No real screen reader (VoiceOver, NVDA) was used; the checks above are the accessibility tree and keyboard.
+- The production numbers are from a local build with fonts served from npm instead of Google, not from Vercel.
+- The publish hold in `push-data.sh` is unchanged. Exempting the Rooting Guide's results from it would get Sunday night's results onto the
+  page within the hour, at the cost of more Vercel builds on game days; that is a cost decision.
