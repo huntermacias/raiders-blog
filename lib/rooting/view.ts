@@ -82,6 +82,8 @@ export type GuideView = {
 	quiet: number
 	/** Games in the scope that matter, in all weeks, for the "see all" link. */
 	remaining: number
+	/** When nothing left in this week matters: the first later week that has games that do, and those games, most important first. */
+	ahead: { week: number; recs: Recommendation[] } | null
 	empty: Emptiness
 	emptyText: string
 	settled: Settled[]
@@ -206,6 +208,14 @@ export function buildView({ data, schedule, query, settled = [], season, now }: 
 		}
 	}
 
+	// A week with nothing left to root for (its games are over, under way or do not matter) points to the next week that has some.
+	let ahead: GuideView["ahead"] = null
+	if (empty === "no-games-this-week" && week !== null) {
+		const later = all.filter((r) => r.week > week)
+		const next = later.length ? Math.min(...later.map((r) => r.week)) : null
+		if (next !== null) ahead = { week: next, recs: later.filter((r) => r.week === next) }
+	}
+
 	const requested = query.week
 	const weekNote = requested && week !== null && requested !== week ? `This link was made for Week ${requested}. The guide always shows the current week, which is Week ${week}.` : null
 
@@ -228,6 +238,7 @@ export function buildView({ data, schedule, query, settled = [], season, now }: 
 		recs: inScope,
 		quiet,
 		remaining: all.length,
+		ahead,
 		empty,
 		emptyText,
 		settled: [...settled],
@@ -337,7 +348,7 @@ function freshnessOf(data: RootingData, pending: number, overdue: number, stale:
 			pending: k,
 			overdue,
 			through,
-			text: k > 0 ? `${n(k, "game has", "games have")} ended since these numbers were worked out, so they do not include ${k === 1 ? "that result" : "those results"} yet.` : "A newer score has come in than these numbers include.",
+			text: k > 0 ? `${n(k, "game has", "games have")} ended since these numbers were worked out and ${k === 1 ? "is" : "are"} not counted yet.` : "A newer score has come in than these numbers include.",
 		}
 	}
 	if (overdue > 0) {

@@ -8,8 +8,23 @@ import type { RootingData } from "./types"
 
 export type Settled = { gameId: string; away: string; home: string; awayScore: number; homeScore: number; source: "schedule" | "espn" }
 
-/** The slice of ESPN's scoreboard this needs. `state` is "post" once a game is over. */
-export type BoardGame = { state: string; home: { abbr: string; score: number }; away: { abbr: string; score: number } }
+/** The slice of ESPN's scoreboard this needs. `state` is "in" while a game is on and "post" once it is over; `detail` is ESPN's clock text ("Q3 4:12", "Halftime"). */
+export type BoardGame = { state: string; detail?: string; home: { abbr: string; score: number }; away: { abbr: string; score: number } }
+
+/** A game the guide still lists that is being played right now, with the score as the scoreboard has it. */
+export type InPlay = { gameId: string; away: string; home: string; awayScore: number; homeScore: number; detail: string }
+
+/** Games on the guide's list that the scoreboard says are under way. Their numbers are the pre-game ones until the result is counted. */
+export function inPlayGames(data: RootingData, board: readonly BoardGame[] = []): InPlay[] {
+	const byPair = new Map(data.games.map((g) => [`${g.home}|${g.away}`, g]))
+	const out: InPlay[] = []
+	for (const e of board) {
+		if (e.state !== "in") continue
+		const g = byPair.get(`${e.home.abbr}|${e.away.abbr}`)
+		if (g) out.push({ gameId: g.id, away: g.away, home: g.home, awayScore: e.away.score, homeScore: e.home.score, detail: e.detail ?? "In progress" })
+	}
+	return out
+}
 
 export function settledGames(data: RootingData, schedule: readonly Game[], board: readonly BoardGame[] = []): Settled[] {
 	const open = new Map(data.games.map((g) => [g.id, g]))

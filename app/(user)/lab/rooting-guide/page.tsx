@@ -5,9 +5,11 @@ import MoreFromLab from "@/components/lab/MoreFromLab"
 import UpdatedStamp from "@/components/lab/UpdatedStamp"
 import Provenance from "@/components/forecast/Provenance"
 import Fold from "@/components/rooting/Fold"
+import SectionNav from "@/components/rooting/SectionNav"
+import { RecordChart, ScheduleStrip, SeasonLine, type SeasonWeek, type StripTeam } from "@/components/rooting/interactive"
 import { PickOwnership } from "@/components/rooting/Intel"
 import PairExplorer, { type PairView } from "@/components/rooting/PairExplorer"
-import { DraftBars, HistoryChart, LeagueStrip, ModelKey, ModelRows, OutcomeTree, RecordBars, RosterTable, ScheduleRows } from "@/components/rooting/charts"
+import { DraftBars, ModelKey, ModelRows, OutcomeTree, RosterTable, ScheduleRows, axisTop } from "@/components/rooting/charts"
 import OpenPing from "@/components/rooting/OpenPing"
 import RootingControls from "@/components/rooting/RootingControls"
 import RootingGame from "@/components/rooting/RootingGame"
@@ -34,7 +36,7 @@ import { gameFactsFor } from "@/lib/rooting/facts"
 import { GOAL_INFO, actionable, combosFor, draftOutlook, isDraftGoal, pctText, pointsText, rankGames } from "@/lib/rooting/guide"
 import { getTieModel } from "@/lib/ratings/ties"
 import { getValidation, productionReplay } from "@/lib/ratings/validation"
-import { type BoardGame, settledGames } from "@/lib/rooting/live"
+import { type BoardGame, inPlayGames, settledGames } from "@/lib/rooting/live"
 import { ROOTING_PATH, SITE_URL, type RawQuery, canonicalFor, readQuery } from "@/lib/rooting/share"
 import { getRooting } from "@/lib/rooting/data"
 import { tableRows } from "@/lib/rooting/table"
@@ -50,14 +52,14 @@ type Props = { searchParams?: Promise<RawQuery> }
 
 const TEAM_IDS: ReadonlySet<string> = new Set(NFL_LEAGUE.teams.map((t) => t.id))
 
-async function liveBoard(): Promise<BoardGame[]> {
+/** ESPN's scoreboard as this request saw it, or null when it did not answer in time (the guide then works from its own data). */
+async function liveBoard(): Promise<BoardGame[] | null> {
 	try {
 		const slow = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("ESPN was slow")), 1500))
 		const board = await Promise.race([getScoreboard(), slow])
-		return board.value.map((g) => ({ state: g.state, home: { abbr: g.home.abbr, score: g.home.score }, away: { abbr: g.away.abbr, score: g.away.score } }))
+		return board.value.map((g) => ({ state: g.state, detail: g.shortDetail, home: { abbr: g.home.abbr, score: g.home.score }, away: { abbr: g.away.abbr, score: g.away.score } }))
 	} catch {
-		// The guide works from its own data when ESPN does not answer.
-		return []
+		return null
 	}
 }
 
@@ -67,10 +69,12 @@ async function load(props: Props) {
 	const data = getRooting()
 	const schedule = getSchedule()
 	const games = getGames()
-	if (!data) return { query, data: null, view: null, games, schedule }
-	const settled = settledGames(data, games, await liveBoard())
-	const view = buildView({ data, schedule: games, query, settled, season: schedule.season, now: Date.now() })
-	return { query, data, view, games, schedule }
+	if (!data) return { query, data: null, view: null, games, schedule, board: null, checkedAt: Date.now() }
+	const board = await liveBoard()
+	const checkedAt = Date.now()
+	const settled = settledGames(data, games, board ?? [])
+	const view = buildView({ data, schedule: games, query, settled, season: schedule.season, now: checkedAt })
+	return { query, data, view, games, schedule, board, checkedAt }
 }
 
 const stampOf = (iso: string) => Date.parse(iso) || 0
@@ -112,7 +116,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 const kindText: Record<string, string> = { helped: "Helped", hurt: "Hurt", neutral: "Barely moved" }
 
 export default async function RootingGuidePage(props: Props) {
-	const { query, data, view, games, schedule } = await load(props)
+	const { query, data, view, games, schedule, board, checkedAt } = await load(props)
 	const info = teamByAbbr(query.team)
 	const season = schedule.season
 
@@ -138,7 +142,7 @@ export default async function RootingGuidePage(props: Props) {
 		)
 	}
 
-	const facts = gameFactsFor(games, view.recs, view.team, view.goal)
+	const facts = gameFactsFor(games, [...view.recs, ...(view.ahead?.recs ?? [])], view.team, view.goal)
 	const stamp = stampOf(data.generatedAt)
 	const goalInfo = GOAL_INFO[view.goal]
 	const nextGame = games.find((g) => g.status !== "final" && (g.homeTeam === view.team || g.awayTeam === view.team))
@@ -202,6 +206,41 @@ export default async function RootingGuidePage(props: Props) {
 		record: indepTeam ? indepTeam.record : null,
 	})
 	const completedMax = Math.max(0.01, ...view.completed.map((c) => Math.abs(c.swing)))
+	// The list's bars share one scale, so a long bar always means a big chance.
+	const listed = view.recs.length ? view.recs : (view.ahead?.recs ?? [])
+	const listScale = axisTop(Math.max(0.01, ...listed.map((r) => r.bestP ?? 0), baseGoal?.baseline ?? 0) * 1.05)
+	const inPlay = new Map(inPlayGames(data, board ?? []).map((g) => [g.gameId, g]))
+	const playHref = (r: { gameId: string; best: "H" | "A" | null }) => (r.best ? `${PLAYOFFS_PATH}?${scenarioQuery(encodeScenario(games, { [r.gameId]: r.best }), view.team)}` : undefined)
+	const et = (ms: number) => new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" })
+	const cutoffDay = data.lastFinal ? new Date(`${data.lastFinal}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }) : null
+	// Finished games, the ones that mattered to this goal first; the rest are named on one line.
+	const settledRows = view.settled.map((s) => {
+		const rec = recById.get(s.gameId)
+		const winner = s.homeScore === s.awayScore ? null : s.homeScore > s.awayScore ? s.home : s.away
+		const mattered = !!rec && rec.best !== null && rec.impact !== "none"
+		return { s, rec, winner, mattered, good: mattered && winner === rec?.rootFor }
+	})
+	// The season so far, one entry per week, with the followed team's result when the forecast counts it.
+	const open = new Set(data.games.map((g) => g.id))
+	const resultOf = (week: number): string | null => {
+		if (week === 0) return null
+		const g = games.find((x) => x.week === week && (x.homeTeam === view.team || x.awayTeam === view.team))
+		if (!g) return "bye"
+		if (g.status !== "final" || open.has(g.id) || g.homeScore === null || g.awayScore === null) return null
+		const home = g.homeTeam === view.team
+		const mine = home ? g.homeScore : g.awayScore
+		const theirs = home ? g.awayScore : g.homeScore
+		return `${mine > theirs ? "W" : mine < theirs ? "L" : "T"} ${mine}–${theirs} ${home ? "vs." : "at"} ${nickOf(home ? g.awayTeam : g.homeTeam)}`
+	}
+	const seasonWeeks: SeasonWeek[] = Array.from(new Set([...series.headline.map((p) => p.week), ...series.independent.map((p) => p.week)]))
+		.sort((a, b) => a - b)
+		.map((w) => ({ week: w, headline: series.headline.find((p) => p.week === w)?.p ?? null, independent: series.independent.find((p) => p.week === w)?.p ?? null, result: resultOf(w) }))
+	const stripTeams: StripTeam[] = allRanks
+		.filter((r) => r.rank !== null && r.remaining.refWinPct !== null)
+		.map((r) => ({ team: r.team, nick: nickOf(r.team), value: r.remaining.refWinPct as number, sd: r.remaining.refWinSd ?? 0, rank: r.rank as number, of: r.of, games: r.remaining.games }))
+	const ord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`
+	const roadStat = schedRank && schedRank.rank !== null ? (schedRank.rank <= schedRank.of / 2 ? { value: ord(schedRank.rank), label: `hardest remaining schedule of ${schedRank.of}` } : { value: ord(schedRank.of + 1 - schedRank.rank), label: `easiest remaining schedule of ${schedRank.of}` }) : undefined
+	const bestCell = pairs.flatMap((p) => p.cells).filter((c) => c.enough).sort((a, b) => b.p - a.p)[0]
 	const onPage: [string, string][] = [
 		["#brief", "The read"],
 		...(view.status === "live" && view.own ? ([["#next", "Next game"]] as [string, string][]) : []),
@@ -229,7 +268,7 @@ export default async function RootingGuidePage(props: Props) {
 			<OpenPing team={view.team} goal={view.goal} />
 
 			<section className="border-b border-lab-line">
-				<div className="container py-5 sm:py-9">
+				<div className="container pb-4 pt-5 sm:pb-6 sm:pt-9">
 					<p className="m-0 text-xs text-lab-muted">
 						<Link href="/lab" className="underline-offset-4 hover:text-lab-ink hover:underline">
 							The Lab
@@ -238,45 +277,57 @@ export default async function RootingGuidePage(props: Props) {
 					</p>
 					<div className="mt-1 flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
 						<h1 className="m-0 font-serif text-[2rem] font-bold leading-none tracking-tight sm:text-5xl">Sunday Rooting Guide</h1>
-						<p className="m-0 max-w-md text-sm leading-relaxed text-lab-soft">Who to root for this week, what each result is worth to your team, and the math behind it.</p>
+						<p className="m-0 hidden max-w-md text-sm leading-relaxed text-lab-soft sm:block">Who to root for this week, what each result is worth to your team, and the math behind it.</p>
 					</div>
 
-					{fresh ? null : (
-						<p role="status" className="m-0 mt-5 bg-lab-ink px-3 py-2 text-sm font-semibold text-lab-page" data-testid="stale-banner">
-							{view.freshness.pending > 0
-								? `These numbers are behind the scoreboard: ${view.freshness.pending} finished ${view.freshness.pending === 1 ? "game is" : "games are"} not counted yet.`
-								: "These numbers are behind the scoreboard."}
-						</p>
-					)}
-					<div className={`border-b ${fresh ? "mt-5 border-t border-lab-line" : "border-lab-ink"}`}>
-						<Fold title={<span className="font-sans text-sm font-semibold">{cutoff ? `Forecast counts every final through ${cutoff}` : "No games have been played yet"}</span>} openFrom={640}>
-					<dl className="m-0 grid gap-x-10 gap-y-3 text-sm sm:grid-cols-3" data-freshness={view.freshness.state}>
-						<div>
-							<dt className="text-xs text-lab-muted">When it was built</dt>
-							<dd className="m-0">
-								<UpdatedStamp at={data.generatedAt} kind="odds" className="mt-0.5" />
-							</dd>
+					<div
+						className={`mt-4 grid gap-x-8 gap-y-2 px-3 py-2.5 text-sm sm:mt-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_auto] sm:items-center ${fresh ? "border-y border-lab-line" : "bg-lab-ink text-lab-page"}`}
+						data-freshness={view.freshness.state}
+						{...(fresh ? {} : { "data-testid": "stale-banner" })}
+					>
+						<div className="min-w-0">
+							<p className="m-0">
+								<span className={fresh ? "text-lab-muted" : "opacity-75"}>Forecast counts results through</span>{" "}
+								<strong className="font-semibold">{cutoffDay ? `${cutoffDay} (Week ${data.throughWeek})` : "the start of the season"}</strong>
+							</p>
+							<UpdatedStamp at={data.generatedAt} kind="odds" what="Built" note={null} className={fresh ? "" : "!text-lab-page [&_time]:!text-lab-page [&_span[aria-hidden]]:!bg-lab-page"} />
 						</div>
-						<div>
-							<dt className="text-xs text-lab-muted">Since then, on the live scoreboard</dt>
-							<dd className="m-0">
-								<p role="status" data-state={view.freshness.state} className={`m-0 ${fresh ? "text-lab-soft" : "font-semibold"}`}>
-									{view.freshness.text}
-								</p>
-							</dd>
+						<div className="min-w-0">
+							<p className="m-0">
+								<span className={fresh ? "text-lab-muted" : "opacity-75"}>{board ? `Live scoreboard, ${et(checkedAt)} ET:` : "Live scoreboard:"}</span>{" "}
+								<span role="status" data-state={view.freshness.state} className={fresh ? "" : "font-semibold"}>
+									{board ? (
+										view.freshness.state === "settling" && view.freshness.pending > 0 ? (
+											<>
+												<span className="sm:hidden">
+													{view.freshness.pending} newer {view.freshness.pending === 1 ? "final is" : "finals are"} not counted.
+												</span>
+												<span className="hidden sm:inline">{view.freshness.text}</span>
+											</>
+										) : (
+											view.freshness.text
+										)
+									) : (
+										"not answering right now, so this page shows the forecast’s own results."
+									)}
+								</span>
+								{inPlay.size ? (
+									<span className={fresh ? "text-lab-soft" : ""}>
+										{" "}
+										{inPlay.size} {inPlay.size === 1 ? "game is" : "games are"} under way.
+									</span>
+								) : null}
+							</p>
 						</div>
-						<div>
-							<dt className="text-xs text-lab-muted">Next update</dt>
-							<dd className="m-0 text-lab-soft">Rebuilt automatically once final scores are in, and published at most about once every three hours on a game day. Records and standings here use the same cutoff as the forecast.</dd>
-						</div>
-					</dl>
-						</Fold>
+						<a href="#updates" className={`text-sm underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${fresh ? "text-lab-soft focus-visible:outline-lab-ink" : "text-lab-page focus-visible:outline-lab-page"}`}>
+							How updates work
+						</a>
 					</div>
 				</div>
 			</section>
 
-			<section className="container py-5 sm:py-7" aria-label="Choose a team and a goal">
-				<RootingControls team={view.team} goal={view.goal} scope={view.scope} week={view.week} goals={view.goals} counts={{ week: countWeek(view), all: view.remaining }} color={info.color} />
+			<section className="container py-4 sm:py-6" aria-label="Choose a team and a goal">
+				<RootingControls team={view.team} goal={view.goal} scope={view.scope} week={view.week} goals={view.goals} counts={{ week: view.ahead ? view.ahead.recs.length : countWeek(view), all: view.remaining }} weekLabel={view.ahead ? `Week ${view.ahead.week}` : undefined} color={info.color} />
 				{view.weekNote ? (
 					<p role="status" className="m-0 mt-4 border-l-2 border-lab-ink pl-3 text-sm text-lab-soft">
 						{view.weekNote}
@@ -289,52 +340,44 @@ export default async function RootingGuidePage(props: Props) {
 				))}
 			</section>
 
-			<nav aria-label="On this page" className="border-y border-lab-line">
-				<div className="container">
-				<ul className="m-0 flex list-none gap-x-6 overflow-x-auto whitespace-nowrap p-0 text-sm">
-					{onPage.map(([href, label]) => (
-						<li key={href}>
-							<a href={href} className="inline-block py-3 text-lab-soft underline-offset-4 hover:text-lab-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lab-ink">
-								{label}
-							</a>
-						</li>
-					))}
-				</ul>
-				</div>
-			</nav>
+			{/* Anything scrolled into view (a link's target, the next control on Tab) stops below the sticky header and contents line. */}
+			<style>{"html{scroll-padding-top:7.5rem}@media (min-width:1024px){html{scroll-padding-top:9.5rem}}"}</style>
+			<SectionNav items={onPage} />
 
-			<section id="brief" aria-label={`The ${info.nick} at a glance`} className="scroll-mt-24">
-				<div className="container grid gap-x-14 gap-y-7 py-7 sm:py-11 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+			<section id="brief" aria-label={`The ${info.nick} at a glance`} className="scroll-mt-32 lg:scroll-mt-40">
+				<div className="container grid gap-x-14 gap-y-6 py-6 sm:py-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
 					<div>
 						<div className="flex items-center gap-3">
-							<TeamBadge abbr={view.team} size={44} />
+							<TeamBadge abbr={view.team} size={40} />
 							<div className="min-w-0">
-								<h2 className="m-0 font-serif text-2xl font-bold leading-tight">{teamByAbbr(view.team).name}</h2>
+								<h2 className="m-0 font-serif text-xl font-bold leading-tight sm:text-2xl">{teamByAbbr(view.team).name}</h2>
 								<p className="m-0 text-sm text-lab-soft">
 									<span className="font-semibold tabular-nums text-lab-ink">{view.standing.record}</span>, {view.standing.text.charAt(0).toLowerCase() + view.standing.text.slice(1)}
 								</p>
 							</div>
 						</div>
-						<p className="m-0 mt-6 text-sm text-lab-soft">Chance to {goalInfo.phrase}</p>
-						<p className="m-0 font-serif text-7xl font-bold leading-[0.95] tracking-tight tabular-nums sm:text-8xl" data-testid="headline-number">
-							{baseGoal?.text}
-						</p>
-						{fresh ? null : <p className="m-0 mt-1 text-sm font-semibold">Before {view.freshness.pending > 0 ? `${view.freshness.pending} finished ${view.freshness.pending === 1 ? "game" : "games"}` : "the latest scores"}; see the scoreboard note above.</p>}
+						<div className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-2">
+							<div>
+								<p className="m-0 text-sm text-lab-soft">Chance to {goalInfo.phrase}</p>
+								<p className="m-0 font-serif text-7xl font-bold leading-[0.95] tracking-tight tabular-nums sm:text-8xl" data-testid="headline-number">
+									{baseGoal?.text}
+								</p>
+							</div>
+							{indepNow !== null && view.status === "live" ? (
+								<p className="m-0 pb-2 text-sm leading-snug text-lab-soft">
+									<span className="font-serif text-2xl font-bold tabular-nums text-lab-ink">{pctText(indepNow)}</span>
+									<br />
+									independent model
+								</p>
+							) : null}
+						</div>
+						{fresh ? null : <p className="m-0 mt-2 text-sm font-semibold">Counted before {view.freshness.pending > 0 ? `${view.freshness.pending} results that are now final` : "the latest scores"}.</p>}
 						{view.status !== "live" ? <p className="m-0 mt-2 max-w-md text-sm leading-relaxed text-lab-soft">{view.emptyText}</p> : null}
 						<ul className="m-0 mt-3 grid list-none gap-1 p-0 text-sm text-lab-soft">
-							{view.since ? (
-								<li>
-									{sinceText(view.since).charAt(0).toUpperCase() + sinceText(view.since).slice(1)} since the end of Week {view.since.week} ({pctText(view.since.before)} to {pctText(view.since.now)}).
-								</li>
-							) : null}
+
 							{view.status === "live" && view.baselineRange ? (
 								<li>
-									{pctText(view.baselineRange[0])} to {pctText(view.baselineRange[1])} if the model&rsquo;s weights were refit. That covers the weights only, not everything the model could be wrong about.
-								</li>
-							) : null}
-							{indepNow !== null ? (
-								<li>
-									The independent model, which never reads a betting line, says {pctText(indepNow)}.
+									{pctText(view.baselineRange[0])} to {pctText(view.baselineRange[1])} if the model&rsquo;s weights were refit (the weights only, not everything the model could get wrong).
 								</li>
 							) : null}
 						</ul>
@@ -342,24 +385,29 @@ export default async function RootingGuidePage(props: Props) {
 					<div>
 						<h2 className="m-0 font-serif text-xl font-bold">The read</h2>
 						{brief.length ? (
-							<div className="mt-3 border-y border-lab-line-strong" data-testid="the-read">
+							<div className="mt-2 border-y border-lab-line-strong" data-testid="the-read">
 								<dl className="m-0 divide-y divide-lab-line">{brief.slice(0, 3).map(findingRow)}</dl>
 								{brief.length > 3 ? (
-									<Fold title={<span className="font-sans text-sm font-semibold">{brief.length - 3} more {brief.length - 3 === 1 ? "finding" : "findings"}</span>} openFrom={640}>
-										<dl className="m-0 divide-y divide-lab-line">{brief.slice(3).map(findingRow)}</dl>
+									<Fold title={<span className="font-sans text-sm font-semibold">{brief.length - 3} more {brief.length - 3 === 1 ? "finding" : "findings"}</span>} from="sm" bare>
+										<dl className="m-0 divide-y divide-lab-line border-t border-lab-line">{brief.slice(3).map(findingRow)}</dl>
 									</Fold>
 								) : null}
 							</div>
 						) : (
 							<p className="m-0 mt-3 text-sm text-lab-soft">Nothing on the schedule changes this goal any more.</p>
 						)}
-						<p className="m-0 mt-2 text-xs text-lab-muted">Every line is read off the forecast&rsquo;s own numbers by fixed rules. Nothing here is written by hand or guessed.</p>
+						<p className="m-0 mt-2 text-xs text-lab-muted">Read off the forecast&rsquo;s own numbers by fixed rules; nothing here is written by hand.</p>
 					</div>
 				</div>
 			</section>
 
 			{view.status === "live" && view.own ? (
-				<Band id="next" title="The next game" dek={`Week ${view.own.week} ${view.own.venue === "vs" ? "against" : "at"} the ${teamByAbbr(view.own.opp).nick}. What a win and a loss each leave the ${info.nick} with.`}>
+				<Band
+					id="next"
+					title="The next game"
+					dek={`Week ${view.own.week}, ${view.own.venue === "vs" ? "against" : "at"} the ${teamByAbbr(view.own.opp).nick}.`}
+					stat={{ value: `${Math.round(view.own.swing * 100)} pts`, label: "between a win and a loss" }}
+				>
 					<OutcomeTree own={view.own} team={view.team} goalShort={goalInfo.short} baseline={baseGoal?.baseline ?? 0} color={info.color} help={help} />
 				</Band>
 			) : null}
@@ -370,8 +418,8 @@ export default async function RootingGuidePage(props: Props) {
 					title={`Where the ${info.nick} would pick`}
 					dek={
 						draft.likeliest === null
-							? `The ${info.nick} make the playoffs in almost every played-out season, so their pick will come after the 18 teams that miss.`
-							: `Most often No. ${draft.likeliest}; between No. ${draft.low} and No. ${draft.high} in four of five seasons where they miss the playoffs.`
+							? `The ${info.nick} make the playoffs in almost every played-out season, so their pick comes after the 18 teams that miss.`
+							: `Most often No. ${draft.likeliest}; No. ${draft.low} to No. ${draft.high} in four of five seasons where they miss the playoffs.`
 					}
 				>
 					{draft.likeliest !== null ? <DraftBars slots={draft.slots} miss={draft.miss} color={info.color} likeliest={draft.likeliest} /> : null}
@@ -382,18 +430,36 @@ export default async function RootingGuidePage(props: Props) {
 			<Band
 				id="root"
 				wide
-				title={`${scopeLabel}: who to root for`}
-				dek={`Ranked by swing: how far the ${info.nick}’ chance to ${goalInfo.phrase} moves between the best and the worst result of each game, whoever is favored. Changes are in percentage points.`}
+				title={view.recs.length || !view.ahead ? `${scopeLabel}: who to root for` : `Week ${view.ahead.week}: who to root for`}
+				dek={`Ranked by swing: how far each game can move the ${info.nick}’ chance to ${goalInfo.phrase}, between its best and worst result, whoever is favored.`}
 				aside={view.week !== null && view.empty !== "clinched" && view.empty !== "out" ? <RootingShare team={view.team} nick={info.nick} goal={view.goal} goalLabel={goalInfo.label} week={view.week} scope={view.scope} stamp={stamp} text={shareText(view)} /> : null}
 			>
-				<div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-10">
+				<div className="xl:grid xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:gap-12">
 					<div className="min-w-0">
+						{view.recs.length ? <BarKey color={info.color} top={listScale} baseline={baseGoal?.baseline ?? 0} /> : null}
 						{view.recs.length ? (
 							<ol className="m-0 list-none border-t border-lab-line-strong p-0">
 								{view.recs.map((rec, i) => (
-									<RootingGame key={rec.gameId} rec={rec} rank={i + 1} team={view.team} color={info.color} facts={facts[rec.gameId]} />
+									<RootingGame key={rec.gameId} rec={rec} rank={i + 1} team={view.team} color={info.color} facts={facts[rec.gameId]} scale={listScale} live={inPlay.get(rec.gameId) ?? null} playHref={playHref(rec)} />
 								))}
 							</ol>
+						) : view.ahead ? (
+							<>
+								<p className="m-0 border-l-2 border-lab-ink pl-3 text-sm leading-relaxed text-lab-soft" data-testid="look-ahead">
+									Week {view.week} is done for the {info.nick}: nothing left in it{inPlay.size ? ", the game under way included," : ""} moves their chance by a point. Here is Week {view.ahead.week}.{" "}
+									<Link href={`${ROOTING_PATH}?team=${view.team}&goal=${view.goal}${view.week ? `&week=${view.week}` : ""}&scope=all`} className="underline underline-offset-4">
+										Every remaining game
+									</Link>
+								</p>
+								<div className="mt-4">
+									<BarKey color={info.color} top={listScale} baseline={baseGoal?.baseline ?? 0} />
+								</div>
+								<ol className="m-0 list-none border-t border-lab-line-strong p-0">
+									{view.ahead.recs.map((rec, i) => (
+										<RootingGame key={rec.gameId} rec={rec} rank={i + 1} team={view.team} color={info.color} facts={facts[rec.gameId]} scale={listScale} live={inPlay.get(rec.gameId) ?? null} playHref={playHref(rec)} />
+									))}
+								</ol>
+							</>
 						) : (
 							<div className="border-y border-lab-line-strong py-5">
 								<p className="m-0 font-serif text-xl font-bold">{emptyTitle(view.empty)}</p>
@@ -417,76 +483,83 @@ export default async function RootingGuidePage(props: Props) {
 							</p>
 						) : null}
 
-						{view.settled.length ? (
-							<div className="mt-6 border-t-2 border-lab-ink pt-3">
+						{settledRows.length ? (
+							<div className="mt-8">
 								<h3 className="m-0 font-serif text-lg font-bold">Just finished</h3>
-								<p className="m-0 mt-1 text-xs text-lab-muted">Over, so off the list. The forecast above was made before these results and does not count them yet.</p>
-								<ul className="m-0 mt-2 list-none divide-y divide-lab-line p-0 text-sm">
-									{view.settled.map((s) => {
-										const rec = recById.get(s.gameId)
-										const winner = s.homeScore === s.awayScore ? null : s.homeScore > s.awayScore ? s.home : s.away
-										const verdict = !rec || rec.best === null || rec.impact === "none" ? null : winner === null ? "a tie" : winner === rec.rootFor ? "the result you wanted" : "not the result you wanted"
-										return (
-											<li key={s.gameId} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2">
-												<span className="font-mono tabular-nums">
-													{s.away} {s.awayScore}, {s.home} {s.homeScore}
-												</span>
-												<span className="text-xs text-lab-muted">Final</span>
-												{verdict ? (
-													<span className={`ml-auto text-sm ${winner === rec?.rootFor ? "font-semibold" : "text-lab-soft"}`}>
-														{verdict.charAt(0).toUpperCase() + verdict.slice(1)}, in a game worth {Math.max(1, Math.round((rec?.spread ?? 0) * 100))} {Math.round((rec?.spread ?? 0) * 100) === 1 ? "point" : "points"}
+								<p className="m-0 mt-1 text-xs text-lab-muted">Final, so off the list. The forecast above does not count these yet.</p>
+								{settledRows.some((r) => r.mattered) ? (
+									<ul className="m-0 mt-2 list-none border-t border-lab-line-strong p-0 text-sm">
+										{settledRows
+											.filter((r) => r.mattered)
+											.sort((a, b) => (b.rec?.spread ?? 0) - (a.rec?.spread ?? 0))
+											.map(({ s, rec, winner, good }) => (
+												<li key={s.gameId} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 border-b border-lab-line py-2">
+													<span className="tabular-nums">
+														{s.away} {s.awayScore}, {s.home} {s.homeScore}
 													</span>
-												) : (
-													<span className="ml-auto text-sm text-lab-muted">Did not move this goal</span>
-												)}
-											</li>
-										)
-									})}
-								</ul>
+													<span className={`text-right ${good ? "font-semibold" : "text-lab-soft"}`}>
+														{winner === null ? "Tie" : good ? "Went your way" : "Went against you"}
+														<span className="ml-1.5 text-xs font-normal tabular-nums text-lab-muted">
+															{Math.max(1, Math.round((rec?.spread ?? 0) * 100))}-pt game
+														</span>
+													</span>
+												</li>
+											))}
+									</ul>
+								) : null}
+								{settledRows.some((r) => !r.mattered) ? (
+									<p className="m-0 mt-2 text-xs leading-relaxed text-lab-muted">
+										No effect on this goal:{" "}
+										<span className="tabular-nums">
+											{settledRows
+												.filter((r) => !r.mattered)
+												.map(({ s }) => `${s.away} ${s.awayScore}–${s.homeScore} ${s.home}`)
+												.join(", ")}
+										</span>
+										.
+									</p>
+								) : null}
 							</div>
 						) : null}
 					</div>
-					<div className="mt-8 lg:mt-0">
-						<Fold title="The playoff race" note="standings and odds">
-						<StandingsPanel rows={standings} team={view.team} goal={view.goal} goalShort={goalInfo.short} week={view.week} color={info.color} />
+					<div className="mt-6 xl:mt-0">
+						<Fold title="The playoff race" note="standings and odds" from="xl">
+							<StandingsPanel rows={standings} team={view.team} goal={view.goal} goalShort={goalInfo.short} week={view.week} color={info.color} asOf={cutoffDay} />
 						</Fold>
 					</div>
 				</div>
 			</Band>
 
 			{view.status === "live" && pairs.length ? (
-				<Band id="scenarios" title="Two results at once" dek={`Two swings do not simply add. Pick a pair of games to see the ${info.nick}’ chance under each of the four ways they can go.`}>
+				<Band id="scenarios" title="Two results at once" dek={`Two swings do not simply add. Pick a pair of games to see the ${info.nick}’ chance under each of the four ways they can go.`} stat={bestCell ? { value: pctText(bestCell.p), label: "the best pair of results, among the tables" } : undefined}>
 					<PairExplorer pairs={pairs} start={pairStart} baseline={baseGoal?.baseline ?? 0} goalPhrase={goalInfo.phrase} />
 				</Band>
 			) : null}
 
-			<Band id="road" title="The road left" dek={schedRank && schedRank.rank !== null ? `${schedRank.remaining.games} ${schedRank.remaining.games === 1 ? "game" : "games"} to go.` : undefined}>
+			<Band id="road" title="The road left" dek={schedRank && schedRank.rank !== null ? `${schedRank.remaining.games} ${schedRank.remaining.games === 1 ? "game" : "games"} to go.` : undefined} stat={roadStat}>
 				{ownRows.length ? (
 					<>
-						<h3 className="m-0 font-serif text-lg font-bold">Game by game</h3>
-						<div className="mt-2">
-							<ModelKey className="mb-2" />
-							<ScheduleRows rows={ownRows} team={view.team} />
-						</div>
+						<ModelKey className="mb-2" />
+						<ScheduleRows rows={ownRows} team={view.team} />
 					</>
 				) : (
 					<p className="m-0 text-sm text-lab-soft">The {info.nick} have no games left.</p>
 				)}
-				<div className="mt-8">
-					{allRanks.length && schedRank && schedRank.rank !== null ? (
-						<Fold title="Against the rest of the league" note={schedRank.rank <= schedRank.of / 2 ? `${ordinalOf(schedRank.rank)} hardest of ${schedRank.of}` : `${ordinalOf(schedRank.of + 1 - schedRank.rank)} easiest of ${schedRank.of}`}>
-							<LeagueStrip ranks={allRanks} team={view.team} color={info.color} />
+				<div className="mt-6">
+					{stripTeams.length && schedRank && schedRank.rank !== null ? (
+						<Fold title="Against the rest of the league" note={roadStat ? `${roadStat.value} ${roadStat.label}` : undefined} from="lg">
+							<ScheduleStrip teams={stripTeams} team={view.team} color={info.color} />
 							{trend.length > 1 ? (
 								<p className="m-0 mt-3 max-w-2xl text-sm leading-relaxed text-lab-soft">
-									The same opponents rated {signedPts(trend[0].oppRating)} points before Week 1 and rate {signedPts(trend[trend.length - 1].oppRating)} now. The games already played were worth {pctText(schedRank.played.refWinPct ?? 0.5)} to an average team.
+									These opponents rated {signedPts(trend[0].oppRating)} points before Week 1 and {signedPts(trend[trend.length - 1].oppRating)} now. The games already played were worth {pctText(schedRank.played.refWinPct ?? 0.5)} to an average team.
 								</p>
 							) : null}
 						</Fold>
 					) : null}
 					{indepTeam ? (
-						<Fold title="Where the season lands" note={`${indepTeam.projWins.toFixed(1)} projected wins`}>
+						<Fold title="Where the season lands" note={`${indepTeam.projWins.toFixed(1)} projected wins`} from="lg">
 							<div className="grid gap-x-12 gap-y-8 xl:grid-cols-2">
-								<RecordBars dist={indepTeam.winsDist} color={info.color} ties={indepTeam.record.t} />
+								<RecordChart dist={indepTeam.winsDist} ties={indepTeam.record.t} color={info.color} nick={info.nick} />
 								<ModelRows rows={view.goals.map((g) => ({ label: g.short, headline: g.baseline, independent: indepTeam[INDEPENDENT_KEY[g.goal]], selected: g.goal === view.goal }))} />
 							</div>
 						</Fold>
@@ -494,27 +567,32 @@ export default async function RootingGuidePage(props: Props) {
 				</div>
 			</Band>
 
-			<Band id="changes" title="What changed" dek={change?.replayed ? `${goalInfo.short}: ${pctText(change.replayed.before)} after Week ${change.replayed.week}, ${pctText(change.now)} now.` : undefined}>
-				<HistoryChart headline={series.headline} independent={series.independent} goalShort={goalInfo.short} team={view.team} />
+			<Band
+				id="changes"
+				title="What changed"
+				dek={change?.replayed ? `${goalInfo.short}: ${pctText(change.replayed.before)} after Week ${change.replayed.week}, ${pctText(change.now)} now.` : undefined}
+				stat={change?.replayed && !change.replayed.withinNoise ? { value: `${change.replayed.change > 0 ? "+" : "−"}${Math.abs(change.replayed.change * 100).toFixed(1)}`, label: `points since Week ${change.replayed.week}` } : undefined}
+			>
+				<SeasonLine weeks={seasonWeeks} goalShort={goalInfo.short} nick={info.nick} />
 				{change?.replayed ? (
 					<p className="m-0 mt-5 max-w-2xl text-sm leading-relaxed text-lab-soft">
 						{change.replayed.withinNoise
-							? `The move since Week ${change.replayed.week} is inside sampling noise (about ${Math.max(0.1, change.replayed.noise * 200).toFixed(1)} points either way), so read it as no real change.`
-							: `${change.replayed.change > 0 ? "Up" : "Down"} ${Math.abs(change.replayed.change * 100).toFixed(1)} points since Week ${change.replayed.week}. Both numbers come from the same model, so the difference is what happened on the field.`}{" "}
+							? `The move since Week ${change.replayed.week} is inside sampling noise (about ${Math.max(0.1, change.replayed.noise * 200).toFixed(1)} points either way): read it as no real change.`
+							: `${change.replayed.change > 0 ? "Up" : "Down"} ${Math.abs(change.replayed.change * 100).toFixed(1)} points since Week ${change.replayed.week}, from the same model, so the difference is what happened on the field.`}{" "}
 						{change.published
 							? `The number published before these results (${new Date(change.published.at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" })}) was ${pctText(change.published.before)}${change.published.modelChanged ? "; the model was also updated in between" : ""}.`
-							: "The site’s permanent record of published forecasts starts with this version of the guide, so there is no earlier published number to quote yet."}
+							: "The permanent record of published forecasts starts with this version, so there is no earlier published number to quote yet."}
 					</p>
 				) : null}
 				{view.completed.length ? (
 					<div className="mt-7">
-						<h3 className="m-0 font-serif text-lg font-bold">Results that already moved your odds</h3>
-						<p className="m-0 mt-1 max-w-2xl text-xs leading-relaxed text-lab-muted">How much better or worse off the {info.nick} are for the way each game ended, against the other team winning. These are sizes; they do not add up to the change above.</p>
+						<h3 className="m-0 font-serif text-lg font-bold">Results that moved it</h3>
+						<p className="m-0 mt-1 max-w-2xl text-xs leading-relaxed text-lab-muted">Each against the other team winning. Sizes, not parts of the change above.</p>
 						<ul className="m-0 mt-3 list-none border-t border-lab-line-strong p-0">
 							{view.completed.map((c) => (
-								<li key={c.gameId} className="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto] items-center gap-x-4 border-b border-lab-line py-2 text-sm">
-									<span className="font-mono tabular-nums">
-										{c.away} {c.awayScore}, {c.home} {c.homeScore} <span className="font-sans text-xs text-lab-muted">Wk {c.week}</span>
+								<li key={c.gameId} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-lab-line py-2 text-sm sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] sm:gap-x-4">
+									<span className="tabular-nums">
+										{c.away} {c.awayScore}, {c.home} {c.homeScore} <span className="text-xs text-lab-muted">Wk {c.week}</span>
 									</span>
 									<span className="relative block h-2.5" aria-hidden="true">
 										<span className="absolute inset-y-0 left-1/2 w-px bg-lab-ink" />
@@ -533,15 +611,13 @@ export default async function RootingGuidePage(props: Props) {
 			</Band>
 
 			{availability ? (
-				<Band id="roster" title="Who is missing" dek="Context, not an input. No injury adjustment made from what is known before kickoff reliably improved the predictions, so none is applied.">
-					<Fold title={absences.length ? `${absences.length} ${info.nick} ${absences.length === 1 ? "regular" : "regulars"} out or in doubt` : `No ${info.nick} regulars listed as missing`} note={`reports through Week ${availability.week}`}>
-						<RosterTable rows={absences.slice(0, 8)} more={Math.max(0, absences.length - 8)} />
-						<p className="m-0 mt-3 max-w-2xl text-xs leading-relaxed text-lab-muted">
-							A regular had been taking at least a quarter of his unit&rsquo;s snaps. &ldquo;Out&rdquo; is games missed in a row. The last columns are how often players in the same situation returned ({availability.history.returnSeasons[0]} to{" "}
-							{availability.history.returnSeasons[1]}): history, not a prognosis. The public record has no return dates and the guide does not invent them. A player on injured reserve must miss at least four games; being eligible to return is not the same as
-							being expected back.
-						</p>
-					</Fold>
+				<Band id="roster" title="Who is missing" dek="Context, not an input: no injury adjustment from what is known before kickoff reliably improved the predictions, so none is applied." stat={{ value: String(absences.length), label: absences.length === 1 ? "regular out or in doubt" : "regulars out or in doubt" }}>
+					{absences.length ? <RosterTable rows={absences.slice(0, 8)} more={Math.max(0, absences.length - 8)} /> : <p className="m-0 text-sm text-lab-soft">No {info.nick} regulars are listed as out or in doubt.</p>}
+					<p className="m-0 mt-3 max-w-2xl text-xs leading-relaxed text-lab-muted">
+						Reports through Week {availability.week}. A regular had been taking at least a quarter of his unit&rsquo;s snaps; &ldquo;Out&rdquo; is games missed in a row. The last columns are how often players in the same situation came back (
+						{availability.history.returnSeasons[0]} to {availability.history.returnSeasons[1]}): history, not a prognosis. There are no public return dates, and the guide does not invent any. Eligible to come off injured reserve is not
+						the same as expected back.
+					</p>
 				</Band>
 			) : null}
 
@@ -559,7 +635,18 @@ export default async function RootingGuidePage(props: Props) {
 
 			<section id="method" className="scroll-mt-24 border-t border-lab-line-strong" aria-label="About the Sunday Rooting Guide">
 				<div className="container max-w-3xl py-10 sm:py-14">
-					<Fold title="Method, accuracy and limits" note="how the guide works and what it cannot know" openFrom={768}>
+					<div id="updates" className="scroll-mt-32 lg:scroll-mt-40 border-b border-lab-line pb-6">
+						<h2 className="m-0 font-serif text-2xl font-bold">How updates work</h2>
+						<p className="mt-3 leading-relaxed text-lab-soft">
+							The forecast is rebuilt by a scheduled job, not while you read. On game days the job looks for new final scores every half hour, from the league&rsquo;s public results and ESPN&rsquo;s scoreboard. A rebuild takes about a minute, but the site holds
+							each new set of data until at least three hours after its previous data update of any kind, to limit how often it is redeployed. So a result can take a few hours to reach these numbers, and sometimes much longer: there is no set time.
+						</p>
+						<p className="mt-3 leading-relaxed text-lab-soft">
+							Until then, this page reads the live scoreboard each time it is opened. A game that has finished comes off the list straight away and is shown under &ldquo;Just finished&rdquo;, and the line at the top says how many results the forecast does not
+							count. The records and standings on the page use the same cutoff as the forecast, so they can trail the scoreboard too.
+						</p>
+					</div>
+					<Fold title="Method, accuracy and limits" note="how the guide works and what it cannot know" from="md">
 					<h2 className="m-0 font-serif text-2xl font-bold">How the Sunday Rooting Guide works</h2>
 					<p className="mt-3 leading-relaxed text-lab-soft">
 						For every game still to play, the guide asks one question: how much does the result change your team&rsquo;s chance to {goalInfo.phrase}? It plays the rest of the {season}{" "}
@@ -687,16 +774,22 @@ const ordinalOf = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : 
 const signedPts = (v: number) => `${v > 0 ? "+" : v < 0 ? "\u2212" : ""}${Math.abs(v).toFixed(1)}`
 
 /** One section of the page: its name and a line about it in the margin on a wide screen, the content beside it. `wide` puts the name above instead. */
-function Band({ id, title, dek, aside, wide, children }: { id: string; title: string; dek?: string; aside?: React.ReactNode; wide?: boolean; children: React.ReactNode }) {
+function Band({ id, title, dek, aside, wide, stat, children }: { id: string; title: string; dek?: string; aside?: React.ReactNode; wide?: boolean; stat?: { value: string; label: string }; children: React.ReactNode }) {
 	return (
-		<section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-24 border-t border-lab-line-strong">
-			<div className={`container grid gap-x-12 gap-y-5 py-8 sm:py-12 ${wide ? "" : "lg:grid-cols-[14rem_minmax(0,1fr)]"}`}>
+		<section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-32 lg:scroll-mt-40 border-t border-lab-line-strong">
+			<div className={`container grid gap-x-12 gap-y-4 py-7 sm:py-11 ${wide ? "" : "lg:grid-cols-[14rem_minmax(0,1fr)]"}`}>
 				<header className={wide ? "flex flex-wrap items-end justify-between gap-x-8 gap-y-3" : ""}>
 					<div className={wide ? "max-w-2xl" : ""}>
 						<h2 id={`${id}-heading`} className="m-0 font-serif text-2xl font-bold leading-tight sm:text-[1.75rem]">
 							{title}
 						</h2>
-						{dek ? <p className="m-0 mt-2 text-sm leading-relaxed text-lab-muted">{dek}</p> : null}
+						{dek ? <p className="m-0 mt-1.5 text-sm leading-relaxed text-lab-muted">{dek}</p> : null}
+						{stat ? (
+							<p className="m-0 mt-6 hidden border-t border-lab-line pt-3 lg:block">
+								<span className="block font-serif text-4xl font-bold leading-none tabular-nums">{stat.value}</span>
+								<span className="mt-1 block text-sm leading-snug text-lab-soft">{stat.label}</span>
+							</p>
+						) : null}
 					</div>
 					{aside}
 				</header>
@@ -716,3 +809,19 @@ const findingRow = (f: Finding) => (
 		<dd className="m-0 text-[15px] leading-relaxed text-lab-soft">{f.text}</dd>
 	</div>
 )
+
+/** How to read the bars on the list, drawn rather than described: worst result on the left, best on the right, the tick at now. */
+function BarKey({ color, top, baseline }: { color: string; top: number; baseline: number }) {
+	return (
+		<div className="mb-3 flex items-center gap-3 text-xs text-lab-muted">
+			<span className="relative block h-4 w-20 shrink-0" aria-hidden="true">
+				<span className="absolute inset-x-0 top-1/2 h-px bg-lab-line-strong" />
+				<span className="absolute top-1/2 h-1.5 -translate-y-1/2" style={{ left: "18%", width: "56%", background: color }} />
+				<span className="absolute top-1/2 h-3.5 w-0.5 -translate-x-1/2 -translate-y-1/2 bg-lab-ink" style={{ left: "40%" }} />
+			</span>
+			<span>
+				Each bar: worst result to best, tick at now ({pctText(baseline)}). One scale for every game, 0 to {Math.round(top * 100)}%.
+			</span>
+		</div>
+	)
+}

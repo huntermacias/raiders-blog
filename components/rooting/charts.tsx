@@ -1,7 +1,6 @@
 import type { AbsentPlayer } from "@/lib/availability/data"
-import type { ScheduleRank } from "@/lib/independent/schedule"
 import { teamByAbbr } from "@/lib/nfl"
-import type { OwnRow, SeriesPoint } from "@/lib/rooting/brief"
+import type { OwnRow } from "@/lib/rooting/brief"
 import { pctText, pointsText } from "@/lib/rooting/guide"
 import type { OwnGame } from "@/lib/rooting/view"
 
@@ -96,108 +95,13 @@ export function OutcomeTree({ own, team, goalShort, baseline, color, help }: { o
 				</ul>
 			</div>
 			<figcaption className={cap}>
-				Bars run from 0 to {axisPct(top)}; the tick is where the {nick(team)} stand now. The chance to win comes from the {own.line ? "betting line" : "team ratings"}. The numbers after each result come from the
-				played-out seasons where it happened, so they include what that result says about the team.
-			</figcaption>
-		</figure>
-	)
-}
-
-// ---------------------------------------------------------------------------------------------- the season so far
-
-export function HistoryChart({ headline, independent, goalShort, team }: { headline: SeriesPoint[]; independent: SeriesPoint[]; goalShort: string; team: string }) {
-	const all = [...headline, ...independent]
-	if (all.length < 2) return null
-	const w0 = Math.min(...all.map((p) => p.week))
-	const w1 = Math.max(...all.map((p) => p.week))
-	const top = axisTop(Math.max(...all.map((p) => p.p)) * 1.05)
-	const x = (w: number) => (w1 === w0 ? 50 : ((w - w0) / (w1 - w0)) * 100)
-	const y = (p: number) => 100 - (p / top) * 100
-	const path = (s: SeriesPoint[]) => s.map((p, i) => `${i ? "L" : "M"}${x(p.week).toFixed(2)} ${y(p.p).toFixed(2)}`).join(" ")
-	const lastH = headline[headline.length - 1]
-	const lastI = independent[independent.length - 1]
-	const ticks = Array.from(new Set([w0, ...[4, 8, 12, 16].filter((w) => w > w0 + 1 && w < w1 - 2), w1]))
-	const weeks = Array.from(new Set(all.map((p) => p.week))).sort((a, b) => a - b)
-	return (
-		<figure className="m-0">
-			<ModelKey className="mb-3" />
-			<div className="relative ml-9 mr-12 h-44 sm:h-52" aria-hidden="true">
-				{[0, 0.5, 1].map((f) => (
-					<div key={f} className="absolute inset-x-0 border-t border-lab-line" style={{ top: `${100 - f * 100}%` }}>
-						<span className="absolute -left-9 -top-2 w-8 text-right text-[11px] tabular-nums text-lab-muted">{axisPct(f * top)}</span>
-					</div>
-				))}
-				<svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
-					{independent.length > 1 ? <path d={path(independent)} fill="none" stroke="var(--lab-ink)" strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" opacity="0.7" /> : null}
-					{headline.length > 1 ? <path d={path(headline)} fill="none" stroke="var(--lab-ink)" strokeWidth="2" vectorEffect="non-scaling-stroke" /> : null}
-				</svg>
-				{independent.map((p) => (
-					<span key={`i${p.week}`} title={`Independent model, ${p.week === 0 ? "before Week 1" : `after Week ${p.week}`}: ${pctText(p.p)}`} className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-lab-ink bg-lab-page" style={{ left: `${x(p.week)}%`, top: `${y(p.p)}%` }} />
-				))}
-				{headline.map((p) => (
-					<span key={`h${p.week}`} title={`Headline model, after Week ${p.week}: ${pctText(p.p)}`} className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-lab-ink ring-2 ring-lab-page" style={{ left: `${x(p.week)}%`, top: `${y(p.p)}%` }} />
-				))}
-				{lastH ? <span className="absolute left-full ml-2 -translate-y-1/2 text-sm font-semibold tabular-nums" style={{ top: `${y(lastH.p) - (lastI && Math.abs(y(lastH.p) - y(lastI.p)) < 9 && lastH.p >= lastI.p ? 5 : 0) + (lastI && Math.abs(y(lastH.p) - y(lastI.p)) < 9 && lastH.p < lastI.p ? 5 : 0)}%` }}>{pctText(lastH.p)}</span> : null}
-				{lastI ? <span className="absolute left-full ml-2 -translate-y-1/2 text-sm tabular-nums text-lab-soft" style={{ top: `${y(lastI.p) + (lastH && Math.abs(y(lastH.p) - y(lastI.p)) < 9 && lastH.p >= lastI.p ? 5 : 0) - (lastH && Math.abs(y(lastH.p) - y(lastI.p)) < 9 && lastH.p < lastI.p ? 5 : 0)}%` }}>{pctText(lastI.p)}</span> : null}
-				{ticks.map((w) => (
-					<span key={w} className="absolute top-full mt-1.5 -translate-x-1/2 whitespace-nowrap text-[11px] text-lab-muted" style={{ left: `${x(w)}%` }}>
-						{w === 0 ? "Preseason" : `Wk ${w}`}
-					</span>
-				))}
-			</div>
-			<div className="sr-only">
-			<table>
-				<caption>{goalShort} chance for the {nick(team)} after each week, by model</caption>
-				<thead>
-					<tr>
-						<th scope="col">Week</th>
-						<th scope="col">Headline model</th>
-						<th scope="col">Independent model</th>
-					</tr>
-				</thead>
-				<tbody>
-					{weeks.map((w) => (
-						<tr key={w}>
-							<th scope="row">{w === 0 ? "Preseason" : w}</th>
-							<td>{headline.find((p) => p.week === w) ? pctText(headline.find((p) => p.week === w)!.p) : "n/a"}</td>
-							<td>{independent.find((p) => p.week === w) ? pctText(independent.find((p) => p.week === w)!.p) : "n/a"}</td>
-						</tr>
-					))}
-				</tbody>
-			</table>
-			</div>
-			<figcaption className={`${cap} !mt-8`}>
-				The solid line is today&rsquo;s headline model run again on each week&rsquo;s results: what it would have said then, not what the site published. The dashed line is the independent model. Two methods, one axis; the space
-				between them is not a margin of error.
+				Bars run to {axisPct(top)}; the tick is now. Win chance from the {own.line ? "betting line" : "team ratings"}. Each result&rsquo;s number counts only the played-out seasons where it happened.
 			</figcaption>
 		</figure>
 	)
 }
 
 // ---------------------------------------------------------------------------------------------- distributions
-
-export function RecordBars({ dist, color, ties = 0 }: { dist: number[]; color: string; ties?: number }) {
-	const shown = dist.map((p, k) => ({ p, k })).filter((x) => x.p >= 0.005)
-	if (!shown.length) return null
-	const max = Math.max(...shown.map((x) => x.p))
-	const mode = shown.reduce((a, b) => (b.p > a.p ? b : a))
-	return (
-		<figure className="m-0">
-			<div className="flex h-36 items-end gap-1.5" role="img" aria-label={`Chance of each final record: ${shown.map((x) => `${x.k}-${17 - ties - x.k} ${pctText(x.p)}`).join(", ")}`}>
-				{shown.map((x) => (
-					<div key={x.k} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end" title={`${x.k}-${17 - ties - x.k}: ${pctText(x.p)}`}>
-						<span className={`mb-1 text-xs tabular-nums ${x.k === mode.k ? "font-semibold text-lab-ink" : "text-lab-muted"}`}>{x.p >= 0.1 || x.k === mode.k ? pctText(x.p) : ""}</span>
-						<div className="w-full rounded-t-[3px]" style={{ height: `${Math.max(2, (x.p / max) * 78)}%`, background: x.k === mode.k ? color : "var(--lab-line-strong)" }} />
-						<span className="mt-1.5 whitespace-nowrap text-[11px] tabular-nums text-lab-soft">
-							{x.k}-{17 - ties - x.k}
-						</span>
-					</div>
-				))}
-			</div>
-			<figcaption className={cap}>Chance of each final record, from the independent model&rsquo;s played-out seasons. Records under half a percent are left off.</figcaption>
-		</figure>
-	)
-}
 
 export function DraftBars({ slots, miss, color, likeliest }: { slots: { pick: number; p: number }[]; miss: number; color: string; likeliest: number | null }) {
 	const shown = slots.filter((x) => x.p >= 0.01)
@@ -274,52 +178,12 @@ export function ModelRows({ rows }: { rows: { label: string; headline: number; i
 					))}
 				</tbody>
 			</table>
-			<figcaption className={cap}>Two separate estimates of the same thing. Where the marks sit apart, the methods disagree; that distance is not a confidence range, and the truth need not lie between them.</figcaption>
+			<figcaption className={cap}>Two separate estimates. Where the marks sit apart the methods disagree; that distance is not a confidence range, and the truth need not lie between them.</figcaption>
 		</figure>
 	)
 }
 
 // ---------------------------------------------------------------------------------------------- the schedule left
-
-export function LeagueStrip({ ranks, team, color }: { ranks: ScheduleRank[]; team: string; color: string }) {
-	const live = ranks.filter((r) => r.rank !== null && r.remaining.refWinPct !== null).sort((a, b) => (a.rank as number) - (b.rank as number))
-	const me = live.find((r) => r.team === team)
-	if (!me || live.length < 2) return null
-	const lo = live[0].remaining.refWinPct as number
-	const hi = live[live.length - 1].remaining.refWinPct as number
-	const at = (v: number) => (hi === lo ? 50 : ((v - lo) / (hi - lo)) * 100)
-	const mine = me.remaining.refWinPct as number
-	const sd = me.remaining.refWinSd ?? 0
-	const left = Math.max(0, at(mine - sd))
-	const right = Math.min(100, at(mine + sd))
-	return (
-		<figure className="m-0">
-			<div className="relative mx-3 mt-7 h-9" role="img" aria-label={`Remaining schedule difficulty for all ${live.length} teams. ${nick(team)}: an average team would win ${pctText(mine)}, rank ${me.rank} hardest of ${me.of}.`}>
-				<div className="absolute inset-x-0 top-1/2 h-px bg-lab-line-strong" />
-				{live.map((r) =>
-					r.team === team ? null : <span key={r.team} title={`${nick(r.team)}: ${pctText(r.remaining.refWinPct as number)} (${r.rank} of ${r.of})`} className="absolute top-1/2 h-3.5 w-0.5 -translate-x-1/2 -translate-y-1/2 bg-lab-line-strong" style={{ left: `${at(r.remaining.refWinPct as number)}%` }} />,
-				)}
-				<span className="absolute top-1/2 h-1 -translate-y-1/2 opacity-40" style={{ left: `${left}%`, width: `${Math.max(0.5, right - left)}%`, background: "var(--lab-ink)" }} title={`Give or take ${Math.round(sd * 100)} points from rating uncertainty`} />
-				<span className="absolute top-1/2 h-7 w-1 -translate-x-1/2 -translate-y-1/2 rounded-sm ring-2 ring-lab-page" style={{ left: `${at(mine)}%`, background: color }} />
-				<span className="absolute -top-6 -translate-x-1/2 whitespace-nowrap text-sm font-semibold tabular-nums" style={{ left: `${Math.min(92, Math.max(8, at(mine)))}%` }}>
-					{team} {pctText(mine)}
-				</span>
-			</div>
-			<div className="mx-3 mt-1 flex justify-between text-[11px] text-lab-muted">
-				<span>
-					Hardest: {live[0].team} {pctText(lo)}
-				</span>
-				<span>
-					Easiest: {live[live.length - 1].team} {pctText(hi)}
-				</span>
-			</div>
-			<figcaption className={cap}>
-				Each tick is a team: the share of its remaining games an average team would be expected to win, at the venues they will be played. The shaded stretch is the give or take on the {nick(team)}&rsquo; number from uncertainty in
-				their opponents&rsquo; ratings{me.tiedWith ? `; ${me.tiedWith} other ${me.tiedWith === 1 ? "team sits" : "teams sit"} inside it, so the rank is approximate` : ""}.
-			</figcaption>
-		</figure>
-	)
-}
 
 export function ScheduleRows({ rows, team }: { rows: OwnRow[]; team: string }) {
 	if (!rows.length) return null
@@ -357,7 +221,7 @@ export function ScheduleRows({ rows, team }: { rows: OwnRow[]; team: string }) {
 								<td className="border-b border-lab-line py-2 tabular-nums text-lab-soft">{r.week}</td>
 								<th scope="row" className="border-b border-lab-line py-2 pr-2 text-left font-normal">
 									<span className="text-lab-muted">{r.venue === "at" ? "at" : r.venue === "vs" ? "vs." : "vs. (neutral)"}</span> <span className="font-semibold">{nick(r.opp)}</span>
-									{v === null ? null : <span className="ml-1.5 whitespace-nowrap text-xs tabular-nums text-lab-muted md:hidden">{signed(v)}</span>}
+									{v === null ? null : <span className="ml-1.5 whitespace-nowrap text-xs tabular-nums text-lab-muted">{signed(v)}</span>}
 								</th>
 								<td className="hidden border-b border-lab-line px-1.5 py-2 md:table-cell">
 									{v === null ? null : (
@@ -386,8 +250,7 @@ export function ScheduleRows({ rows, team }: { rows: OwnRow[]; team: string }) {
 				</tbody>
 			</table>
 			<figcaption className={cap}>
-				Opponent strength is the independent model&rsquo;s rating in points against an average team, with the current quarterback. Chance to win: the first number is the headline model&rsquo;s{rows.some((r) => r.line) ? " (from the betting line where one is posted)" : ""}, the second
-				the independent model&rsquo;s.
+				Opponent: the independent model&rsquo;s rating in points against an average team, with the current quarterback. To win: headline model{rows.some((r) => r.line) ? " (the betting line where one is posted)" : ""}, then the independent model.
 			</figcaption>
 		</figure>
 	)

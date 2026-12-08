@@ -25,11 +25,22 @@ const view = buildView({ data, schedule: games, query: { team: "LV", goal: "play
 const facts = gameFactsFor(games, view.recs, "LV", "playoffs")
 
 describe("a game on the list", () => {
-	it("tells you who to root for and what it is worth, in points, before it is opened", () => {
-		const rec = view.recs[0]
-		render(<ul><RootingGame rec={rec} rank={1} team="LV" color="#000" facts={facts[rec.gameId]} /></ul>)
-		expect(screen.getByLabelText(/^Root for the /)).toBeTruthy()
-		expect(screen.getByText(/^\d+-pt swing$/, { selector: "span.font-serif" })).toBeTruthy()
+	it("tells you who to root for and what it is worth, in points, before it is opened, in a name short enough to hear", () => {
+		const other = view.recs.find((r) => !r.yours) as (typeof view.recs)[number]
+		render(<ul><RootingGame rec={other} rank={1} team="LV" color="#000" facts={facts[other.gameId]} /></ul>)
+		const button = screen.getByRole("button")
+		const name = button.getAttribute("aria-label") as string
+		expect(name).toMatch(new RegExp(`^Root for the ${other.rootFor === other.home ? "" : ""}`))
+		expect(name).toMatch(/Worth \d+ points?\.$/)
+		expect(name.length).toBeLessThan(110)
+		expect(screen.getByText(String(Math.round(other.spread * 100)), { exact: false, selector: "span.font-serif" })).toBeTruthy()
+		cleanup()
+		// The team's own game says which result it needs, not "root for your own team".
+		const own = view.recs.find((r) => r.yours)
+		if (own) {
+			render(<ul><RootingGame rec={own} rank={1} team="LV" color="#000" facts={facts[own.gameId]} /></ul>)
+			expect(screen.getByRole("button").getAttribute("aria-label")).toMatch(/beat the/)
+		}
 	})
 
 	it("opens to every outcome, the baseline and the reason, reports it once, and closes again", () => {
@@ -46,7 +57,7 @@ describe("a game on the list", () => {
 		expect(p.getByText(/your best case/)).toBeTruthy()
 		expect(p.getByText("If it ends in a tie")).toBeTruthy()
 		expect(p.getByText("Where you stand now")).toBeTruthy()
-		expect(p.getByText(/percentage points/)).toBeTruthy()
+		expect(p.getByText(rec.range ? /percentage points/ : /simulation/)).toBeTruthy()
 		expect(vi.mocked(track)).toHaveBeenCalledWith("rooting_game_expanded", { week: rec.week, rank: 3 })
 		fireEvent.click(button)
 		expect(panel.hidden).toBe(true)
@@ -56,15 +67,18 @@ describe("a game on the list", () => {
 	it("says a tie was not worked out instead of showing a made-up number", () => {
 		const rec = { ...view.recs[0], pTie: null }
 		render(<ul><RootingGame rec={rec} rank={1} team="LV" color="#000" facts={facts[view.recs[0].gameId]} /></ul>)
+		fireEvent.click(screen.getByRole("button"))
 		expect(screen.getByText("not worked out")).toBeTruthy()
 	})
 
 	it("states the error bar for a sampled swing and none for an exact one", () => {
 		const rec = { ...view.recs[0], se: 0.01 }
 		const { unmount } = render(<ul><RootingGame rec={rec} rank={1} team="LV" color="#000" facts={facts[rec.gameId]} /></ul>)
-		expect(screen.getByText(/pins the swing down to about/)).toBeTruthy()
+		fireEvent.click(screen.getByRole("button"))
+		expect(screen.getByText(/swing is good to about \d+ points? either way/)).toBeTruthy()
 		unmount()
 		render(<ul><RootingGame rec={{ ...rec, se: 0 }} rank={1} team="LV" color="#000" facts={facts[rec.gameId]} /></ul>)
+		fireEvent.click(screen.getByRole("button"))
 		expect(screen.getByText(/no simulation error/)).toBeTruthy()
 	})
 })
