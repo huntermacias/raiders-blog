@@ -162,7 +162,7 @@ export default function RootingGame({ rec, rank, team, color, facts, scale, live
 					{away.nick} {facts.awayRecord}, {home.nick} {facts.homeRecord}. The {rec.line ? "betting line" : "team ratings"} give the {home.nick} {pctText(rec.modelHome)} to win.
 					{facts.context.length ? ` ${facts.context.join("; ")}.` : ""}{" "}
 					{sampling ? `The swing is good to about ${sampling} ${sampling === 1 ? "point" : "points"} either way from the simulation.` : "Every ending was counted, so there is no simulation error."}{" "}
-					{model ? `Refitting the model would put it between ${model} percentage points${rec.robust ? ", with the same team to root for every time." : "; in some refits the other team becomes the better result, so treat this as a close call."}` : ""}
+					{model ? `Refitting the model would put it at ${model} percentage points${rec.robust ? ", with the same team to root for every time." : "; in some refits the other team becomes the better result, so treat this as a close call."}` : ""}
 				</p>
 				{playHref ? (
 					<Link href={playHref} className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">
