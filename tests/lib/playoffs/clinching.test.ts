@@ -11,7 +11,9 @@ const games = getGames()
 
 describe("clinching and elimination", () => {
 	it("says nothing is decided this early in the season", () => {
-		const sim = simulateSeason({ games })
+		// The real schedule, wound back to the end of Week 2 (later results cleared), so this stays true whatever week the data file is at.
+		const early = games.map((g) => (g.week <= 2 ? g : { ...g, status: "scheduled" as const, homeScore: null, awayScore: null, winner: null, tie: false }))
+		const sim = simulateSeason({ games: early })
 		expect(sim.clinchedTeams).toEqual([])
 		expect(sim.eliminatedTeams).toEqual([])
 	})
