@@ -7,8 +7,10 @@ import type { RankingsWeek } from "../rankings"
 import { type MathRow, type Scorecard, compareBoard, gradeBoards, hotTakes, ratingRanks } from "./compare"
 import type { FinalGame, Ratings } from "./elo"
 import type { Underlying } from "./efficiency"
-import { type Model, rateSeason } from "./model"
-import { type SeasonGame, type SimResult, expectedMargin, simulateSeason, sosRanks, winChance } from "./season"
+import type { ForecastContract } from "../forecast/contract"
+import type { ScheduleStrength, WeekOutlook } from "../independent/build"
+import { type Makeup, type Model, covers, rateSeason } from "./model"
+import { type SeasonGame, type SimResult, simulateSeason, sosRanks } from "./season"
 
 export const HOT = 6
 const MAIN_SIMS = 10_000
@@ -42,7 +44,35 @@ export function plainOdds(games: SeasonGame[], week: number): PlainOdds {
 }
 
 /** The expensive part: 10,000 simulated seasons for the week, and a lighter one for each earlier week. */
+/** The independent model's stored season simulation for a week, in the shape the page's odds have always had. */
+function fromOutlook(o: WeekOutlook): SimResult {
+	return {
+		sims: o.sims,
+		teams: Object.fromEntries(
+			Object.entries(o.teams).map(([abbr, t]) => [
+				abbr,
+				// `sos` only ever ranks schedules (higher is harder): one minus the win rate an average team would post against it.
+				{ abbr, record: t.record, projWins: t.projWins, playoffs: t.playoffs, division: t.division, topSeed: t.topSeed, winsDist: t.winsDist, sos: t.remaining.refWinPct === null ? null : 1 - t.remaining.refWinPct, remaining: t.remaining.games },
+			]),
+		),
+	}
+}
+
+/**
+ * The season simulation for the week, and a lighter one for each earlier week. With the independent model this is a lookup of the
+ * simulation the data build already ran on the shared engine (official tiebreakers, ties, uncertain team strength), so the page
+ * and every other product that shows this model's odds read the same numbers. The Elo view still simulates here, as it always did.
+ */
 export function buildOdds(games: SeasonGame[], week: number, model: Model = {}): OddsBundle {
+	const ind = model.independent
+	if (covers(ind, week) && ind.odds && ind.odds.weeks[String(week)]) {
+		const history: Record<number, Record<string, number>> = {}
+		for (const [k, o] of Object.entries(ind.odds.weeks)) {
+			const w = Number(k)
+			if (w >= 1 && w <= week) history[w] = Object.fromEntries(Object.entries(o.teams).map(([a, t]) => [a, t.playoffs]))
+		}
+		return { now: fromOutlook(ind.odds.weeks[String(week)]), history }
+	}
 	const rated = rateSeason(finals(games, week), model)
 	const now = simulateSeason(asOf(games, week), rated.at(week), { sims: MAIN_SIMS })
 	const history: Record<number, Record<string, number>> = {}
@@ -90,6 +120,10 @@ export type TeamDetail = MathRow & {
 	upcoming: TeamUpcoming[]
 	/** Box-score view of the team (null until enough box scores are in). */
 	under: Underlying | null
+	/** Independent model: what the rating is made of. */
+	makeup: Makeup | null
+	/** Independent model: how hard the games left are (see lib/independent/build ScheduleStrength). */
+	schedule: ScheduleStrength | null
 	record: { w: number; l: number; t: number }
 	odds: {
 		playoffs: number
@@ -108,11 +142,21 @@ export type TeamDetail = MathRow & {
 
 export type MathReport = {
 	week: number
+	/** The week of the rankings board being compared: earlier than `week` when the model has results the latest board has not. */
+	boardWeek: number
 	teams: TeamDetail[]
 	card: Scorecard
 	takes: MathRow[]
 	/** Games still to play from the chosen week and the one after it, soonest first. */
 	slate: SlateGame[]
+	/** Which model made the numbers: the independent model, or the Elo it replaced. */
+	model: "independent" | "elo"
+	/** Independent model: log-odds for home field, so a head-to-head on the page is the model's own number. */
+	homeEdge: number | null
+	/** The forecast's contract (model, snapshots, limits). Null for the Elo view, which was never published under one. */
+	contract: ForecastContract | null
+	/** Final scores the schedule has that the ratings had not seen (independent model). */
+	lagging: number
 	/** What the model leaned on, for the "how it works" note. */
 	basis: { prior: boolean; boxes: number; situational: boolean }
 	hasOdds: boolean
@@ -139,6 +183,8 @@ export function buildReport(boards: RankingsWeek[], games: SeasonGame[], week: n
 	const mathRanks = new Map<number, Map<string, number>>()
 	for (let w = 1; w <= week; w++) if (byWeek[w]) mathRanks.set(w, ratingRanks(byWeek[w], names))
 	const sos = odds ? sosRanks(odds.now) : {}
+	const indOdds = covers(model.independent, week) ? model.independent.odds : null
+	const outlook = indOdds?.weeks[String(week)] ?? null
 	const board = asOf(games, week)
 
 	const teams: TeamDetail[] = rows.map((r) => {
@@ -150,14 +196,14 @@ export function buildReport(boards: RankingsWeek[], games: SeasonGame[], week: n
 				const home = g.home === r.abbr
 				const mine = home ? g.homeScore : g.awayScore
 				const theirs = home ? g.awayScore : g.homeScore
-				return { week: g.week, opp: home ? g.away : g.home, home, mine, theirs, result: mine > theirs ? "W" : mine < theirs ? "L" : "T", shift: home ? g.shiftHome : -g.shiftHome }
+				return { week: g.week, opp: home ? g.away : g.home, home, mine, theirs, result: mine > theirs ? "W" : mine < theirs ? "L" : "T", shift: home ? g.shiftHome : g.shiftAway ?? -g.shiftHome }
 			})
 		const upcoming: TeamUpcoming[] = board
 			.filter((g) => g.homeScore == null && (g.home === r.abbr || g.away === r.abbr))
 			.sort((a, b) => a.week - b.week)
 			.map((g) => {
 				const home = g.home === r.abbr
-				const pHome = winChance(ratings[g.home] ?? 1500, ratings[g.away] ?? 1500, g.edge ?? 0)
+				const pHome = rated.chance(week, g.home, g.away, g.edge ?? 0)
 				return { week: g.week, opp: home ? g.away : g.home, home, chance: home ? pHome : 1 - pHome }
 			})
 		const o = odds?.now.teams[r.abbr]
@@ -170,6 +216,8 @@ export function buildReport(boards: RankingsWeek[], games: SeasonGame[], week: n
 			results,
 			upcoming,
 			under: under[r.abbr] ?? null,
+			makeup: rated.makeup(week, r.abbr),
+			schedule: outlook?.teams[r.abbr]?.remaining ?? null,
 			record: o?.record ?? results.reduce((acc, g) => ({ w: acc.w + (g.result === "W" ? 1 : 0), l: acc.l + (g.result === "L" ? 1 : 0), t: acc.t + (g.result === "T" ? 1 : 0) }), { w: 0, l: 0, t: 0 }),
 			odds: o
 				? {
@@ -195,9 +243,7 @@ export function buildReport(boards: RankingsWeek[], games: SeasonGame[], week: n
 	const slate: SlateGame[] = board
 		.filter((g) => g.homeScore == null && g.week <= week + 1)
 		.map((g): SlateGame => {
-			const rh = ratings[g.home] ?? 1500
-			const ra = ratings[g.away] ?? 1500
-			const homeChance = winChance(rh, ra, g.edge ?? 0)
+			const homeChance = rated.chance(week, g.home, g.away, g.edge ?? 0)
 			const a = myRank.get(g.away)
 			const h = myRank.get(g.home)
 			const bloggerPick = a != null && h != null && a !== h ? (h < a ? g.home : g.away) : null
@@ -209,7 +255,7 @@ export function buildReport(boards: RankingsWeek[], games: SeasonGame[], week: n
 				away: g.away,
 				kickoff: g.kickoff ?? null,
 				homeChance,
-				homeMargin: expectedMargin(rh, ra, g.edge ?? 0),
+				homeMargin: rated.margin(week, g.home, g.away, g.edge ?? 0),
 				bloggerPick,
 				mathPick,
 				split: bloggerPick != null && bloggerPick !== mathPick,
@@ -219,10 +265,15 @@ export function buildReport(boards: RankingsWeek[], games: SeasonGame[], week: n
 
 	return {
 		week,
+		boardWeek: latest.week,
 		teams,
 		card,
 		takes: hotTakes(rows, HOT),
 		slate,
+		model: rated.kind,
+		homeEdge: rated.homeEdge,
+		contract: rated.kind === "independent" ? (indOdds?.contract ?? model.independent?.model.contract ?? null) : null,
+		lagging: rated.kind === "independent" ? (indOdds?.lagging ?? 0) : 0,
 		basis: { prior: model.prior != null, boxes: Object.keys(under).length > 0 ? (model.boxes ?? []).filter((b) => b.week <= week).length : 0, situational: games.some((g) => g.edge != null) },
 		hasOdds: odds != null,
 		sims: odds?.now.sims ?? 0,

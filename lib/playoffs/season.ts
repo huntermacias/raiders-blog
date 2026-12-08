@@ -53,6 +53,11 @@ export type Season = {
 	records: ReadonlyMap<string, TeamRecord>
 	/** True only when every game of the season has been played, so points-based tiebreakers have real scores. */
 	scoresKnown: boolean
+	/**
+	 * Set for a simulated season (its simulation number): a tie that reaches a step the projection cannot apply (points, touchdowns,
+	 * the coin toss) is then settled by a fair draw that belongs to this season, instead of being left in alphabetical order.
+	 */
+	toss?: number
 }
 
 /** The result of a played game, or null for one that has not been played. */
@@ -98,7 +103,7 @@ function bump(r: WLT, res: "W" | "L" | "T") {
 	else r.t++
 }
 
-export function buildSeason(league: League, games: readonly Game[], predictions: Predictions = {}): Season {
+export function buildSeason(league: League, games: readonly Game[], predictions: Predictions = {}, toss?: number): Season {
 	const teamById = new Map(league.teams.map((t) => [t.id, t]))
 	for (const g of games) {
 		if (!teamById.has(g.homeTeam) || !teamById.has(g.awayTeam)) throw new Error(`Game ${g.id} names a team that is not in the league`)
@@ -136,7 +141,7 @@ export function buildSeason(league: League, games: readonly Game[], predictions:
 		}
 	}
 
-	return { league, teamById, results, open, picked, byTeam, records, scoresKnown: open.length === 0 && results.every((r) => r.source === "actual") }
+	return { league, teamById, results, open, picked, byTeam, records, scoresKnown: open.length === 0 && results.every((r) => r.source === "actual"), ...(toss === undefined ? {} : { toss }) }
 }
 
 /** A team's games still open in this scenario. */

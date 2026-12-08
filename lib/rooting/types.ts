@@ -1,10 +1,17 @@
 // The shapes of the Sunday Rooting Guide's data. Plain types, no imports from the site, so the engine, the page, the share card and
 // the tests can all use them.
 
-/** What a fan can root for: make the playoffs, win the division, or take the conference's top seed (the bye). */
-export type Goal = "playoffs" | "division" | "bye"
+import type { ForecastContract } from "../forecast/contract"
 
-export const GOALS: readonly Goal[] = ["playoffs", "division", "bye"]
+/**
+ * What a fan can root for: make the playoffs, win the division, take the conference's top seed (the bye), or, for a season that has
+ * gone the other way, finish with one of the first five or first ten picks of the draft (the slot the record earns; trades are not tracked).
+ */
+export type Goal = "playoffs" | "division" | "bye" | "top5" | "top10"
+
+export const GOALS: readonly Goal[] = ["playoffs", "division", "bye", "top5", "top10"]
+/** Draft slots the simulation tracks: the picks that go to teams that miss the playoffs in the 14-team format. */
+export const DRAFT_SLOTS = 18
 export const DEFAULT_GOAL: Goal = "playoffs"
 
 /** A game's result from the home team's side: home win, away win, tie. */
@@ -15,7 +22,7 @@ export const SCALE = 10_000
 
 /**
  * What the build writes to data/lab/rooting.json. Every list of numbers that says "per team and goal" has one entry for each
- * (team, goal): the index is `teamIndex * 3 + goalIndex`, with teams in the order of `teams` and goals in the order of GOALS.
+ * (team, goal): the index is `teamIndex * GOALS.length + goalIndex`, with teams in the order of `teams` and goals in the order of GOALS.
  */
 export type RootingData = {
 	version: number
@@ -49,6 +56,14 @@ export type RootingData = {
 	completed: CompletedGame[]
 	/** The odds as they stood when each earlier week finished, for "since last week". */
 	history: HistoryPoint[]
+	/** Each team's chance of each of the first `slots` draft picks, out of SCALE: index `teamIndex * slots + (pick - 1)`. */
+	draft: { slots: number; dist: number[] }
+	/** The chance a simulated game ended in a tie in the main pass (0 when every ending was counted exactly, which leaves ties out). */
+	tieRate: number
+	/** Two-game tables for each team's biggest games (see Combo), keyed by team. Absent on files built before they existed. */
+	combos?: Record<string, Combo[]>
+	/** What this forecast is: model, snapshots, simulation settings, sources and limits (lib/forecast/contract.ts). */
+	contract: ForecastContract
 }
 
 /** What the team-strength model was when the guide was built, so the page can say how it was checked. */
@@ -82,6 +97,13 @@ export type RootingGame = {
 	swingLo: number[]
 	swingHi: number[]
 }
+
+/**
+ * Two open games taken together, for one team and goal. Cells are in the order [a home & b home, a home & b away, a away & b home,
+ * a away & b away]: `share` is how often that pair of results happens and `p` the team's chance at the goal when it does, both out of SCALE.
+ * `seasons` is the number of simulated seasons behind the whole table (0 when every ending was counted).
+ */
+export type Combo = { goal: Goal; a: string; b: string; share: [number, number, number, number]; p: [number, number, number, number]; seasons: number }
 
 export type CompletedGame = {
 	id: string

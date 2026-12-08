@@ -71,9 +71,12 @@ describe("HotTakes", () => {
 
 
 describe("oddsText", () => {
-	it("says <1% and >99% for near misses, and 0% or 100% only when no simulated season disagreed", () => {
-		expect(oddsText(0, 10_000)).toBe("0%")
-		expect(oddsText(1, 10_000)).toBe("100%")
+	it("never prints a sampled chance as 0% or 100%: no simulated season getting there is not proof, so it says <1% and >99%", () => {
+		expect(oddsText(0, 10_000)).toBe("<1%")
+		expect(oddsText(1, 10_000)).toBe(">99%")
+		// Nothing sampled (every ending counted, or the season is over): the flat number is the answer.
+		expect(oddsText(0, 0)).toBe("0%")
+		expect(oddsText(1, 0)).toBe("100%")
 		expect(oddsText(0.004, 10_000)).toBe("<1%")
 		expect(oddsText(0.0001, 10_000)).toBe("<1%")
 		expect(oddsText(0.996, 10_000)).toBe(">99%")

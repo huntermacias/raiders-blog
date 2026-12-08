@@ -9,6 +9,8 @@ import {
 	EXACT_MAX_OPEN,
 	HISTORY_SIMS,
 	MODEL_VERSION,
+	PAIR_SIMS,
+	simulatePairs,
 	RANGE_DRAWS,
 	RANGE_SIMS,
 	ROOTING_SIMS,
@@ -24,11 +26,17 @@ import {
 	simulateConditional,
 	simulateTie,
 } from "./engine"
-import { tieTargets } from "./guide"
-import { type CompletedGame, type HistoryPoint, type RootingData, SCALE } from "./types"
+import { SEED_RULE, fingerprint, scheduleFingerprint } from "../forecast/contract"
+import { actionable, rankGames, tieTargets } from "./guide"
+
+/** The model behind the Rooting Guide and the Playoff Machine: the one that reads betting lines. */
+export const OPERATIONAL_MODEL = "rr-operational"
+import { type Combo, type CompletedGame, DRAFT_SLOTS, GOALS, type Goal, type HistoryPoint, type RootingData, SCALE } from "./types"
 
 /** How many of the most recent weeks with a played game get "what was this result worth" worked out. */
 export const COMPLETED_WEEKS = 2
+/** How many of a team's biggest games are paired with each other for the two-game tables. */
+export const COMBO_TOP = 5
 
 export type BuildOptions = {
 	season: number
@@ -38,6 +46,7 @@ export type BuildOptions = {
 	tieSims?: number
 	swingSims?: number
 	historySims?: number
+	pairSims?: number
 	exactMax?: number
 	completedWeeks?: number
 	/** Refits of the model replayed to measure model error, and how many of the simulated seasons they are replayed on. 0 draws turns it off. */
@@ -119,6 +128,23 @@ export function buildRooting(games: readonly Game[], opts: BuildOptions): Rootin
 		ties: {},
 		completed: [],
 		history: [],
+		draft: { slots: DRAFT_SLOTS, dist: ints(cond.draft) },
+		contract: {
+			model: OPERATIONAL_MODEL,
+			modelVersion: `${MODEL_VERSION}.${model.version}`,
+			purpose: "market-informed",
+			generatedAt: opts.generatedAt,
+			dataCutoff: lastFinal,
+			scheduleSnapshot: scheduleFingerprint(games),
+			// the fitted model, every team's two ratings and every posted spread the open games are priced from
+			ratingSnapshot: fingerprint([model.generatedAt, ...ctx.teams.map((t) => `${t}:${(ctx.strength.elo[t] ?? 1500).toFixed(2)}:${(ctx.strength.market[t] ?? 0).toFixed(3)}`), ...ctx.open.map((g) => `${g.id}@${g.spread ?? ""}`)]),
+			availabilitySnapshot: null,
+			simulation: { engine: MODEL_VERSION, seasons: cond.sims, seedRule: SEED_RULE, strengthSpread: ctx.sigma, ties: ctx.tieChances !== null },
+			sources: ["nflverse nfldata games.csv (schedule, scores, point spreads), CC BY 4.0", "ESPN public scoreboard (final scores not yet in nflverse)"],
+			method: "Posted point spread where there is one; otherwise Elo and market ratings with fitted weights. Season simulated with the NFL tiebreakers. See /lab/methodology.",
+			limits: ["Reads no injury report or depth chart: an absence counts only once a betting line or a result reflects it.", "Spreads are the lines posted when the forecast was built.", "Draft slots are the ones a record earns; trades are not tracked."],
+		},
+		tieRate: Math.round(cond.tieRate * 1e6) / 1e6,
 	}
 
 	// Ties: only for the games a fan is shown (the top few for every team and goal), since each one needs its own run.
@@ -128,6 +154,35 @@ export function buildRooting(games: readonly Game[], opts: BuildOptions): Rootin
 		const index = ctx.open.findIndex((g) => g.id === id)
 		if (index >= 0) data.ties[id] = ints(simulateTie(ctx, index, { sims: tieSims, exactMax }))
 	}
+
+	// Two games at once: for every team, its biggest few games for the playoffs and for a top-10 pick, pair by pair.
+	const pairGoals: Goal[] = ["playoffs", "top10"]
+	const pairTargets: { team: string; goal: Goal; a: string; b: string; f: number; i: number; j: number }[] = []
+	const openIndex = new Map(ctx.open.map((g, i) => [g.id, i]))
+	for (const team of data.teams) {
+		for (const goal of pairGoals) {
+			const top = actionable(rankGames(data, team, goal)).slice(0, COMBO_TOP)
+			for (let x = 0; x < top.length; x++) {
+				for (let y = x + 1; y < top.length; y++) {
+					const i = openIndex.get(top[x].gameId)
+					const j = openIndex.get(top[y].gameId)
+					if (i === undefined || j === undefined) continue
+					pairTargets.push({ team, goal, a: top[x].gameId, b: top[y].gameId, f: (ctx.teamIndex.get(team) as number) * GOALS.length + GOALS.indexOf(goal), i, j })
+				}
+			}
+		}
+	}
+	log(`two-game tables: ${pairTargets.length}`)
+	const pairs = simulatePairs(ctx, pairTargets, { sims: opts.pairSims ?? PAIR_SIMS, exactMax })
+	const combos: Record<string, Combo[]> = {}
+	pairTargets.forEach((t, k) => {
+		const r = pairs[k]
+		if (r.total <= 0) return
+		const share = r.n.map((v) => Math.round((v / r.total) * SCALE)) as Combo["share"]
+		const p = r.n.map((v, c) => (v > 0 ? Math.round((r.hits[c] / v) * SCALE) : 0)) as Combo["p"]
+		;(combos[t.team] ??= []).push({ goal: t.goal, a: t.a, b: t.b, share, p, seasons: cond.exact ? 0 : (opts.pairSims ?? PAIR_SIMS) })
+	})
+	data.combos = combos
 
 	// What the recent results were worth.
 	const weeks = Array.from(new Set(finals.map((g) => g.week))).sort((a, b) => a - b)

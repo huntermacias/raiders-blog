@@ -7,7 +7,7 @@ import { getGames } from "@/lib/playoffs/data"
 import { getModel } from "@/lib/ratings/data"
 import { makeContext, resultsKey, simulateBaseline, simulateConditional, simulateTie, flipped, resultSwing } from "@/lib/rooting/engine"
 import { actionable, goalStatus, rankGames } from "@/lib/rooting/guide"
-import { SCALE } from "@/lib/rooting/types"
+import { SCALE, GOALS } from "@/lib/rooting/types"
 import { TINY, beat, played, scheduled, seasonOf } from "../playoffs/fixtures"
 import { dataFor, goalIdx } from "./helpers"
 
@@ -25,7 +25,7 @@ describe("conditional odds", () => {
 	const ctx = makeContext(games, TINY)
 	const cond = simulateConditional(ctx)
 	const idx = (id: string) => ctx.open.findIndex((g) => g.id === id)
-	const f = (team: string, goal: 0 | 1 | 2) => ctx.teamIndex.get(team)! * 3 + goal
+	const f = (team: string, goal: 0 | 1 | 2) => ctx.teamIndex.get(team)! * GOALS.length + goal
 
 	it("counts every ending exactly when few games are left", () => {
 		expect(cond.exact).toBe(true)
@@ -140,9 +140,9 @@ describe("sharing the Playoff Machine's engine", () => {
 		const mine = simulateConditional(ctx, { sims, exactMax: 0 })
 		const theirs = simulateOdds({ games, predictions: {}, sims, track: "LV", trackGames: 0 })
 		const t = ctx.teamIndex.get("LV")!
-		expect(mine.baseline[t * 3]).toBeCloseTo(theirs.teams.LV.playoffs, 10)
-		expect(mine.baseline[t * 3 + 1]).toBeCloseTo(theirs.teams.LV.division, 10)
-		expect(mine.baseline[t * 3 + 2]).toBeCloseTo(theirs.teams.LV.bye, 10)
+		expect(mine.baseline[t * GOALS.length]).toBeCloseTo(theirs.teams.LV.playoffs, 10)
+		expect(mine.baseline[t * GOALS.length + 1]).toBeCloseTo(theirs.teams.LV.division, 10)
+		expect(mine.baseline[t * GOALS.length + 2]).toBeCloseTo(theirs.teams.LV.bye, 10)
 	})
 })
 
@@ -161,7 +161,7 @@ describe("what a finished result was worth", () => {
 		const swing = resultSwing(games, decided.id, { sims: 500 }, TINY)!
 		const ctx = makeContext(games, TINY)
 		// X2 beat Y1 in week 3. Had Y1 won, Y1 would have a better record, so the result helps X2 and hurts Y1.
-		expect(swing[ctx.teamIndex.get("Y1")! * 3 + 1]).toBeLessThanOrEqual(0)
+		expect(swing[ctx.teamIndex.get("Y1")! * GOALS.length + 1]).toBeLessThanOrEqual(0)
 		expect(swing.length).toBe(ctx.size)
 	})
 })
@@ -245,7 +245,7 @@ describe("baseline", () => {
 			expect(v).toBeGreaterThanOrEqual(0)
 			expect(v).toBeLessThanOrEqual(1)
 		}
-		const f = (team: string) => base[ctx.teamIndex.get(team)! * 3 + 1]
+		const f = (team: string) => base[ctx.teamIndex.get(team)! * GOALS.length + 1]
 		expect(f("X1") + f("X2")).toBeCloseTo(1, 10)
 		expect(f("Y1") + f("Y2")).toBeCloseTo(1, 10)
 		expect(SCALE).toBe(10000)

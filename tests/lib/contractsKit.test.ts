@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { getContracts } from "@/lib/lab/contractData"
 import { getPlayers } from "@/lib/lab/data"
+import { sameBuild } from "../helpers/paired"
 import {
 	MIN_POOL,
 	dealFor,
@@ -50,9 +51,29 @@ describe("money and names", () => {
 
 describe("matching contracts to players", () => {
 	const deals = dealsBySlug(data, contracts)
-	it("gives a contract to nearly every graded player on the teams we track", () => {
-		const graded = Array.from(new Map(data.players.filter((p) => contracts.teams.includes(p.team)).map((p) => [p.slug, p])).values())
-		const missing = graded.filter((p) => !deals.has(p.slug))
+	const gradedAll = Array.from(new Map(data.players.filter((p) => contracts.teams.includes(p.team)).map((p) => [p.slug, p])).values())
+	const missingAll = gradedAll.filter((p) => !deals.has(p.slug))
+
+	it("matches the great majority of graded players even when the contracts file is weeks behind the rosters (a broken matcher would not)", () => {
+		expect(gradedAll.length).toBeGreaterThan(900)
+		expect(missingAll.length / gradedAll.length).toBeLessThan(0.15)
+		// Signings and trades touch every team a little; a matching bug takes out a team or a position. No team may be missing a fifth of its players.
+		const perTeam = new Map<string, [number, number]>()
+		for (const p of gradedAll) {
+			const c = perTeam.get(p.team) ?? [0, 0]
+			c[1]++
+			if (!deals.has(p.slug)) c[0]++
+			perTeam.set(p.team, c)
+		}
+		perTeam.forEach(([miss, all], team) => expect(miss / all, team).toBeLessThan(0.2))
+	})
+
+	// The contracts file is refreshed by hand (its date is `asOf`); players are refreshed daily. Players signed or traded since the
+	// contracts were last pulled have no deal to match, so the tight bound below is only a fair test of a recent pull.
+	const fresh = sameBuild(`${contracts.asOf}T12:00:00Z`, data.generatedAt, 24 * 21)
+	it.skipIf(!fresh)(`gives a contract to nearly every graded player on the teams we track${fresh ? "" : ` (skipped: contracts are as of ${contracts.asOf}, more than three weeks behind the rosters)`}`, () => {
+		const graded = gradedAll
+		const missing = missingAll
 		// What is left is a practice-squad name or a returner the cap page does not list.
 		expect(graded.length).toBeGreaterThan(900)
 		expect(missing.length / graded.length).toBeLessThan(0.03)

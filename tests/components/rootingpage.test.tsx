@@ -135,6 +135,37 @@ describe("the page, rendered on the server", () => {
 		expect(screen.getAllByRole("status").some((n) => /made for Week 2/.test(n.textContent ?? ""))).toBe(true)
 	})
 
+	it("shows a game that is under way with its live score, and says the numbers are from before kickoff", async () => {
+		const data = getRooting()!
+		const view = buildView({ data, schedule: getGames(), query: { team: "LV", goal: "playoffs", week: null, scope: "all" }, season: 2026 })
+		const rec = view.recs.find((r) => !r.yours) ?? view.recs[0]
+		board.value = [{ state: "in", shortDetail: "Q3 4:12", home: { abbr: rec.home, score: 17, name: "" }, away: { abbr: rec.away, score: 10, name: "" } }]
+		render(await RootingGuidePage(props({ team: "LV", scope: "all" })))
+		expect(document.body.textContent).toMatch(new RegExp(`${rec.away} 10, ${rec.home} 17`))
+		expect(document.body.textContent).toMatch(/Numbers are from before kickoff/)
+		expect(document.body.textContent).toMatch(/1 game is under way/)
+	})
+
+	it("says plainly when the live scoreboard does not answer, and never that anything is being recalculated", async () => {
+		board.fail = true
+		render(await RootingGuidePage(props({ team: "LV" })))
+		expect(document.body.textContent).toMatch(/Live scoreboard:\s*not answering right now/)
+		expect(document.body.textContent).not.toMatch(/being recalculated|recalculating/i)
+		expect(document.querySelector("#updates")?.textContent).toMatch(/no set time/)
+	})
+
+	it("points to the next week, with its games, when nothing left this week matters", async () => {
+		const data = getRooting()!
+		const games = getGames()
+		const team = TEAMS.find((t) => buildView({ data, schedule: games, query: { team: t, goal: "playoffs", week: null, scope: "week" }, season: 2026 }).ahead)
+		if (!team) return
+		const view = buildView({ data, schedule: games, query: { team, goal: "playoffs", week: null, scope: "week" }, season: 2026 })
+		render(await RootingGuidePage(props({ team })))
+		expect(screen.getByTestId("look-ahead").textContent).toContain(`Week ${view.ahead!.week}`)
+		expect(screen.getByRole("heading", { level: 2, name: `Week ${view.ahead!.week}: who to root for` })).toBeTruthy()
+		expect(screen.getAllByRole("button", { name: /Worth \d+ points?\./ }).length).toBe(view.ahead!.recs.length)
+	})
+
 	it("uses the schedule the Playoff Machine uses", () => {
 		expect(getGames().length).toBe(getRooting()!.finals + getRooting()!.open)
 	})

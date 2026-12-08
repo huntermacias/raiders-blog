@@ -9,9 +9,12 @@
 //    rather than guessed at.
 //  - Net touchdowns need touchdown counts, which the schedule data does not carry, so that step is never available.
 //    The final step in the real rules, a coin toss, cannot be simulated either.
-// When a tie reaches a step that is unavailable, the teams are ordered by abbreviation so the result stays
-// deterministic, and the decision is flagged `unresolved` so nothing downstream pretends it was settled.
+// When a tie reaches a step that is unavailable, the decision is flagged `unresolved` so nothing downstream pretends it was
+// settled. In a scenario a reader builds, the teams are then listed by abbreviation so the page stays stable. In a simulated
+// season (season.toss is set) they are put in the order of a fair draw that belongs to that season: over thousands of seasons
+// each team gets its share of those spots, where alphabetical order would hand every one of them to the same team.
 
+import { tossOrder } from "./dice"
 import { type Season, type TeamGame, emptyWLT, gamesPlayed, pct, recordOf } from "./season"
 import type { WLT } from "./types"
 
@@ -333,7 +336,7 @@ export function pickBest(season: Season, group: readonly string[], proc: Procedu
 		for (const step of steps) {
 			const r = step.apply(season, cur)
 			if (r.kind === "skip") continue
-			if (r.kind === "unavailable") return unresolved(cur, step.id)
+			if (r.kind === "unavailable") return unresolved(season, cur, step.id)
 			if (r.teams.length === 1) return { winner: r.teams[0], step: step.id }
 			if (r.teams.length < cur.length) {
 				cur = r.teams
@@ -341,12 +344,12 @@ export function pickBest(season: Season, group: readonly string[], proc: Procedu
 				break
 			}
 		}
-		if (!reduced) return unresolved(cur, null)
+		if (!reduced) return unresolved(season, cur, null)
 	}
 }
 
-function unresolved(cur: readonly string[], blockedBy: StepId | null): Pick {
-	const order = [...cur].sort()
+function unresolved(season: Season, cur: readonly string[], blockedBy: StepId | null): Pick {
+	const order = season.toss === undefined ? [...cur].sort() : tossOrder(season.toss, cur)
 	return { winner: order[0], step: "unresolved", blockedBy: blockedBy ?? undefined, stillTied: order }
 }
 

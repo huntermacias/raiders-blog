@@ -30,11 +30,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Corepack first: setup-node's yarn cache step runs `yarn` itself, and the runner's own Yarn 1 refuses a project
+      # that pins Yarn 4 in package.json ("packageManager"). Same order as the data workflows.
+      - name: Enable Corepack
+        run: corepack enable
+
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: yarn
 
-      - run: yarn install --frozen-lockfile
+      # Yarn 4 spells "do not change the lockfile" as --immutable (--frozen-lockfile was Yarn 1).
+      - run: |
+          corepack enable
+          yarn install --immutable
 
       - run: yarn test

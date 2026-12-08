@@ -7,6 +7,7 @@
 //  - A game's dice belong to its id and its teams, not to its position in a list, so adding, removing or reordering other games
 //    cannot change how it was played.
 
+import { GOALS } from "@/lib/rooting/types"
 import { describe, expect, it } from "vitest"
 
 import { keyOf, rollerFor, uniform } from "@/lib/playoffs/odds"
@@ -26,7 +27,8 @@ function forcedOdds(ctx: ReturnType<typeof makeContext>, index: number, code: 0 
 
 describe("with team strength fixed, conditioning and forcing are the same experiment", () => {
 	const games = lateSeason(8)
-	const ctx = makeContext(games, NFL_LEAGUE, { sigma: 0 })
+	// Ties are switched off here: the identity being tested is exact only when every game has two outcomes.
+	const ctx = makeContext(games, NFL_LEAGUE, { sigma: 0, ties: false })
 	const cond = simulateConditional(ctx)
 
 	it("enumerates exactly", () => {
@@ -67,8 +69,8 @@ describe("with team strength fixed, conditioning and forcing are the same experi
 describe("in the last week, where no team plays twice, strength uncertainty changes nothing", () => {
 	it("still enumerates exactly, and matches the version with strength fixed", () => {
 		const games = lateSeason(10)
-		const withShocks = makeContext(games, NFL_LEAGUE)
-		const fixed = makeContext(games, NFL_LEAGUE, { sigma: 0 })
+		const withShocks = makeContext(games, NFL_LEAGUE, { ties: false })
+		const fixed = makeContext(games, NFL_LEAGUE, { sigma: 0, ties: false })
 		expect(withShocks.sigma).toBeGreaterThan(0)
 		const a = simulateConditional(withShocks)
 		const b = simulateConditional(fixed)
@@ -79,7 +81,7 @@ describe("in the last week, where no team plays twice, strength uncertainty chan
 
 describe("with team strength uncertain", () => {
 	const games = lateSeason(20)
-	const ctx = makeContext(games, NFL_LEAGUE)
+	const ctx = makeContext(games, NFL_LEAGUE, { ties: false })
 	const sims = 3000
 	const cond = simulateConditional(ctx, { sims })
 	// The closest games, where both sides happen often enough to compare; each one costs two more passes.
@@ -109,7 +111,7 @@ describe("with team strength uncertain", () => {
 			const forcedH = forcedOdds(ctx, i, 0, { sims, exact: false })
 			const forcedA = forcedOdds(ctx, i, 1, { sims, exact: false })
 			for (const [team, sign] of [[g.homeTeam, 1], [g.awayTeam, -1]] as const) {
-				const f = ctx.teamIndex.get(team)! * 3
+				const f = ctx.teamIndex.get(team)! * GOALS.length
 				const c = sign * (cond.games[i].H[f] - cond.games[i].A[f])
 				const x = sign * (forcedH[f] - forcedA[f])
 				// Per-comparison noise is a point or two; the claim is about the direction on average, with a margin for a single game.

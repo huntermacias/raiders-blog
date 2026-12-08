@@ -10,6 +10,10 @@ import { getBoxes, getPriorRatings, getSeasonSchedule } from "../live/service"
 import { cached } from "../live/cache"
 import { HOT, type MathReport, buildOdds, buildReport, finals, plainOdds } from "./report"
 import { annotate } from "./situation"
+import { getIndependentModel, getIndependentOdds } from "../independent/data"
+import { getGames } from "../playoffs/data"
+import { latestWeek } from "../independent/model"
+import { covers, type IndependentInput } from "./model"
 
 const rankingsQuery = groq`
 	*[_type == 'powerRankings' && season == $season && !(_id in path('drafts.**'))] | order(_updatedAt asc) {
@@ -38,12 +42,18 @@ export type ModelChoice = "full" | "season"
 export async function loadMath(asked?: number, opts: { boxBudgetMs?: number; model?: ModelChoice } = {}): Promise<MathPage> {
 	const docs: RankingsDoc[] = (await readClient.fetch(rankingsQuery, { season: SEASON })) ?? []
 	const boards = buildBoards(docs)
-	const weeks = boards.map((b) => b.week)
-	const newest = weeks.length ? weeks[weeks.length - 1] : null
-	if (newest == null) return { weeks, newest, week: null, report: null }
+	const boardWeeks = boards.map((b) => b.week)
+	const newestBoard = boardWeeks.length ? boardWeeks[boardWeeks.length - 1] : null
+	if (newestBoard == null) return { weeks: boardWeeks, newest: newestBoard, week: null, report: null }
+	const full = (opts.model ?? "full") === "full"
+	// The independent model keeps going after the latest rankings post, so the page opens on the model's latest week and compares it
+	// with the latest board there is. (The Elo view stays on the weeks that have a board, as it always did.)
+	const indModel = getIndependentModel()
+	const live = full && indModel.season === SEASON ? latestWeek(indModel) : 0
+	const newest = Math.max(newestBoard, live)
+	const weeks = live > newestBoard ? [...boardWeeks, live] : boardWeeks
 	const week = asked != null && weeks.includes(asked) ? asked : newest
 
-	const full = (opts.model ?? "full") === "full"
 	const [sched, prior] = await Promise.all([getSeasonSchedule(week), full ? getPriorRatings() : Promise.resolve(null)])
 	if (!sched) return { weeks, newest, week, report: null }
 	const games = annotate(sched.games)
@@ -51,7 +61,16 @@ export async function loadMath(asked?: number, opts: { boxBudgetMs?: number; mod
 	if (played.length === 0) return { weeks, newest, week, report: null }
 
 	const boxes = full ? await getBoxes(games, week, opts.boxBudgetMs ?? 6000) : []
-	const model = { prior, boxes }
+	// "full" is the independent model whenever its files cover the week; otherwise the Elo it replaced, as before.
+	const neutralSites = new Set(getGames().filter((g) => g.neutral).map((g) => `${g.week}|${g.homeTeam}|${g.awayTeam}`))
+	const candidate: IndependentInput = { model: getIndependentModel(), odds: getIndependentOdds(), neutral: (w, h, a) => neutralSites.has(`${w}|${h}|${a}`) }
+	const independent = full && candidate.model.season === SEASON && covers(candidate, week) ? candidate : null
+	const model = { prior, boxes, independent }
+	if (independent) {
+		// Nothing to simulate here: the season simulation was run on the shared engine when the data was built.
+		const odds = sched.complete && independent.odds ? buildOdds(games, week, model) : null
+		return { weeks, newest, week, report: buildReport(boards, games, week, odds, model, null) }
+	}
 	// Ten thousand simulated seasons are worth keeping for ten minutes, not redoing on every visit.
 	const key = `mathodds:${week}:${played.length}:${games.length}:${prior ? "p" : "-"}:${boxes.length}`
 	const odds = sched.complete ? (await cached(key, 600_000, async () => buildOdds(games, week, model))).value : null

@@ -11,11 +11,13 @@
 // that game, two scenarios are compared on the same simulated seasons, and a game keeps its dice when the games before it are
 // played, hidden or reordered.
 //
-// The odds are a model, not a prediction. Ties are not simulated (about 1 game in 300 in the NFL), and the model does not know
-// about injuries or rest beyond what the spread already contains.
+// The odds are a model, not a prediction. Games end in a tie at the rate they have since overtime was shortened to ten minutes
+// (about 1 game in 270; lib/ratings/ties.ts), and the model does not know about injuries or rest beyond what the spread already contains.
 
 import { type Coefs, type RatingsModel, type Strength, coefsOf, homeLogit, homeProbability, logistic, normalQuantile, stretch, strengthFor } from "../ratings/model"
 import { getModel } from "../ratings/data"
+import { tieChance } from "../ratings/ties"
+import { keyOf, uniform } from "./dice"
 import { NFL_LEAGUE, buildSeason, openGamesFor, recordOf, winValue } from "./season"
 import { seedConference } from "./standings"
 import type { Conference, Game, League, Outcome, Predictions } from "./types"
@@ -99,6 +101,8 @@ export type OddsInput = {
 	trackGames?: number
 	/** Also score every open game, whoever plays in it, for the tracked team's odds. */
 	rootAll?: boolean
+	/** Let simulated games end in a tie at the historical rate. On unless set to false. */
+	ties?: boolean
 }
 
 /** Team strength for a set of games: Elo and market ratings from the model, starting from last season's where it has them. */
@@ -111,29 +115,15 @@ export function homeChance(strength: Strength, g: Pick<Game, "homeTeam" | "awayT
 	return homeProbability(strength, g)
 }
 
-/** A number from 0 up to (not including) 1 that depends only on the simulation number and the key. Murmur3's finalizer. */
-export function uniform(sim: number, key: number): number {
-	let h = Math.imul(sim + 1, 0x9e3779b1) ^ Math.imul(key + 1, 0x85ebca6b)
-	h ^= h >>> 16
-	h = Math.imul(h, 0x85ebca6b)
-	h ^= h >>> 13
-	h = Math.imul(h, 0xc2b2ae35)
-	h ^= h >>> 16
-	return (h >>> 0) / 4294967296
-}
+export { keyOf, uniform }
 
-/** A 32-bit number for a game or team id (FNV-1a), so its dice belong to the id and not to a position in a list. */
-export function keyOf(id: string): number {
-	let h = 0x811c9dc5
-	for (let i = 0; i < id.length; i++) {
-		h ^= id.charCodeAt(i)
-		h = Math.imul(h, 0x01000193)
-	}
-	return h >>> 0
-}
+/** What the dice write for a game: the away team won, the home team won, or it ended level. */
+export const AWAY_WIN = 0
+export const HOME_WIN = 1
+export const TIE = 2
 
 /**
- * Plays one simulated season's dice: fills `homeWon` (1 = the home team won) for every game, and leaves behind what it drew
+ * Plays one simulated season's dice: fills `homeWon` (1 = the home team won, 0 = the away team won, 2 = a tie) for every game, and leaves behind what it drew
  * (`zeta`, each team's standard-normal strength draw; `prob`, each game's chance given those draws) so a caller can ask what the
  * same draws would have meant under a different model.
  */
@@ -152,9 +142,10 @@ export type Roller = ((sim: number, homeWon: Uint8Array) => void) & {
  * on the log-odds, the same shock in all of that team's games), then flips each game with the chance that follows. The log-odds
  * passed in are the calibrated forecasts; they are stretched by `stretch(sigma)` so that, averaged over the shocks, every game's
  * chance is that forecast again. With `sigma` 0 this is one independent flip per game at exactly the forecast.
- * `logits` are in the order of `games`.
+ * `logits` are in the order of `games`. `ties`, when given, is each game's chance of ending level (see lib/ratings/ties.ts); a tie
+ * is drawn first, and the game is otherwise won and lost as before.
  */
-export function rollerFor(games: readonly Pick<Game, "id" | "homeTeam" | "awayTeam">[], logits: readonly number[], sigma: number): Roller {
+export function rollerFor(games: readonly Pick<Game, "id" | "homeTeam" | "awayTeam">[], logits: readonly number[], sigma: number, ties: readonly number[] | null = null): Roller {
 	const k = sigma > 0 ? stretch(sigma) : 1
 	const slots = new Map<string, number>()
 	const teamKeys: number[] = []
@@ -168,6 +159,8 @@ export function rollerFor(games: readonly Pick<Game, "id" | "homeTeam" | "awayTe
 		return i
 	}
 	const gameKeys = games.map((g) => keyOf(g.id))
+	// A tie has its own die, so adding ties leaves every game's win-or-lose die exactly as it was.
+	const tieKeys = ties ? games.map((g) => keyOf(`tie:${g.id}`)) : []
 	const homeSlot = Int32Array.from(games.map((g) => slotOf(g.homeTeam)))
 	const awaySlot = Int32Array.from(games.map((g) => slotOf(g.awayTeam)))
 	const z = logits.map((l) => l * k)
@@ -178,7 +171,7 @@ export function rollerFor(games: readonly Pick<Game, "id" | "homeTeam" | "awayTe
 		for (let i = 0; i < gameKeys.length; i++) {
 			const p = logistic(z[i] + sigma * (zeta[homeSlot[i]] - zeta[awaySlot[i]]))
 			prob[i] = p
-			homeWon[i] = uniform(sim, gameKeys[i]) < p ? 1 : 0
+			homeWon[i] = ties && uniform(sim, tieKeys[i]) < ties[i] ? TIE : uniform(sim, gameKeys[i]) < p ? HOME_WIN : AWAY_WIN
 		}
 	}
 	return Object.assign(roll, { zeta, prob, homeSlot, awaySlot })
@@ -212,7 +205,7 @@ export function oddsRun(input: OddsInput): OddsRun {
 
 	const logits = open.map((g) => homeLogit(strength, g, coefs))
 	const chances = logits.map(logistic)
-	const roll = rollerFor(open, logits, sigma)
+	const roll = rollerFor(open, logits, sigma, input.ties === false ? null : logits.map((l) => tieChance(l, coefs.line)))
 	const homeWon = new Uint8Array(open.length)
 
 	const tally = new Map<string, { playoffs: number; division: number; seeds: number[] }>()
@@ -231,8 +224,8 @@ export function oddsRun(input: OddsInput): OddsRun {
 	function one(sim: number) {
 		const preds: Record<string, Outcome> = { ...picks }
 		roll(sim, homeWon)
-		for (let i = 0; i < open.length; i++) preds[open[i].id] = homeWon[i] ? "H" : "A"
-		const season = exact ? base : buildSeason(league, input.games, preds)
+		for (let i = 0; i < open.length; i++) preds[open[i].id] = homeWon[i] === TIE ? "T" : homeWon[i] ? "H" : "A"
+		const season = exact ? base : buildSeason(league, input.games, preds, sim)
 		let trackedIn = false
 		for (const c of conferences) {
 			const s = seedConference(season, c)
@@ -254,6 +247,7 @@ export function oddsRun(input: OddsInput): OddsRun {
 		if (rootAll) {
 			for (let i = 0; i < open.length; i++) {
 				const r = roots[i]
+				if (homeWon[i] === TIE) continue
 				if (homeWon[i]) {
 					r.h++
 					if (trackedIn) r.hIn++
@@ -264,6 +258,7 @@ export function oddsRun(input: OddsInput): OddsRun {
 			}
 		}
 		watched.forEach(({ g, i }, w) => {
+			if (homeWon[i] === TIE) return
 			const wins = (g.homeTeam === track) === (homeWon[i] === 1)
 			if (wins) {
 				lever[w].win++

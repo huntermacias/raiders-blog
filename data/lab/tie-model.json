@@ -1,0 +1,23 @@
+{
+ "generatedAt": "2026-12-06T20:54:58Z",
+ "source": "nflverse nfldata games file, CC BY 4.0. Fitted by scripts/forecast/tie_model.py.",
+ "overtime": {
+  "intercept": -2.5939,
+  "perPointOfSpread": -0.03449,
+  "seasons": [
+   2012,
+   2026
+  ],
+  "games": 3843,
+  "overtimeGames": 227
+ },
+ "tieGivenOvertime": {
+  "rate": 0.0625,
+  "ties": 9,
+  "overtimeGames": 144,
+  "seasons": [
+   2017,
+   2026
+  ]
+ }
+}

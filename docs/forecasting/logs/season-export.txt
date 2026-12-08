@@ -1,0 +1,21 @@
+2006 256 games; field 12 byes ['BAL', 'CHI', 'LAC', 'NO'] far {'home': 0.40984, 'elo': 0.36629, 'market': 1.32149} line 1.4766
+2007 256 games; field 12 byes ['DAL', 'GB', 'IND', 'NE'] far {'home': 0.32364, 'elo': 0.37523, 'market': 1.06487} line 1.339
+2008 256 games; field 12 byes ['CAR', 'NYG', 'PIT', 'TEN'] far {'home': 0.3352, 'elo': 0.42793, 'market': 1.04735} line 1.384
+2009 256 games; field 12 byes ['IND', 'LAC', 'MIN', 'NO'] far {'home': 0.32917, 'elo': 0.46191, 'market': 0.97351} line 1.3905
+2010 256 games; field 12 byes ['ATL', 'CHI', 'NE', 'PIT'] far {'home': 0.33045, 'elo': 0.38516, 'market': 1.1778} line 1.3969
+2011 256 games; field 12 byes ['BAL', 'GB', 'NE', 'SF'] far {'home': 0.31621, 'elo': 0.41215, 'market': 1.1184} line 1.3917
+2012 256 games; field 12 byes ['ATL', 'DEN', 'NE', 'SF'] far {'home': 0.30878, 'elo': 0.37793, 'market': 1.24451} line 1.4047
+2013 256 games; field 12 byes ['CAR', 'DEN', 'NE', 'SEA'] far {'home': 0.30224, 'elo': 0.40705, 'market': 1.1453} line 1.4226
+2014 256 games; field 12 byes ['DEN', 'GB', 'NE', 'SEA'] far {'home': 0.30999, 'elo': 0.42979, 'market': 1.07216} line 1.4386
+2015 256 games; field 12 byes ['ARI', 'CAR', 'DEN', 'NE'] far {'home': 0.30765, 'elo': 0.46188, 'market': 1.0658} line 1.446
+2016 256 games; field 12 byes ['ATL', 'DAL', 'KC', 'NE'] far {'home': 0.29292, 'elo': 0.47003, 'market': 1.03692} line 1.4231
+2017 256 games; field 12 byes ['MIN', 'NE', 'PHI', 'PIT'] far {'home': 0.29935, 'elo': 0.45813, 'market': 1.07906} line 1.425
+2018 256 games; field 12 byes ['KC', 'LAR', 'NE', 'NO'] far {'home': 0.30613, 'elo': 0.43022, 'market': 1.16092} line 1.444
+2019 256 games; field 12 byes ['BAL', 'GB', 'KC', 'SF'] far {'home': 0.31249, 'elo': 0.41102, 'market': 1.20937} line 1.4411
+2020 256 games; field 14 byes ['GB', 'KC'] far {'home': 0.30144, 'elo': 0.41346, 'market': 1.17209} line 1.4336
+2021 272 games; field 14 byes ['GB', 'TEN'] far {'home': 0.28618, 'elo': 0.41553, 'market': 1.18212} line 1.442
+2022 271 games; field 14 byes ['KC', 'PHI'] far {'home': 0.27896, 'elo': 0.38327, 'market': 1.23507} line 1.4224
+2023 272 games; field 14 byes ['BAL', 'SF'] far {'home': 0.282, 'elo': 0.37755, 'market': 1.24629} line 1.4274
+2024 272 games; field 14 byes ['DET', 'KC'] far {'home': 0.28249, 'elo': 0.37814, 'market': 1.22075} line 1.4261
+2025 272 games; field 14 byes ['DEN', 'SEA'] far {'home': 0.2784, 'elo': 0.40005, 'market': 1.20593} line 1.4442
+wrote /sessions/rcw-01uvsep3henbygltaevrkzen/fc-cache/season-replay.json

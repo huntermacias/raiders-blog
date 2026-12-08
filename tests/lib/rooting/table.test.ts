@@ -39,7 +39,7 @@ describe("the standings table", () => {
 	it("shows the chance the guide stores for the goal chosen", () => {
 		for (const goal of GOALS) {
 			const g = tableRows({ data, schedule: games, goal })
-			for (const r of g) expect(r.odds).toBeCloseTo(data.baseline[data.teams.indexOf(r.team) * 3 + GOALS.indexOf(goal)] / SCALE, 10)
+			for (const r of g) expect(r.odds).toBeCloseTo(data.baseline[data.teams.indexOf(r.team) * GOALS.length + GOALS.indexOf(goal)] / SCALE, 10)
 		}
 	})
 

@@ -77,7 +77,8 @@ describe("the week's drops", () => {
 	})
 
 	it("name the Raiders' best and worst unit from their ranks", () => {
-		const ranks = unitRanks(hub.input.units).sort((a, b) => a.rank - b.rank)
+		// Same order as the drop itself: by rank, and by name when two units share a rank.
+		const ranks = unitRanks(hub.input.units).sort((a, b) => a.rank - b.rank || a.label.localeCompare(b.label))
 		const d = hub.drops.find((x) => x.kind === "units")!
 		expect(d.headline).toContain(`No. ${ranks[0].rank}`)
 		expect(d.headline).toContain(`No. ${ranks[ranks.length - 1].rank}`)

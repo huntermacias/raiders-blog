@@ -1,0 +1,101 @@
+name: Refresh forecast intelligence
+
+# Everything the forecasting pages show that does not come from the Rooting Guide job:
+#
+#   data/lab/independent-model.json   the independent model's ratings and quarterback values, week by week (scripts/forecast/independent.py)
+#   data/lab/independent-odds.json    its season simulation: The Math on the rankings page, the guide's second opinion, schedule strength
+#   data/lab/availability.json        who is missing on every team, with historical return rates (context only; changes no forecast)
+#
+# The inputs are nflverse's public files (scores, play-by-play, rosters, snap counts, injury reports), which are updated overnight
+# after games and through the week. So this runs in the morning (UTC afternoon) on Tuesday and Wednesday for the results, and on
+# Friday and Saturday for the week's injury reports. It can also be started by hand.
+#
+# If any step fails, nothing is committed and the pages keep the last good files: the rankings page falls back to saying its ratings
+# are behind, and the guide hides the second opinion when the ratings do not match the schedule (lib/independent/data.ts).
+on:
+  schedule:
+    - cron: "50 13 * * 2,3"
+    - cron: "50 14 * * 5,6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lab-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SEASON: ${{ vars.LAB_SEASON || '2026' }}
+      FORECAST_CACHE: ${{ github.workspace }}/.forecast-cache
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python packages
+        run: pip install pandas numpy pyarrow scipy
+
+      # Past seasons never change, so their downloads are kept between runs. Files for the current season are fetched again when
+      # they are more than 12 hours old (prep.py --refresh-hours).
+      - uses: actions/cache@v4
+        with:
+          path: .forecast-cache
+          key: forecast-cache-${{ env.SEASON }}-${{ github.run_id }}
+          restore-keys: |
+            forecast-cache-${{ env.SEASON }}-
+
+      - name: Scores, play-by-play and quarterback tables
+        run: python scripts/forecast/prep.py --refresh-hours 12
+
+      - name: The independent model's ratings
+        run: python scripts/forecast/independent.py
+
+      - name: Rosters, snaps and injury reports
+        run: |
+          python scripts/forecast/availability.py
+          python scripts/forecast/availability_test.py
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: yarn
+
+      - name: Install site packages
+        run: |
+          corepack enable
+          yarn install --immutable
+
+      - name: Simulate the season with the independent model
+        run: |
+          npx esbuild scripts/independent/build.ts --bundle --platform=node --format=cjs --alias:@=. --log-level=warning --outfile=/tmp/independent.cjs
+          node /tmp/independent.cjs
+
+      # Never commit files that fail their checks.
+      - name: Check the data before committing
+        env:
+          NEXT_PUBLIC_LAB_METHOD: v2
+        run: yarn vitest run tests/lib/forecast tests/lib/independent tests/lib/mathReport.test.ts
+
+      - name: Commit if changed
+        run: |
+          # The research copies under docs/ are rebuilt by the scripts too; only the site's data files are committed from here.
+          git checkout -- docs 2>/dev/null || true
+          git add data/lab/independent-model.json data/lab/independent-odds.json data/lab/availability.json
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: refresh the independent model and player availability"
+          bash scripts/ci/push-data.sh data/lab/independent-model.json data/lab/independent-odds.json data/lab/availability.json

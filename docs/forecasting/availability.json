@@ -1,0 +1,351 @@
+{
+ "generatedAt": "2026-12-07T00:28:07Z",
+ "seasons": [
+  2016,
+  2026
+ ],
+ "regularShare": 0.25,
+ "playByStatus": {
+  "Doubtful": {
+   "forecast": 0.0112,
+   "played": 0.0129,
+   "n": 856
+  },
+  "Not listed": {
+   "forecast": 0.9796,
+   "played": 0.9798,
+   "n": 128059
+  },
+  "Out": {
+   "forecast": 0.0,
+   "played": 0.0,
+   "n": 5315
+  },
+  "Questionable, full": {
+   "forecast": 0.9407,
+   "played": 0.904,
+   "n": 1334
+  },
+  "Questionable, limited": {
+   "forecast": 0.7726,
+   "played": 0.7467,
+   "n": 5416
+  },
+  "Questionable, no practice": {
+   "forecast": 0.4306,
+   "played": 0.4751,
+   "n": 1547
+  },
+  "Questionable, unknown": {
+   "forecast": 0.7501,
+   "played": 0.6542,
+   "n": 107
+  },
+  "Reserve list": {
+   "forecast": 0.0108,
+   "played": 0.0002,
+   "n": 4260
+  }
+ },
+ "ablation": {
+  "seasons": [
+   2019,
+   2025
+  ],
+  "games": 1647,
+  "rows": [
+   {
+    "model": "independent model",
+    "n": 1647,
+    "logLoss": 0.6353,
+    "accuracy": 0.6452,
+    "vsBase": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "base": "independent model"
+   },
+   {
+    "model": "+ lineup missing, offense and defense, as it turned out",
+    "n": 1647,
+    "logLoss": 0.6309,
+    "accuracy": 0.6458,
+    "vsBase": [
+     -0.0043,
+     -0.0083,
+     -0.0002
+    ],
+    "base": "independent model"
+   },
+   {
+    "model": "+ lineup missing, by position group, as it turned out",
+    "n": 1647,
+    "logLoss": 0.6317,
+    "accuracy": 0.6409,
+    "vsBase": [
+     -0.0036,
+     -0.0079,
+     0.0008
+    ],
+    "base": "independent model"
+   },
+   {
+    "model": "+ lineup missing, offense and defense, from the final injury report",
+    "n": 1647,
+    "logLoss": 0.6339,
+    "accuracy": 0.6439,
+    "vsBase": [
+     -0.0014,
+     -0.0055,
+     0.0029
+    ],
+    "base": "independent model"
+   },
+   {
+    "model": "+ lineup missing, by position group, from the final injury report",
+    "n": 1647,
+    "logLoss": 0.6369,
+    "accuracy": 0.633,
+    "vsBase": [
+     0.0016,
+     -0.0034,
+     0.0068
+    ],
+    "base": "independent model"
+   },
+   {
+    "model": "closing spread",
+    "n": 1647,
+    "logLoss": 0.6078,
+    "accuracy": 0.6665,
+    "vsBase": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "base": "closing spread"
+   },
+   {
+    "model": "closing spread + lineup missing, offense and defense, as it turned out",
+    "n": 1647,
+    "logLoss": 0.6082,
+    "accuracy": 0.6659,
+    "vsBase": [
+     0.0004,
+     -0.001,
+     0.0018
+    ],
+    "base": "closing spread"
+   }
+  ],
+  "weights": {
+   "independent model": {
+    "base_logit": 0.9382
+   },
+   "+ lineup missing, offense and defense, as it turned out": {
+    "base_logit": 0.9085,
+    "actual_OFF": 0.1576,
+    "actual_DEF": 0.1079
+   },
+   "+ lineup missing, by position group, as it turned out": {
+    "base_logit": 0.9099,
+    "actual_OT": 0.0,
+    "actual_IOL": 0.1327,
+    "actual_WR": 0.2291,
+    "actual_TE": 0.1585,
+    "actual_RB": 0.0973,
+    "actual_EDGE": 0.0,
+    "actual_IDL": 0.1127,
+    "actual_LB": 0.0116,
+    "actual_CB": 0.0,
+    "actual_S": 0.1482
+   },
+   "+ lineup missing, offense and defense, from the final injury report": {
+    "base_logit": 0.9079,
+    "expected_OFF": 0.1197,
+    "expected_DEF": 0.1441
+   },
+   "+ lineup missing, by position group, from the final injury report": {
+    "base_logit": 0.9104,
+    "expected_OT": -0.4551,
+    "expected_IOL": 0.0682,
+    "expected_WR": 0.278,
+    "expected_TE": 0.0502,
+    "expected_RB": 0.1835,
+    "expected_EDGE": 0.0667,
+    "expected_IDL": 0.1548,
+    "expected_LB": 0.1333,
+    "expected_CB": 0.2636,
+    "expected_S": 0.1486
+   },
+   "closing spread": {
+    "spread10": 1.479
+   },
+   "closing spread + lineup missing, offense and defense, as it turned out": {
+    "spread10": 1.4441,
+    "actual_OFF": 0.0561,
+    "actual_DEF": 0.0425
+   }
+  },
+  "inputSpread": {
+   "OFF": 1.068,
+   "DEF": 1.167
+  }
+ },
+ "returnTiming": {
+  "fit": [
+   2016,
+   2021
+  ],
+  "check": [
+   2022,
+   2025
+  ],
+  "brierTable": 0.1519,
+  "brierFlat": 0.1879,
+  "absences": 9695,
+  "rows": [
+   {
+    "roster": "active roster",
+    "missed": 1,
+    "n_fit": 3632.0,
+    "next_game_fit": 0.444,
+    "within_2_fit": 0.675,
+    "within_3_fit": 0.792,
+    "not_again_fit": 0.186,
+    "n_check": 2561.0,
+    "next_game_check": 0.476,
+    "within_2_check": 0.712,
+    "within_3_check": 0.839,
+    "not_again_check": 0.145
+   },
+   {
+    "roster": "active roster",
+    "missed": 2,
+    "n_fit": 1687.0,
+    "next_game_fit": 0.417,
+    "within_2_fit": 0.636,
+    "within_3_fit": 0.749,
+    "not_again_fit": 0.219,
+    "n_check": 1164.0,
+    "next_game_check": 0.452,
+    "within_2_check": 0.704,
+    "within_3_check": 0.812,
+    "not_again_check": 0.179
+   },
+   {
+    "roster": "active roster",
+    "missed": 3,
+    "n_fit": 853.0,
+    "next_game_fit": 0.372,
+    "within_2_fit": 0.569,
+    "within_3_fit": 0.686,
+    "not_again_fit": 0.288,
+    "n_check": 551.0,
+    "next_game_check": 0.454,
+    "within_2_check": 0.651,
+    "within_3_check": 0.76,
+    "not_again_check": 0.23
+   },
+   {
+    "roster": "active roster",
+    "missed": 4,
+    "n_fit": 459.0,
+    "next_game_fit": 0.303,
+    "within_2_fit": 0.49,
+    "within_3_fit": 0.616,
+    "not_again_fit": 0.373,
+    "n_check": 254.0,
+    "next_game_check": 0.343,
+    "within_2_check": 0.538,
+    "within_3_check": 0.638,
+    "not_again_check": 0.335
+   },
+   {
+    "roster": "active roster",
+    "missed": 5,
+    "n_fit": 772.0,
+    "next_game_fit": 0.197,
+    "within_2_fit": 0.344,
+    "within_3_fit": 0.459,
+    "not_again_fit": 0.569,
+    "n_check": 420.0,
+    "next_game_check": 0.21,
+    "within_2_check": 0.353,
+    "within_3_check": 0.477,
+    "not_again_check": 0.512
+   },
+   {
+    "roster": "reserve",
+    "missed": 1,
+    "n_fit": 1192.0,
+    "next_game_fit": 0.192,
+    "within_2_fit": 0.27,
+    "within_3_fit": 0.376,
+    "not_again_fit": 0.549,
+    "n_check": 694.0,
+    "next_game_check": 0.013,
+    "within_2_check": 0.021,
+    "within_3_check": 0.026,
+    "not_again_check": 0.651
+   },
+   {
+    "roster": "reserve",
+    "missed": 2,
+    "n_fit": 1026.0,
+    "next_game_fit": 0.077,
+    "within_2_fit": 0.186,
+    "within_3_fit": 0.265,
+    "not_again_fit": 0.672,
+    "n_check": 693.0,
+    "next_game_check": 0.006,
+    "within_2_check": 0.01,
+    "within_3_check": 0.182,
+    "not_again_check": 0.645
+   },
+   {
+    "roster": "reserve",
+    "missed": 3,
+    "n_fit": 902.0,
+    "next_game_fit": 0.106,
+    "within_2_fit": 0.181,
+    "within_3_fit": 0.236,
+    "not_again_fit": 0.706,
+    "n_check": 650.0,
+    "next_game_check": 0.003,
+    "within_2_check": 0.171,
+    "within_3_check": 0.285,
+    "not_again_check": 0.618
+   },
+   {
+    "roster": "reserve",
+    "missed": 4,
+    "n_fit": 753.0,
+    "next_game_fit": 0.069,
+    "within_2_fit": 0.118,
+    "within_3_fit": 0.166,
+    "not_again_fit": 0.773,
+    "n_check": 609.0,
+    "next_game_check": 0.164,
+    "within_2_check": 0.277,
+    "within_3_check": 0.354,
+    "not_again_check": 0.588
+   },
+   {
+    "roster": "reserve",
+    "missed": 5,
+    "n_fit": 3045.0,
+    "next_game_fit": 0.038,
+    "within_2_fit": 0.083,
+    "within_3_fit": 0.137,
+    "not_again_fit": 0.877,
+    "n_check": 2099.0,
+    "next_game_check": 0.069,
+    "within_2_check": 0.136,
+    "within_3_check": 0.206,
+    "not_again_check": 0.8
+   }
+  ]
+ }
+}

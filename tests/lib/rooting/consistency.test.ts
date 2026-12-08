@@ -75,7 +75,9 @@ describe("the guide's probabilities", () => {
 			if (nH < 120 || nA < 120) continue // too few seasons on a side to compare
 			for (let f = 0; f < data.baseline.length; f++) {
 				const mix = (nH * g.H[f] + nA * g.A[f]) / (nH + nA)
-				expect(Math.abs(mix - data.baseline[f]), `${g.id} #${f}`).toBeLessThanOrEqual(3)
+				// The seasons in which this game was tied sit on neither side, so the two sides can miss the baseline by at most their share.
+				const tied = 1 - (nH + nA) / data.sims
+				expect(Math.abs(mix - data.baseline[f]), `${g.id} #${f}`).toBeLessThanOrEqual(3 + tied * SCALE)
 			}
 		}
 	})

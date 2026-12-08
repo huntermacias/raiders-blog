@@ -74,7 +74,7 @@ export type RootingCardSpec = {
 	message: string
 }
 
-const GOAL_NOTE: Record<Goal, string> = { playoffs: "to make the playoffs", division: "to win the division", bye: "to get the No. 1 seed" }
+const GOAL_NOTE: Record<Goal, string> = { playoffs: "to make the playoffs", division: "to win the division", bye: "to get the No. 1 seed", top5: "to land a top-5 pick", top10: "to land a top-10 pick" }
 
 const wholePct = (p: number) => Math.round(p * 100)
 

@@ -1,0 +1,58 @@
+{
+ "openGames": 92,
+ "sigma": 0.4853,
+ "rows": [
+  {
+   "sims": 250,
+   "batches": 12,
+   "rmsErrorObserved": 0.014884453960322815,
+   "rmsErrorTheory": 0.015340121866819992,
+   "ratio": 0.9702956788444578,
+   "largestGapBetweenBatches": 0.15599999999999997,
+   "worstCaseStandardError": 0.03162277660168379,
+   "raidersPlayoffs": {
+    "min": 0.048,
+    "max": 0.084
+   }
+  },
+  {
+   "sims": 1000,
+   "batches": 12,
+   "rmsErrorObserved": 0.007525619122824263,
+   "rmsErrorTheory": 0.007698876456855031,
+   "ratio": 0.9774957638297338,
+   "largestGapBetweenBatches": 0.07200000000000006,
+   "worstCaseStandardError": 0.015811388300841896,
+   "raidersPlayoffs": {
+    "min": 0.058,
+    "max": 0.075
+   }
+  },
+  {
+   "sims": 4000,
+   "batches": 12,
+   "rmsErrorObserved": 0.003638586412268569,
+   "rmsErrorTheory": 0.003850190119553284,
+   "ratio": 0.9450407120910524,
+   "largestGapBetweenBatches": 0.03500000000000003,
+   "worstCaseStandardError": 0.007905694150420948,
+   "raidersPlayoffs": {
+    "min": 0.05325,
+    "max": 0.0675
+   }
+  },
+  {
+   "sims": 16000,
+   "batches": 12,
+   "rmsErrorObserved": 0.001820865255358658,
+   "rmsErrorTheory": 0.0019253850426079056,
+   "ratio": 0.9457148648523428,
+   "largestGapBetweenBatches": 0.016625,
+   "worstCaseStandardError": 0.003952847075210474,
+   "raidersPlayoffs": {
+    "min": 0.0595625,
+    "max": 0.065125
+   }
+  }
+ ]
+}

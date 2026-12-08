@@ -21,6 +21,7 @@ import {
 	rankGames,
 	recommend,
 	sinceLastWeek,
+	isDraftGoal,
 } from "./guide"
 import { type Settled, overdueGames } from "./live"
 import type { GuideQuery } from "./share"
@@ -81,6 +82,8 @@ export type GuideView = {
 	quiet: number
 	/** Games in the scope that matter, in all weeks, for the "see all" link. */
 	remaining: number
+	/** When nothing left in this week matters: the first later week that has games that do, and those games, most important first. */
+	ahead: { week: number; recs: Recommendation[] } | null
 	empty: Emptiness
 	emptyText: string
 	settled: Settled[]
@@ -140,6 +143,7 @@ function standingOf(schedule: readonly Game[], team: string): { standing: Standi
 
 function statusText(team: string, goal: Goal, status: GoalStatus): string {
 	const nick = nickOf(team)
+	if (isDraftGoal(goal)) return status === "out" ? `The ${nick} have clinched a playoff spot, so they will pick after every team that missed the playoffs.` : ""
 	if (status === "clinched") return goal === "playoffs" ? `The ${nick} have clinched a playoff spot.` : goal === "division" ? `The ${nick} have clinched the division.` : `The ${nick} have clinched the No. 1 seed.`
 	if (status === "out") return goal === "playoffs" ? `The ${nick} have been eliminated from the playoffs.` : goal === "division" ? `The ${nick} can no longer win the division.` : `The ${nick} can no longer get the No. 1 seed.`
 	return ""
@@ -204,6 +208,14 @@ export function buildView({ data, schedule, query, settled = [], season, now }: 
 		}
 	}
 
+	// A week with nothing left to root for (its games are over, under way or do not matter) points to the next week that has some.
+	let ahead: GuideView["ahead"] = null
+	if (empty === "no-games-this-week" && week !== null) {
+		const later = all.filter((r) => r.week > week)
+		const next = later.length ? Math.min(...later.map((r) => r.week)) : null
+		if (next !== null) ahead = { week: next, recs: later.filter((r) => r.week === next) }
+	}
+
 	const requested = query.week
 	const weekNote = requested && week !== null && requested !== week ? `This link was made for Week ${requested}. The guide always shows the current week, which is Week ${week}.` : null
 
@@ -226,6 +238,7 @@ export function buildView({ data, schedule, query, settled = [], season, now }: 
 		recs: inScope,
 		quiet,
 		remaining: all.length,
+		ahead,
 		empty,
 		emptyText,
 		settled: [...settled],
@@ -262,9 +275,11 @@ export type OwnGame = {
 	/** The team's chance at the goal after a win and after a loss, and each one's change from now. */
 	win: { p: number; delta: number }
 	loss: { p: number; delta: number }
-	/** Win minus loss: what the game is worth. */
+	/** What the game is worth: the gap between the chance after a win and after a loss, as a size (never negative). */
 	swing: number
-	/** The swing's lowest and highest value across refits of the model, or null. */
+	/** Which result raises the chance at the goal. A loss does for the draft goals. */
+	helps: "win" | "loss"
+	/** The swing's lowest and highest size across refits of the model, or null. */
 	range: [number, number] | null
 }
 
@@ -293,8 +308,9 @@ export function ownNextGame(data: RootingData, team: string, goal: Goal, skip: R
 		line: next.line,
 		win: { p: win, delta: win - base },
 		loss: { p: loss, delta: loss - base },
-		swing: win - loss,
-		range,
+		swing: Math.abs(win - loss),
+		helps: win >= loss ? "win" : "loss",
+		range: range && win < loss ? [-range[1], -range[0]] : range,
 	}
 }
 
@@ -332,7 +348,7 @@ function freshnessOf(data: RootingData, pending: number, overdue: number, stale:
 			pending: k,
 			overdue,
 			through,
-			text: k > 0 ? `${n(k, "game has", "games have")} ended since these numbers were worked out, so they do not include ${k === 1 ? "that result" : "those results"} yet. They are being recalculated.` : "A newer score has come in than these numbers include. They are being recalculated.",
+			text: k > 0 ? `${n(k, "game has", "games have")} ended since these numbers were worked out and ${k === 1 ? "is" : "are"} not counted yet.` : "A newer score has come in than these numbers include.",
 		}
 	}
 	if (overdue > 0) {

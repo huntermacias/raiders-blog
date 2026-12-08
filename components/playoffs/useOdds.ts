@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 
 import { type OddsResult, PAGE_SIMS, gamesLeft, oddsRun, ratingsFor } from "@/lib/playoffs/odds"
 import { pickTeamGames } from "@/lib/playoffs/picks"
+import { type Published, withPublished } from "@/lib/playoffs/published"
 import type { Game, Predictions } from "@/lib/playoffs/types"
 
 /** Simulated seasons for the odds on the page, and for each of the two "if they win out / lose out" checks. */
@@ -35,7 +36,7 @@ export type OddsState = {
  * returns the odds when each run finishes. A pick starts a new run (after a short wait); the numbers from the last
  * finished run stay on screen, marked as updating, until the new ones are ready. Nothing is sent anywhere.
  */
-export function useOdds(games: readonly Game[], picks: Predictions, team: string, enabled: boolean): OddsState {
+export function useOdds(games: readonly Game[], picks: Predictions, team: string, enabled: boolean, published: Published | null = null): OddsState {
 	const ratings = useMemo(() => ratingsFor(games), [games])
 	const [odds, setOdds] = useState<TeamOdds | null>(null)
 	const [working, setWorking] = useState(false)
@@ -58,8 +59,10 @@ export function useOdds(games: readonly Game[], picks: Predictions, team: string
 		}
 
 		const start = () => {
-			play({ games, predictions: picks, ratings, sims: SIMS, track: team, trackGames: 3, rootAll: true }, (base) => {
+			play({ games, predictions: picks, ratings, sims: SIMS, track: team, trackGames: 3, rootAll: true }, (local) => {
 				if (cancelled) return
+				// With no picks this is the same forecast the Rooting Guide publishes, so show its numbers (see lib/playoffs/published.ts).
+				const base = withPublished(local, picks, published)
 				// Publish the main odds at once; the two what-ifs follow a moment later.
 				setOdds({ base, winOut: null, loseOut: null })
 				if (base.exact || gamesLeft(games, picks, team) === 0) {
@@ -82,7 +85,7 @@ export function useOdds(games: readonly Game[], picks: Predictions, team: string
 			cancelled = true
 			if (timer) clearTimeout(timer)
 		}
-	}, [games, picks, team, ratings, enabled])
+	}, [games, picks, team, ratings, enabled, published])
 
 	return { odds, working, sims: SIMS }
 }

@@ -25,11 +25,15 @@ export function kickoffText(iso: string | null | undefined): string {
 
 const pct0 = (p: number) => `${Math.round(p * 100)}%`
 
-/** "<1%" and ">99%" instead of a flat 0 or 100: a simulation can't be certain. */
+/**
+ * "<1%" and ">99%" instead of a flat 0 or 100: a simulation can't be certain, and a team that made the playoffs in none of the
+ * simulated seasons has not been proved out of them. A flat 0% or 100% is printed only when nothing was sampled (`sims` 0: every
+ * ending was counted, or the season is over).
+ */
 export function oddsText(p: number, sims = 10_000) {
-	if (p <= 0) return "0%"
-	if (p >= 1) return "100%"
-	if (p < 0.5 / sims || p * 100 < 1) return "<1%"
+	if (sims === 0 && p <= 0) return "0%"
+	if (sims === 0 && p >= 1) return "100%"
+	if (p * 100 < 1) return "<1%"
 	if (p * 100 > 99) return ">99%"
 	return pct0(p)
 }

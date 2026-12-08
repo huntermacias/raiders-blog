@@ -5,6 +5,11 @@ import Link from "@/components/SiteLink"
 import { readClient } from "../../../../lib/sanity.client"
 import { SEASON } from "../../../../lib/predictions"
 import { TEAMS, teamByAbbr } from "../../../../lib/nfl"
+import Provenance from "@/components/forecast/Provenance"
+import { getValidation } from "@/lib/ratings/validation"
+import { getIndependentOdds } from "@/lib/independent/data"
+import { getRooting } from "@/lib/rooting/data"
+import { baselineOf, pctText } from "@/lib/rooting/guide"
 import { HOT, type MathPage as Loaded, type ModelChoice, loadMath } from "../../../../lib/math/server"
 import type { MathReport } from "../../../../lib/math/report"
 import { toCompareTeam } from "../../../../lib/math/headToHead"
@@ -104,10 +109,18 @@ export default async function MathPage(props: Props) {
 				</p>
 				<h1 className="mt-1 font-serif text-4xl font-bold tracking-tight md:text-5xl">Blogger vs. the Math</h1>
 				<p className="mt-3 max-w-2xl text-lg text-muted-foreground">
-					My rankings are opinion. The math is an Elo rating for every team, built from last season, every final score and the box scores, then played forward 10,000 times. Here is where we disagree, who has been right, what happens next, and who is likely to make the playoffs.
+					{report && report.model === "elo"
+						? "My rankings are opinion. The math here is the Elo rating this page used until December 2026, kept for comparison: every final score and its margin, played forward 10,000 times."
+						: "My rankings are opinion. The math is the site's independent model: a rating of every team from scores and margins, adjusted for who is at quarterback, that never looks at a betting line. The season is then played out thousands of times with the NFL's own tiebreakers."}{" "}
+					Here is where we disagree, who has been right, what happens next, and who is likely to make the playoffs.
 				</p>
 				{newest != null && weeks.length > 1 && <WeekNav weeks={weeks} week={week as number} newest={newest} model={model} />}
 				{newest != null && <ModelNav week={week as number} newest={newest} model={model} />}
+				{report && report.boardWeek < report.week ? (
+					<p role="status" className="mt-3 max-w-2xl rounded-lg border border-border px-4 py-2 text-sm text-muted-foreground">
+						The math is through Week {report.week}. My latest rankings are from Week {report.boardWeek}, so that is the board it is compared with.
+					</p>
+				) : null}
 			</div>
 
 			{newest == null ? (
@@ -150,10 +163,10 @@ function ModelNav({ week, newest, model }: { week: number; newest: number; model
 		<nav aria-label="Which model" className="mt-3 flex flex-wrap items-center gap-2">
 			<span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Model</span>
 			<Link href={pagePath({ week: w })} aria-current={model === "full" ? "page" : undefined} className={pill(model === "full")}>
-				Full: last season + box scores
+				Independent model
 			</Link>
 			<Link href={pagePath({ week: w, model: "season" })} aria-current={model === "season" ? "page" : undefined} className={pill(model === "season")}>
-				This season&rsquo;s results only
+				Previous Elo, this season&rsquo;s results only (retired)
 			</Link>
 		</nav>
 	)
@@ -164,7 +177,7 @@ function Body({ report, latestWeek, model, tallies, stamp }: { report: MathRepor
 	const o = lv?.odds
 	const plain = o?.plain ?? null
 	const viewWeek = report.week
-	const compare = report.teams.map(toCompareTeam)
+	const compare = report.teams.map((t) => toCompareTeam(t, report.homeEdge))
 	const nextOpp = lv?.upcoming[0]?.opp
 	const pair: [string, string] = ["LV", nextOpp ?? (report.teams.find((t) => t.abbr !== "LV" && t.math === 1)?.abbr ?? "KC")]
 	const shareView = { week: viewWeek === latestWeek ? null : viewWeek, model }
@@ -264,7 +277,66 @@ function Body({ report, latestWeek, model, tallies, stamp }: { report: MathRepor
 	)
 }
 
+function IndependentMethod({ report }: { report: MathReport }) {
+	const guide = getRooting()
+	// Compare like with like: both models as they stand now, whatever week of rankings the page is showing.
+	const current = getIndependentOdds()
+	const mine = current?.weeks[String(current.throughWeek)]?.teams.LV?.playoffs ?? null
+	const theirs = guide ? baselineOf(guide, "LV", "playoffs") : null
+	const v = getValidation().gameWeek.test
+	const acc = (label: string) => `${(100 * (v.rows.find((r) => r.label === label)?.accuracy ?? 0)).toFixed(1)}%`
+	return (
+		<section aria-labelledby="method" className="max-w-2xl">
+			<h2 id="method" className="font-serif text-2xl font-bold tracking-tight">How the math works</h2>
+			<div className="mt-3 space-y-3 text-sm leading-relaxed text-muted-foreground">
+				<p>
+					Every team has a rating in points: how much better than an average team it is on a neutral field. After each game the rating moves toward what the final margin says, by an amount set by how uncertain the rating was, so an early-season result moves it more than a
+					December one, and beating a strong team by ten counts for more than beating a weak one by ten. Ratings carry about two thirds of the way from one season to the next. The page shows them on the familiar 1500 scale, 25 rating points to a point on the scoreboard.
+				</p>
+				<p>
+					<strong className="text-foreground">The quarterback matters separately.</strong> Each starter has a value (expected points added per dropback, weighted toward recent games and pulled toward what newcomers usually do until he has played enough), and a team is
+					moved up or down by the gap between its current starter and the quarterback play its rating was built on. The model assumes each team&rsquo;s most recent starter keeps the job; it does not read injury reports.
+				</p>
+				<p>
+					<strong className="text-foreground">It never reads a betting line.</strong> That is the point of it: it is our own arithmetic, and it is checked. On {v.seasons[0]} to {v.seasons[1]}, seasons it was not built on, it picked {acc("Bayesian rating + quarterback (selected independent model)")} of winners; the Elo this page used before picked {acc("\"The Math\" Elo, as it runs on the rankings page")}, and
+					the closing point spread picked {acc("The closing point spread")}. It does not beat the betting market and nothing here claims to.{" "}
+					<Link href="/lab/methodology" className="font-semibold text-foreground underline underline-offset-4">
+						Every test, including the ones it lost
+					</Link>
+					.
+				</p>
+				<p>
+					Playoff odds come from playing every game left {report.sims ? `${report.sims.toLocaleString("en-US")} times` : "thousands of times"} on the same engine as the Playoff Machine: the NFL&rsquo;s tiebreakers step by step, ties at their real rate, and each team a little better or
+					worse than its rating in each simulated season, because a rating is an estimate.
+				</p>
+				{mine !== null && theirs !== null && current && guide ? (
+					<p className="rounded-lg border border-border px-4 py-3">
+						<strong className="text-foreground">Why this page and the Rooting Guide can disagree.</strong> They are two different models on purpose. With results through Week {current.throughWeek}, this one gives the Raiders a {oddsText(mine, 1)} chance of the playoffs. The{" "}
+						<Link href="/lab/rooting-guide" className="font-semibold text-foreground underline underline-offset-4">
+							Rooting Guide
+						</Link>{" "}
+						(through Week {guide.throughWeek}) says {pctText(theirs)}: it prices each game from the betting line where one is posted, which knows about injuries and news this model does not, and it has been the more accurate of the two for games weeks ahead. Use that one for &ldquo;what are the odds&rdquo;; use this
+						one for &ldquo;what do the results alone say&rdquo;.
+					</p>
+				) : null}
+				<p>Results come from the nflverse games file and ESPN&rsquo;s scoreboard; quarterback values from nflverse play-by-play. Box-score numbers on the team cards are shown for context and do not move the ratings. Votes are a reader poll, not part of the model.</p>
+			</div>
+			{report.lagging > 0 ? (
+				<p role="status" className="mt-3 rounded-lg border border-border px-4 py-3 text-sm font-semibold">
+					{report.lagging} final {report.lagging === 1 ? "score has" : "scores have"} come in since these ratings were built. They are in the records above but not yet in the ratings or the odds.
+				</p>
+			) : null}
+			{report.contract ? (
+				<div className="mt-4">
+					<Provenance contract={report.contract} tone="site" />
+				</div>
+			) : null}
+		</section>
+	)
+}
+
 function Method({ report, model }: { report: MathReport; model: ModelChoice }) {
+	if (report.model === "independent") return <IndependentMethod report={report} />
 	const sims = report.hasOdds ? report.sims.toLocaleString("en-US") : "10,000"
 	return (
 		<section aria-labelledby="method" className="max-w-2xl">

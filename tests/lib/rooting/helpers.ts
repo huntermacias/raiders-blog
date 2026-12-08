@@ -4,7 +4,7 @@ import { getGames } from "@/lib/playoffs/data"
 import type { Game, League } from "@/lib/playoffs/types"
 import { getModel } from "@/lib/ratings/data"
 import { MODEL_VERSION, makeContext, resultsKey, simulateConditional, simulateTie } from "@/lib/rooting/engine"
-import { GOALS, type RootingData, SCALE } from "@/lib/rooting/types"
+import { DRAFT_SLOTS, GOALS, type RootingData, SCALE } from "@/lib/rooting/types"
 
 const ints = (xs: readonly number[]) => xs.map((v) => Math.round(v * SCALE))
 
@@ -38,6 +38,9 @@ export function dataFor(games: readonly Game[], league: League, opts: { sims?: n
 		ties,
 		completed: [],
 		history: [],
+		draft: { slots: DRAFT_SLOTS, dist: ints(cond.draft) },
+		tieRate: cond.tieRate,
+		contract: { model: "test", modelVersion: "0", purpose: "market-informed", generatedAt: "2026-10-05T12:00:00Z", dataCutoff: null, scheduleSnapshot: "s", ratingSnapshot: "r", availabilitySnapshot: null, sources: [], method: "", limits: [] },
 	}
 }
 

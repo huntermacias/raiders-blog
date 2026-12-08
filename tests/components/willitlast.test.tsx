@@ -193,11 +193,11 @@ describe("<WillItLast />", () => {
 		expect(chips).toHaveLength(view.last - view.first + 1)
 		expect(chips[0].textContent).toContain(String(view.first))
 		const c2016 = chips.find((c) => c.textContent!.startsWith("2016"))!
-		expect(c2016.getAttribute("aria-label")).toMatch(/^2016 Raiders: started \d-\d, finished 12-4, made the playoffs$/)
+		expect(c2016.getAttribute("aria-label")).toMatch(/^2016 Raiders: started \d+-\d+, finished 12-4, made the playoffs$/)
 		fireEvent.click(c2016)
 		expect(c2016.getAttribute("aria-pressed")).toBe("true")
 		const note = document.body.textContent!
-		expect(note).toMatch(/2016 Raiders: .* through \d+ games \(\d-\d\), .* after\. Finished 12-4, made the playoffs\./)
+		expect(note).toMatch(/2016 Raiders: .* through \d+ games \(\d+-\d+\), .* after\. Finished 12-4, made the playoffs\./)
 		expect(svg().textContent).toContain("2016")
 		fireEvent.click(c2016)
 		expect(c2016.getAttribute("aria-pressed")).toBe("false")

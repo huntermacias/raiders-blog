@@ -1,10 +1,14 @@
 import type { Metadata } from "next"
 
 import Link from "@/components/SiteLink"
+import Provenance from "@/components/forecast/Provenance"
 import MoreFromLab from "@/components/lab/MoreFromLab"
 import UpdatedStamp from "@/components/lab/UpdatedStamp"
 import { labWeeks } from "@/lib/lab/toolsData"
 import { updatedText } from "@/lib/lab/unitsKit"
+import { publishedFrom } from "@/lib/playoffs/published"
+import { getRooting } from "@/lib/rooting/data"
+import { GOALS, SCALE } from "@/lib/rooting/types"
 import PlayoffMachine from "@/components/playoffs/PlayoffMachine"
 import { getGames, getSchedule } from "@/lib/playoffs/data"
 import { supportedSteps } from "@/lib/playoffs/tiebreakers"
@@ -43,6 +47,8 @@ const jsonLd = {
 export default function PlayoffMachinePage() {
 	const schedule = getSchedule()
 	const games = getGames()
+	const guide = getRooting()
+	const published = publishedFrom(guide, games, GOALS.length, SCALE)
 	const steps = supportedSteps()
 	const projected = steps.filter((s) => s.inProjection)
 	const needsScores = steps.filter((s) => s.needs === "scores")
@@ -69,7 +75,15 @@ export default function PlayoffMachinePage() {
 			</section>
 
 			<section className="container py-6 sm:py-10" aria-label="The playoff machine">
-				<PlayoffMachine games={games} season={schedule.season} throughWeek={schedule.throughWeek} stamp={Date.parse(schedule.generatedAt) || 0} />
+				<PlayoffMachine games={games} season={schedule.season} throughWeek={schedule.throughWeek} stamp={Date.parse(schedule.generatedAt) || 0} published={published} />
+				{guide ? (
+					<div className="mt-6 max-w-3xl">
+						<Provenance
+							contract={guide.contract}
+							note={published ? "With no picks made, the odds above are the Rooting Guide's published numbers, so the two pages agree. Once you pick a game, they are simulated in your browser with the same model." : "The published forecast was built from different results than this page has, so the odds above are simulated in your browser with the same model."}
+						/>
+					</div>
+				) : null}
 			</section>
 
 			<section className="border-t border-lab-line" aria-label="About the playoff machine">

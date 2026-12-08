@@ -2,6 +2,9 @@
 // scenario and the rest of the season, and hands the result to the card. Kept out of the route so it can be tested without Next.
 // It reads only the schedule in the repo, so it needs no network.
 
+import { publishedFrom, withPublished } from "../playoffs/published"
+import { getRooting } from "../rooting/data"
+import { GOALS, SCALE } from "../rooting/types"
 import { isSize } from "../lab/lastShare"
 import { PAGE_SIMS, simulateOdds } from "../playoffs/odds"
 import { getGames, getSchedule } from "../playoffs/data"
@@ -27,6 +30,8 @@ export function playoffsSpec(q: PlayoffsQuery): CardSpec | null {
 	const predictions = decoded && decoded.ok ? decoded.predictions : {}
 	const sim = simulateSeason({ games, predictions })
 	// Odds are only worth working out while games remain; once the season is complete the table is the answer.
-	const odds = sim.complete ? null : simulateOdds({ games, predictions, sims: PAGE_SIMS, track: team, trackGames: 0 })
+	const local = sim.complete ? null : simulateOdds({ games, predictions, sims: PAGE_SIMS, track: team, trackGames: 0 })
+	// With no picks the card shows the same published odds as the page and the Rooting Guide.
+	const odds = local ? withPublished(local, predictions, publishedFrom(getRooting(), games, GOALS.length, SCALE)) : null
 	return buildPlayoffsSpec({ sim, odds, team, picks: Object.keys(predictions).length, season: schedule.season, throughWeek: schedule.throughWeek, size: isSize(q.size) ? q.size : "wide" })
 }

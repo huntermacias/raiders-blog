@@ -62,8 +62,9 @@ describe("<StandingsPanel />", () => {
 		expect(screen.getAllByText(/\d seed$/)).toHaveLength(7)
 	})
 
-	it("is hidden below the desktop breakpoint", () => {
-		const { container } = show()
-		expect(container.querySelector("aside")?.className).toMatch(/\bhidden\b.*\blg:block\b/)
+	it("is shown at every width (on a phone the page folds it), and says which results its records include", () => {
+		const { container } = render(<StandingsPanel rows={rows} team="LV" goal="playoffs" goalShort="Playoffs" week={5} color="#000" asOf="Thu, Dec 3" />)
+		expect(container.querySelector("aside")?.className).not.toMatch(/\bhidden\b/)
+		expect(container.textContent).toContain("Records as of the forecast, Thu, Dec 3")
 	})
 })

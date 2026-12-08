@@ -28,10 +28,17 @@ export const GOAL_INFO: Record<Goal, { label: string; short: string; phrase: str
 	playoffs: { label: "Make the playoffs", short: "Playoffs", phrase: "make the playoffs", question: "make the playoffs" },
 	division: { label: "Win the division", short: "Division", phrase: "win the division", question: "win the division" },
 	bye: { label: "Get the No. 1 seed", short: "No. 1 seed", phrase: "get the No. 1 seed", question: "earn the first-round bye" },
+	top5: { label: "Land a top-5 pick", short: "Top-5 pick", phrase: "land a top-5 draft pick", question: "finish with one of the first five picks" },
+	top10: { label: "Land a top-10 pick", short: "Top-10 pick", phrase: "land a top-10 draft pick", question: "finish with one of the first ten picks" },
 }
 
 export function isGoal(v: string | null | undefined): v is Goal {
-	return v === "playoffs" || v === "division" || v === "bye"
+	return typeof v === "string" && (GOALS as readonly string[]).includes(v)
+}
+
+/** A goal about the draft slot the record earns, where losing helps. */
+export function isDraftGoal(goal: Goal): boolean {
+	return goal === "top5" || goal === "top10"
 }
 
 const goalIndex = (goal: Goal) => GOALS.indexOf(goal)
@@ -82,6 +89,8 @@ export type Proof = {
 
 export function goalStatus(proof: Proof, goal: Goal): GoalStatus {
 	if (goal === "playoffs") return proof.clinchedPlayoff ? "clinched" : proof.eliminated ? "out" : "live"
+	// A team that has clinched a playoff spot picks after every team that missed. Nothing else about the draft is proved here.
+	if (isDraftGoal(goal)) return proof.clinchedPlayoff ? "out" : "live"
 	if (goal === "division") return proof.clinchedDivision ? "clinched" : proof.eliminated || proof.cannotWinDivision ? "out" : "live"
 	return proof.clinchedTopSeed ? "clinched" : proof.eliminated || proof.cannotWinDivision || proof.cannotTakeTopSeed ? "out" : "live"
 }
@@ -326,6 +335,7 @@ export function whyText(rec: Recommendation, team: string, goal: Goal): string {
 	const other = rec.rootAgainst as string
 	const numbers = `The ${me}' chance to ${phrase} is ${pctText(rec.bestP)} if the ${nick(rec.rootFor)} win and ${pctText(rec.worstP)} if the ${nick(other)} do.`
 	if (rec.yours) return `This is the ${me}' own game. ${numbers}`
+	if (isDraftGoal(goal)) return `Draft slots go by record, worst first, then by strength of schedule (the easier schedule picks first), so this game matters through the ${nick(other)}' record or through the records of the teams the ${me} have played. ${numbers}`
 	const rel = relation(team, other)
 	const relFor = relation(team, rec.rootFor)
 	if (rel === "division") return `The ${nick(other)} are in the ${teamByAbbr(team).division}, so a loss for them helps the ${me}' race directly. ${numbers}`
@@ -337,3 +347,91 @@ export function whyText(rec: Recommendation, team: string, goal: Goal): string {
 }
 
 export type Outlook = { team: string; goal: Goal; baseline: number; status: GoalStatus }
+
+// ---------------------------------------------------------------------------------------------- draft slots
+
+export type DraftOutlook = {
+	/** Chance the team misses the playoffs, which is the chance it holds one of the tracked slots at all. */
+	miss: number
+	/** The chance of each slot, first pick first. */
+	slots: { pick: number; p: number }[]
+	/** The single most likely slot, and the middle 80% of slots among the seasons where the team misses the playoffs. Null when it almost never does. */
+	likeliest: number | null
+	low: number | null
+	high: number | null
+}
+
+/** Where a team's record would have it pick: the stored chance of each of the first slots, and a plain summary of them. */
+export function draftOutlook(data: RootingData, team: string): DraftOutlook | null {
+	const t = teamIndex(data, team)
+	if (t < 0 || !data.draft || !data.draft.slots) return null
+	const n = data.draft.slots
+	const slots = Array.from({ length: n }, (_, k) => ({ pick: k + 1, p: data.draft.dist[t * n + k] / SCALE }))
+	const miss = slots.reduce((s, x) => s + x.p, 0)
+	if (miss < 0.005) return { miss, slots, likeliest: null, low: null, high: null }
+	const likeliest = slots.reduce((best, x) => (x.p > best.p ? x : best), slots[0]).pick
+	const at = (q: number) => {
+		let acc = 0
+		for (const x of slots) {
+			acc += x.p / miss
+			if (acc >= q) return x.pick
+		}
+		return n
+	}
+	return { miss, slots, likeliest, low: at(0.1), high: at(0.9) }
+}
+
+// ---------------------------------------------------------------------------------------------- two games at once
+
+export type ComboView = {
+	a: { gameId: string; away: string; home: string; week: number; winner: string }
+	b: { gameId: string; away: string; home: string; week: number; winner: string }
+	/** The team's chance at the goal when both results happen, and how often they both do. */
+	p: number
+	chance: number
+	/** What adding the two single-game changes to the baseline would have said, and how far the real joint number is from that. */
+	additive: number
+	interaction: number
+	/** Simulated seasons in this cell (0 when every ending was counted). */
+	n: number
+}
+
+/**
+ * The best and the worst pair of results for a team and goal, among the two-game tables the build stored. A cell that came up in
+ * fewer than MIN_BUCKET simulated seasons is not quoted. `additive` shows why two swings cannot simply be added.
+ */
+export function combosFor(data: RootingData, team: string, goal: Goal): { best: ComboView[]; worst: ComboView[] } {
+	const base = baselineOf(data, team, goal)
+	const list = (data.combos?.[team] ?? []).filter((c) => c.goal === goal)
+	if (base === null || !list.length) return { best: [], worst: [] }
+	const byId = new Map(data.games.map((g) => [g.id, g]))
+	const idx = teamIndex(data, team) * GOALS.length + goalIndex(goal)
+	const cells: ComboView[] = []
+	for (const c of list) {
+		const ga = byId.get(c.a)
+		const gb = byId.get(c.b)
+		if (!ga || !gb) continue
+		for (let cell = 0; cell < 4; cell++) {
+			const n = c.seasons ? (c.share[cell] / SCALE) * c.seasons : Infinity
+			if (n < MIN_BUCKET) continue
+			const sa = cell < 2 ? "H" : "A"
+			const sb = cell % 2 === 0 ? "H" : "A"
+			const pa = (sa === "H" ? ga.H[idx] : ga.A[idx]) / SCALE
+			const pb = (sb === "H" ? gb.H[idx] : gb.A[idx]) / SCALE
+			const p = c.p[cell] / SCALE
+			const additive = base + (pa - base) + (pb - base)
+			cells.push({
+				a: { gameId: ga.id, away: ga.away, home: ga.home, week: ga.week, winner: sa === "H" ? ga.home : ga.away },
+				b: { gameId: gb.id, away: gb.away, home: gb.home, week: gb.week, winner: sb === "H" ? gb.home : gb.away },
+				p,
+				chance: c.share[cell] / SCALE,
+				additive,
+				interaction: p - additive,
+				n: Number.isFinite(n) ? Math.round(n) : 0,
+			})
+		}
+	}
+	const best = [...cells].sort((x, y) => y.p - x.p || y.chance - x.chance).slice(0, 3)
+	const worst = [...cells].sort((x, y) => x.p - y.p || y.chance - x.chance).slice(0, 1)
+	return { best, worst }
+}

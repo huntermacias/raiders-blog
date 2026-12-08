@@ -8,6 +8,7 @@ import {
 	GROUP_META,
 	GROUP_ORDER,
 	countWord,
+	formName,
 	formNameFor,
 	gradeScore,
 	hasOverall,
@@ -530,9 +531,12 @@ describe("wording that could mislead", () => {
 	it("says how many of the team's recent games a player actually played", () => {
 		const base = data.players.find((p) => p.group === "ol")!
 		const mk = (form: [number, number, number]) => ({ ...base, snaps: { ...base.snaps, form } }) as typeof base
-		expect(formNameFor(data, mk([1, 2, 2]))).toBe("Last 2 games")
-		expect(formNameFor(data, mk([0.5, 1, 2]))).toBe("Last 2 games (played 1)")
-		expect(formNameFor(data, mk([0, 0, 2]))).toBe("Last 2 games (none played)")
+		// The window's length depends on the week of the data, so take the label from the data and check what is added to it.
+		const label = formName(data, base.group)
+		expect(label).toMatch(/^Last (game|\d+ games)$/)
+		expect(formNameFor(data, mk([1, 2, 2]))).toBe(label)
+		expect(formNameFor(data, mk([0.5, 1, 2]))).toBe(`${label} (played 1)`)
+		expect(formNameFor(data, mk([0, 0, 2]))).toBe(`${label} (none played)`)
 	})
 
 	it("flags a ladder whose order is not the order of the numbers shown", () => {
