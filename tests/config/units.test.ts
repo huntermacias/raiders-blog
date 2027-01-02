@@ -115,6 +115,23 @@ describe("the clip drawing step in lab-data.yml", () => {
 	})
 })
 
+describe("the weekly Lab job when clips fail", () => {
+	// From late November 2026 the clip step died every week, and the finished replays were lost with it.
+	it("still commits the replays, and still marks the run as failed", () => {
+		const wf = read(".github/workflows/lab-data.yml")
+		const draw = wf.slice(wf.indexOf("- name: Draw clips"), wf.indexOf("- name: Add the Lab's pieces"))
+		expect(draw).toContain("id: clips")
+		expect(draw).toContain("continue-on-error: true")
+		// Shorter than the job's own 60 minutes, or the commit step would never be reached.
+		expect(Number(/timeout-minutes: (\d+)/.exec(draw)?.[1])).toBeLessThanOrEqual(40)
+		expect(wf.indexOf("steps.clips.outcome == 'failure'")).toBeGreaterThan(wf.indexOf("- name: Commit if changed"))
+	})
+
+	it("draws each size in its own process, so the memory it takes is given back", () => {
+		expect(read("scripts/clips/render.tsx")).toMatch(/spawn\(process\.execPath/)
+	})
+})
+
 describe("the clip renderer's frame list", () => {
 	// ffmpeg's concat demuxer reads a relative path from the folder the list file is in. A path that already includes that folder
 	// (which is what a relative --out gives, as in the workflow) fails with "Impossible to open .../.tmp-week-5-landscape/public/lab/clips/...".
