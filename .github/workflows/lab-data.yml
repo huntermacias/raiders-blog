@@ -89,6 +89,11 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
 
       - name: Draw clips
+        # Only new games, or ones whose numbers changed enough to notice (see lib/clips/manifest.ts). Clips are an extra: if drawing fails or runs
+        # long, the replays and numbers built above are still committed, the clips that were finished go with them, and the last step marks the run as failed.
+        id: clips
+        continue-on-error: true
+        timeout-minutes: 35
         run: |
           # The bundle leaves resvg and satori out (they are native or large), so Node has to find them in the repo's node_modules:
           # it looks upward from the bundle's own folder, which is why the bundle is written inside the repo and not in /tmp.
@@ -130,3 +135,7 @@ jobs:
           # Another job or a person may have pushed to main since this run started. The script rebuilds this commit on top of
           # the new main (our files win) rather than stopping on a rebase conflict. See scripts/ci/push-data.sh.
           bash scripts/ci/push-data.sh data/lab public/lab/clips
+
+      - name: Report failed clips
+        if: steps.clips.outcome == 'failure'
+        run: exit 1

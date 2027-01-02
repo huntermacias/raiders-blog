@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import satori from "satori"
 import { Resvg } from "@resvg/resvg-js"
 
-import { CLIP_VERSION, KINDS, clipHash, clipPath, staleGames, type ClipManifest } from "../../lib/clips/manifest"
+import { CLIP_VERSION, CURVE_TOLERANCE, KINDS, clipCurve, clipHash, clipPath, sameCurve, staleGames, type ClipManifest } from "../../lib/clips/manifest"
 import { CLIP_SIZES, FPS, buildClipSpec, layoutFor, planFrames, scoreAt, segments, seriesUpTo, wpAt, renderClipFrame, type ClipKind } from "../../lib/clips/story"
 import { getGames } from "../../lib/lab/data"
 import { ogFonts } from "../../lib/og/fonts"
@@ -80,7 +80,9 @@ describe("manifest", () => {
 		const g = games[3]
 		expect(clipHash(g)).toBe(clipHash({ ...g }))
 		expect(clipHash(g)).not.toBe(clipHash({ ...g, score: [g.score[0] + 1, g.score[1]] }))
-		expect(clipHash(g)).not.toBe(clipHash({ ...g, wp: [...g.wp, [9999, 0.5]] }))
+		expect(clipHash(g)).not.toBe(clipHash({ ...g, scores: g.scores.slice(1) }))
+		// The curve is compared on its own, with some give (sameCurve below).
+		expect(clipHash(g)).toBe(clipHash({ ...g, wp: g.wp.map(([t, p]) => [t, p + 0.001] as WpPoint) }))
 		// Drive details do not change the story clip.
 		expect(clipHash(g)).toBe(clipHash({ ...g, drives: [] }))
 	})
@@ -95,12 +97,36 @@ describe("manifest", () => {
 	})
 
 	it("redraws only what is missing, out of date, or from an older look", () => {
-		const entry = (g: (typeof games)[number]) => ({ week: g.week, hash: clipHash(g), seconds: 13, files: {} as never, bytes: {} as never })
+		const entry = (g: (typeof games)[number]) => ({ week: g.week, hash: clipHash(g), curve: clipCurve(buildClipSpec(g, "LV")!), seconds: 13, files: {} as never, bytes: {} as never })
 		const manifest: ClipManifest = { version: CLIP_VERSION, generatedAt: "", games: { "1": entry(games[0]), "2": { ...entry(games[1]), hash: "old" } } }
 		// Game 1 is drawn and current, game 2 is out of date, and every later game is missing, however many have been played.
 		expect(staleGames(games, manifest).map((g) => g.week)).toEqual(games.slice(1).map((g) => g.week))
 		expect(staleGames(games, null)).toHaveLength(games.length)
 		expect(staleGames(games, { ...manifest, version: CLIP_VERSION - 1 })).toHaveLength(games.length)
+	})
+
+	// nflverse re-ran its model in November 2026: every game's numbers moved by a point or two, every clip was drawn again every week, and the
+	// job died before it saved anything.
+	it("leaves a clip alone when the whole season's win probability shifts a little, and redraws one that really changed", () => {
+		// The last sample is the result (0 or 1), which a model never changes.
+		const shift = (g: (typeof games)[number], by: number) => ({ ...g, wp: g.wp.map(([t, p], i) => [t, i === g.wp.length - 1 ? p : Math.min(1, Math.max(0, p + by))] as WpPoint) })
+		const all: ClipManifest = {
+			version: CLIP_VERSION,
+			generatedAt: "",
+			games: Object.fromEntries(games.map((g) => [String(g.week), { week: g.week, hash: clipHash(g), curve: clipCurve(buildClipSpec(g, "LV")!), seconds: 13, files: {} as never, bytes: {} as never }])),
+		}
+		expect(staleGames(games.map((g) => shift(g, 0.02)), all)).toEqual([])
+		expect(staleGames(games.map((g, i) => (i === 2 ? shift(g, 0.15) : g)), all).map((g) => g.week)).toEqual([games[2].week])
+		expect(staleGames([{ ...games[0], wp: [] }], all)).toEqual([])
+	})
+
+	it("redraws when the biggest swing is a different play, but not when the lowest point hops between two equal lows", () => {
+		const a = { low: [2354, 12.9] as [number, number], swing: [3117, 49.2] as [number, number], every5min: [50, 40, 30] }
+		expect(sameCurve(a, { ...a, low: [2438, 13.3] })).toBe(true)
+		expect(sameCurve(a, { ...a, swing: [1200, 49.2] })).toBe(false)
+		expect(sameCurve(a, { ...a, swing: null })).toBe(false)
+		expect(sameCurve(a, { ...a, every5min: [50, 40 + CURVE_TOLERANCE + 0.1, 30] })).toBe(false)
+		expect(sameCurve(a, { ...a, every5min: [50, 40] })).toBe(false)
 	})
 })
 

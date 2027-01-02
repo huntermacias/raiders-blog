@@ -1,10 +1,34 @@
 {
  "version": 1,
- "generatedAt": "2026-11-16T20:00:39.864Z",
+ "generatedAt": "2027-01-02T12:13:10.343Z",
  "games": {
   "1": {
    "week": 1,
-   "hash": "26d83f8c30aae221",
+   "hash": "d8a3d673abadb6cf",
+   "curve": {
+    "low": [
+     207,
+     52
+    ],
+    "swing": [
+     802,
+     68.8
+    ],
+    "every5min": [
+     56.7,
+     60.8,
+     66.5,
+     79.6,
+     81.3,
+     76.4,
+     88.4,
+     84.7,
+     93.3,
+     96.3,
+     96.9,
+     96.3
+    ]
+   },
    "seconds": 14.8,
    "files": {
     "landscape": "/lab/clips/week-1-landscape.mp4",
@@ -23,7 +47,31 @@
   },
   "2": {
    "week": 2,
-   "hash": "e81cbf7dedc1a1cd",
+   "hash": "1ebc187eeea5b1f8",
+   "curve": {
+    "low": [
+     2199,
+     28.5
+    ],
+    "swing": [
+     3368,
+     68.6
+    ],
+    "every5min": [
+     45.4,
+     51.4,
+     47.6,
+     50.9,
+     70.4,
+     51.4,
+     59,
+     40.8,
+     47.5,
+     68,
+     61.7,
+     64.6
+    ]
+   },
    "seconds": 14.8,
    "files": {
     "landscape": "/lab/clips/week-2-landscape.mp4",
@@ -42,7 +90,31 @@
   },
   "3": {
    "week": 3,
-   "hash": "a34c25516576da28",
+   "hash": "bfaf094aa2e6d4b4",
+   "curve": {
+    "low": [
+     2354,
+     12.9
+    ],
+    "swing": [
+     3117,
+     49.2
+    ],
+    "every5min": [
+     45.4,
+     59.1,
+     46.3,
+     42.8,
+     51.2,
+     68.7,
+     59,
+     51,
+     13.9,
+     20.2,
+     45.9,
+     89.5
+    ]
+   },
    "seconds": 14.8,
    "files": {
     "landscape": "/lab/clips/week-3-landscape.mp4",
@@ -61,7 +133,31 @@
   },
   "4": {
    "week": 4,
-   "hash": "7beaf9f663545e38",
+   "hash": "2b293e6c7c21ecf8",
+   "curve": {
+    "low": [
+     3418,
+     3.2
+    ],
+    "swing": [
+     3385,
+     66.8
+    ],
+    "every5min": [
+     56.7,
+     67.1,
+     72.7,
+     58,
+     57.6,
+     69.8,
+     67.9,
+     60.9,
+     70.7,
+     43.4,
+     50.4,
+     54.8
+    ]
+   },
    "seconds": 13.3,
    "files": {
     "landscape": "/lab/clips/week-4-landscape.mp4",
@@ -80,7 +176,31 @@
   },
   "5": {
    "week": 5,
-   "hash": "711f5ff04d8cabcb",
+   "hash": "8795c99426ee726e",
+   "curve": {
+    "low": [
+     3234,
+     0
+    ],
+    "swing": [
+     1527,
+     18.4
+    ],
+    "every5min": [
+     43.3,
+     25,
+     40.8,
+     23.5,
+     23.4,
+     20.5,
+     8.3,
+     3.9,
+     2.2,
+     0,
+     0.1,
+     0
+    ]
+   },
    "seconds": 14.8,
    "files": {
     "landscape": "/lab/clips/week-5-landscape.mp4",
@@ -99,7 +219,31 @@
   },
   "6": {
    "week": 6,
-   "hash": "7a85e62f7c0bcb7d",
+   "hash": "7eaae756764ba62c",
+   "curve": {
+    "low": [
+     3496,
+     1.4
+    ],
+    "swing": [
+     3107,
+     30.5
+    ],
+    "every5min": [
+     56.7,
+     54.3,
+     65.9,
+     58.8,
+     56.9,
+     43.4,
+     55.9,
+     46.1,
+     22.2,
+     34.4,
+     23.4,
+     42.2
+    ]
+   },
    "seconds": 14.8,
    "files": {
     "landscape": "/lab/clips/week-6-landscape.mp4",
@@ -118,7 +262,31 @@
   },
   "7": {
    "week": 7,
-   "hash": "eabfdcea7840ce14",
+   "hash": "150f890c6803bbc5",
+   "curve": {
+    "low": [
+     3520,
+     0.1
+    ],
+    "swing": [
+     196,
+     55.3
+    ],
+    "every5min": [
+     54.6,
+     47.3,
+     35.5,
+     32.1,
+     22.2,
+     10.4,
+     0.7,
+     2.7,
+     0.2,
+     0.5,
+     5.4,
+     0.6
+    ]
+   },
    "seconds": 14.8,
    "files": {
     "landscape": "/lab/clips/week-7-landscape.mp4",
@@ -137,7 +305,31 @@
   },
   "8": {
    "week": 8,
-   "hash": "1180a1fbee23780f",
+   "hash": "17022bc2a7843440",
+   "curve": {
+    "low": [
+     2210,
+     14.9
+    ],
+    "swing": [
+     3229,
+     69.8
+    ],
+    "every5min": [
+     43.4,
+     46.5,
+     52.3,
+     50.6,
+     43,
+     35.3,
+     19,
+     31.3,
+     26.4,
+     39.2,
+     76.8,
+     52.1
+    ]
+   },
    "seconds": 14.8,
    "files": {
     "landscape": "/lab/clips/week-8-landscape.mp4",
@@ -156,7 +348,31 @@
   },
   "9": {
    "week": 9,
-   "hash": "d80cc6d23f145712",
+   "hash": "d357bba5f1ca7099",
+   "curve": {
+    "low": [
+     3480,
+     0
+    ],
+    "swing": [
+     94,
+     48.9
+    ],
+    "every5min": [
+     45.4,
+     31.2,
+     21.4,
+     19.7,
+     23.7,
+     15.2,
+     16.1,
+     7.6,
+     19.9,
+     1.5,
+     0.4,
+     0.1
+    ]
+   },
    "seconds": 14.8,
    "files": {
     "landscape": "/lab/clips/week-9-landscape.mp4",
@@ -175,7 +391,31 @@
   },
   "10": {
    "week": 10,
-   "hash": "7e3a1a1429810ffd",
+   "hash": "0a38bf95b83cd12e",
+   "curve": {
+    "low": [
+     3537,
+     0.8
+    ],
+    "swing": [
+     2256,
+     36.6
+    ],
+    "every5min": [
+     56.7,
+     71.8,
+     72,
+     67.1,
+     70.2,
+     71.8,
+     67.9,
+     49.7,
+     14.9,
+     6.5,
+     5.1,
+     2.7
+    ]
+   },
    "seconds": 14.8,
    "files": {
     "landscape": "/lab/clips/week-10-landscape.mp4",
@@ -190,6 +430,221 @@
     "poster": 62001,
     "vertical": 252122,
     "square": 178560
+   }
+  },
+  "11": {
+   "week": 11,
+   "hash": "cde31e8e9db5990b",
+   "curve": {
+    "low": [
+     3543,
+     0
+    ],
+    "swing": [
+     2380,
+     31.6
+    ],
+    "every5min": [
+     44.8,
+     35.2,
+     33,
+     26.7,
+     9.1,
+     11.2,
+     25.1,
+     21.1,
+     43.1,
+     19.8,
+     7.2,
+     6.1
+    ]
+   },
+   "seconds": 14.8,
+   "files": {
+    "landscape": "/lab/clips/week-11-landscape.mp4",
+    "vertical": "/lab/clips/week-11-vertical.mp4",
+    "square": "/lab/clips/week-11-square.mp4",
+    "gif": "/lab/clips/week-11.gif",
+    "poster": "/lab/clips/week-11-poster.jpg"
+   },
+   "bytes": {
+    "landscape": 190272,
+    "vertical": 218961,
+    "square": 155566,
+    "gif": 273121,
+    "poster": 61573
+   }
+  },
+  "12": {
+   "week": 12,
+   "hash": "e18a090b67fdd269",
+   "curve": {
+    "low": [
+     1800,
+     20.9
+    ],
+    "swing": [
+     3525,
+     72.8
+    ],
+    "every5min": [
+     43.4,
+     39.4,
+     38.4,
+     52.4,
+     42.4,
+     31.5,
+     20.9,
+     41.7,
+     41,
+     50.4,
+     46.6,
+     76.5
+    ]
+   },
+   "seconds": 14.8,
+   "files": {
+    "landscape": "/lab/clips/week-12-landscape.mp4",
+    "vertical": "/lab/clips/week-12-vertical.mp4",
+    "square": "/lab/clips/week-12-square.mp4",
+    "gif": "/lab/clips/week-12.gif",
+    "poster": "/lab/clips/week-12-poster.jpg"
+   },
+   "bytes": {
+    "landscape": 198187,
+    "vertical": 231130,
+    "square": 157604,
+    "gif": 263141,
+    "poster": 62795
+   }
+  },
+  "14": {
+   "week": 14,
+   "hash": "efe20d99785643e6",
+   "curve": {
+    "low": [
+     3480,
+     0
+    ],
+    "swing": [
+     735,
+     42.6
+    ],
+    "every5min": [
+     56.7,
+     46.5,
+     48.2,
+     29.7,
+     22.8,
+     15.6,
+     12.2,
+     15.5,
+     16.7,
+     9.4,
+     1.3,
+     0
+    ]
+   },
+   "seconds": 14.8,
+   "files": {
+    "landscape": "/lab/clips/week-14-landscape.mp4",
+    "vertical": "/lab/clips/week-14-vertical.mp4",
+    "square": "/lab/clips/week-14-square.mp4",
+    "gif": "/lab/clips/week-14.gif",
+    "poster": "/lab/clips/week-14-poster.jpg"
+   },
+   "bytes": {
+    "landscape": 180602,
+    "vertical": 207237,
+    "square": 145619,
+    "gif": 264835,
+    "poster": 61166
+   }
+  },
+  "15": {
+   "week": 15,
+   "hash": "6c11f6c0a512ac25",
+   "curve": {
+    "low": [
+     3582,
+     8.7
+    ],
+    "swing": [
+     3576,
+     38.6
+    ],
+    "every5min": [
+     56.7,
+     51.9,
+     59.3,
+     38.9,
+     62.8,
+     66.7,
+     68.4,
+     42.6,
+     55.5,
+     72.7,
+     83.6,
+     88.2
+    ]
+   },
+   "seconds": 13.3,
+   "files": {
+    "landscape": "/lab/clips/week-15-landscape.mp4",
+    "vertical": "/lab/clips/week-15-vertical.mp4",
+    "square": "/lab/clips/week-15-square.mp4",
+    "gif": "/lab/clips/week-15.gif",
+    "poster": "/lab/clips/week-15-poster.jpg"
+   },
+   "bytes": {
+    "landscape": 202541,
+    "vertical": 235723,
+    "square": 164735,
+    "gif": 278290,
+    "poster": 64611
+   }
+  },
+  "16": {
+   "week": 16,
+   "hash": "a2a077716bd342c3",
+   "curve": {
+    "low": [
+     292,
+     49.9
+    ],
+    "swing": [
+     1677,
+     72.3
+    ],
+    "every5min": [
+     56.6,
+     51.5,
+     61.6,
+     69.2,
+     75.3,
+     78.5,
+     88.2,
+     94.8,
+     96.3,
+     94.9,
+     97.7,
+     88.8
+    ]
+   },
+   "seconds": 14.8,
+   "files": {
+    "landscape": "/lab/clips/week-16-landscape.mp4",
+    "vertical": "/lab/clips/week-16-vertical.mp4",
+    "square": "/lab/clips/week-16-square.mp4",
+    "gif": "/lab/clips/week-16.gif",
+    "poster": "/lab/clips/week-16-poster.jpg"
+   },
+   "bytes": {
+    "landscape": 170921,
+    "vertical": 195907,
+    "square": 144779,
+    "gif": 263225,
+    "poster": 57628
    }
   }
  }

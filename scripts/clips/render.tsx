@@ -6,18 +6,24 @@
 // The GitHub Action bundles this file with esbuild (see .github/workflows/lab-data.yml) and runs the result
 // under Node, so nothing here needs Next.
 //
+// Each size is drawn in a process of its own, three at a time. resvg holds on to the memory of every picture it has drawn (about 2 GB a
+// game), and one process drawing a whole season ran the GitHub runner out of memory. A process that ends gives all of it back.
+//
+// A game's files and its line in the manifest are written as soon as that game is done, so a run that is cut short keeps what it finished.
+//
 // Frames are written once and shown for as long as the plan says (ffmpeg's concat demuxer), so holds on the
 // markers and on the final score cost nothing.
 
-import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
-import { join } from "node:path"
+import { spawn, spawnSync } from "node:child_process"
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { basename, join } from "node:path"
 
 import { Resvg } from "@resvg/resvg-js"
 import satori from "satori"
 
 import { getGames, getSeason } from "../../lib/lab/data"
-import { type ClipEntry, type ClipManifest, CLIP_VERSION, KINDS, clipHash, clipPath, staleGames } from "../../lib/clips/manifest"
+import { type ClipEntry, type ClipManifest, CLIP_VERSION, KINDS, clipCurve, clipHash, clipPath, staleGames } from "../../lib/clips/manifest"
 import { CLIP_SIZES, type ClipKind, buildClipSpec, planFrames, renderClipFrame } from "../../lib/clips/story"
 import { ogFonts } from "../../lib/og/fonts"
 
@@ -54,11 +60,41 @@ async function drawFrames(spec: NonNullable<ReturnType<typeof buildClipSpec>>, k
 	return plan
 }
 
+/** Draws one size of one game into `dir`, with the GIF and the poster when it is the landscape one. Runs in a child process. */
+async function drawSize(week: number, kind: ClipKind, dir: string) {
+	const game = getGames().find((g) => g.week === week)
+	const spec = game && buildClipSpec(game, getSeason().team)
+	if (!spec) throw new Error(`Week ${week}: nothing to draw`)
+	const tmp = join(dir, `frames-${kind}`)
+	mkdirSync(tmp, { recursive: true })
+	await drawFrames(spec, kind, tmp)
+	const list = ["-f", "concat", "-safe", "0", "-i", join(tmp, "list.txt")]
+	const mp4 = join(dir, basename(clipPath(week, kind)))
+	ffmpeg([...list, "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-movflags", "+faststart", "-an", mp4])
+	if (kind === "landscape") {
+		ffmpeg([...list, "-vf", "fps=10,scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=48[p];[b][p]paletteuse=dither=bayer:bayer_scale=4", "-loop", "0", join(dir, basename(clipPath(week, "gif")))])
+		ffmpeg(["-sseof", "-0.5", "-i", mp4, "-frames:v", "1", "-q:v", "4", join(dir, basename(clipPath(week, "poster")))])
+	}
+	rmSync(tmp, { recursive: true, force: true })
+}
+
+function drawInChild(week: number, kind: ClipKind, dir: string): Promise<void> {
+	return new Promise((resolve, reject) => {
+		const child = spawn(process.execPath, [process.argv[1], "--draw", kind, "--week", String(week), "--out", dir], { stdio: "inherit" })
+		child.on("error", reject)
+		child.on("exit", (code, signal) => (code === 0 ? resolve() : reject(new Error(`Week ${week} ${kind}: stopped with ${signal ?? `code ${code}`}`))))
+	})
+}
+
 async function main() {
+	const one = arg("draw")
+	if (one) return drawSize(Number(arg("week")), one as ClipKind, arg("out") as string)
+
 	const out = arg("out") ?? "public/lab/clips"
 	const manifestPath = arg("manifest") ?? "data/lab/clips.json"
 	const kinds = (arg("sizes")?.split(",") ?? KINDS) as ClipKind[]
 	const games = getGames()
+	const team = getSeason().team
 	let manifest: ClipManifest | null = null
 	if (existsSync(manifestPath)) {
 		try {
@@ -68,7 +104,7 @@ async function main() {
 		}
 	}
 	const week = arg("week")
-	const todo = week ? games.filter((g) => String(g.week) === week) : flag("all") ? games : staleGames(games, manifest)
+	const todo = week ? games.filter((g) => String(g.week) === week) : flag("all") ? games : staleGames(games, manifest, team)
 	if (!todo.length) {
 		console.log("All clips are up to date.")
 		return
@@ -79,7 +115,7 @@ async function main() {
 		generatedAt: new Date().toISOString(),
 		games: manifest?.version === CLIP_VERSION ? { ...manifest.games } : {},
 	}
-	const team = getSeason().team
+	let failed = 0
 	for (const game of todo) {
 		const spec = buildClipSpec(game, team)
 		if (!spec) {
@@ -87,35 +123,32 @@ async function main() {
 			continue
 		}
 		console.log(`Week ${game.week}: drawing`)
-		const files = {} as ClipEntry["files"]
-		const bytes = {} as ClipEntry["bytes"]
-		let seconds = 0
-		for (const kind of kinds) {
-			const tmp = join(out, `.tmp-week-${game.week}-${kind}`)
-			rmSync(tmp, { recursive: true, force: true })
-			mkdirSync(tmp, { recursive: true })
-			const plan = await drawFrames(spec, kind, tmp)
-			seconds = plan.seconds
-			const mp4 = join(out, `week-${game.week}-${kind}.mp4`)
-			ffmpeg(["-f", "concat", "-safe", "0", "-i", join(tmp, "list.txt"), "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-movflags", "+faststart", "-an", mp4])
-			files[kind] = clipPath(game.week, kind)
-			bytes[kind] = statSync(mp4).size
-			if (kind === "landscape") {
-				const gif = join(out, `week-${game.week}.gif`)
-				ffmpeg(["-f", "concat", "-safe", "0", "-i", join(tmp, "list.txt"), "-vf", "fps=10,scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=48[p];[b][p]paletteuse=dither=bayer:bayer_scale=4", "-loop", "0", gif])
-				files.gif = clipPath(game.week, "gif")
-				bytes.gif = statSync(gif).size
-				const poster = join(out, `week-${game.week}-poster.jpg`)
-				ffmpeg(["-sseof", "-0.5", "-i", mp4, "-frames:v", "1", "-q:v", "4", poster])
-				files.poster = clipPath(game.week, "poster")
-				bytes.poster = statSync(poster).size
+		const dir = mkdtempSync(join(tmpdir(), `clip-week-${game.week}-`))
+		try {
+			const results = await Promise.allSettled(kinds.map((kind) => drawInChild(game.week, kind, dir)))
+			const bad = results.find((r): r is PromiseRejectedResult => r.status === "rejected")
+			if (bad) throw bad.reason
+			const files = {} as ClipEntry["files"]
+			const bytes = {} as ClipEntry["bytes"]
+			for (const what of [...KINDS, "gif", "poster"] as const) {
+				const name = basename(clipPath(game.week, what))
+				if (!existsSync(join(dir, name))) continue
+				copyFileSync(join(dir, name), join(out, name))
+				files[what] = clipPath(game.week, what)
+				bytes[what] = statSync(join(out, name)).size
 			}
-			rmSync(tmp, { recursive: true, force: true })
+			next.games[String(game.week)] = { week: game.week, hash: clipHash(game), curve: clipCurve(spec), seconds: Math.round(planFrames(spec).seconds * 10) / 10, files, bytes }
+			writeFileSync(manifestPath, `${JSON.stringify(next, null, 1)}\n`)
+		} catch (err) {
+			// One game that cannot be drawn must not cost the others theirs.
+			failed++
+			console.error(err)
+		} finally {
+			rmSync(dir, { recursive: true, force: true })
 		}
-		next.games[String(game.week)] = { week: game.week, hash: clipHash(game), seconds: Math.round(seconds * 10) / 10, files, bytes }
 	}
-	writeFileSync(manifestPath, `${JSON.stringify(next, null, 1)}\n`)
-	console.log(`Wrote ${manifestPath}`)
+	console.log(`Drew ${todo.length - failed} of ${todo.length} games into ${out}`)
+	if (failed) process.exitCode = 1
 }
 
 main().catch((err) => {

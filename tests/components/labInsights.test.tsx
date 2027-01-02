@@ -33,7 +33,7 @@ describe("<TopPlays />", () => {
 
 	it("links each season play to its game", () => {
 		render(<TopPlays plays={seasonTopPlays(games, "LV", 3)} scope="season" stamp={1} linkGames />)
-		expect(screen.getAllByRole("link", { name: /Week \d vs / })).toHaveLength(3)
+		expect(screen.getAllByRole("link", { name: /Week \d+ vs / })).toHaveLength(3)
 	})
 
 	it("renders nothing without plays", () => {
