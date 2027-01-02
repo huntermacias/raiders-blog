@@ -55,7 +55,7 @@ module.exports = {
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
       {
-        source: "/lab/players/compare",
+        source: "/lab/players/compare/:view(view)?",
         headers: [{ key: "Vercel-CDN-Cache-Control", value: "max-age=3600, stale-while-revalidate=86400" }],
       },
     ]

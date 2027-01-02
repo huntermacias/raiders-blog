@@ -1,5 +1,5 @@
 import { OVERALL_WORD } from "@/lib/lab/playersKit"
-import Link from "@/components/SiteLink"
+import CompareLink from "@/components/lab/players/CompareLink"
 import { type Career, careerLine } from "@/lib/lab/seasonKit"
 import { type PlayerGroup, type PlayersData, ordinal, shownPct, statInfo } from "@/lib/lab/playersKit"
 
@@ -8,7 +8,7 @@ import { type PlayerGroup, type PlayersData, ordinal, shownPct, statInfo } from 
  * measured against that season's own league, so rows are comparable. The season being played is the last row and is marked, because
  * a few games is a small sample. Plain table, no script: it reads the same in a search result, a screen reader and a phone.
  */
-export default function CareerTable({ career, group, name, data, usesHistory, selfHref = null }: { career: Career; group: PlayerGroup; name: string; data: PlayersData; usesHistory: boolean; selfHref?: { href: string; season: number } | null }) {
+export default function CareerTable({ career, group, name, data, usesHistory, selfHref = null }: { career: Career; group: PlayerGroup; name: string; data: PlayersData; usesHistory: boolean; selfHref?: { query: string; season: number } | null }) {
 	const line = careerLine(career, data)
 	const hasOverall = career.rows.some((r) => r.overall !== null)
 	const rows = [...career.rows].reverse()
@@ -80,9 +80,9 @@ export default function CareerTable({ career, group, name, data, usesHistory, se
 			</p>
 			{selfHref ? (
 				<p className="m-0 mt-3">
-					<Link href={selfHref.href} className="inline-flex min-h-[44px] items-center rounded-xl border border-lab-line-strong bg-lab-surface px-4 py-2 text-sm font-semibold text-lab-ink hover:border-lab-ink" data-testid="career-self">
+					<CompareLink query={selfHref.query} className="inline-flex min-h-[44px] items-center rounded-xl border border-lab-line-strong bg-lab-surface px-4 py-2 text-sm font-semibold text-lab-ink hover:border-lab-ink" data-testid="career-self">
 						{name} in {selfHref.season} against {name} now
-					</Link>
+					</CompareLink>
 				</p>
 			) : null}
 		</div>

@@ -1,7 +1,7 @@
 "use client"
 
-import Link from "@/components/SiteLink"
-import { type CompareConfig, compareUrl } from "@/lib/lab/compareKit"
+import CompareLink from "@/components/lab/players/CompareLink"
+import { type CompareConfig, configQuery } from "@/lib/lab/compareKit"
 import { trackPlayers } from "@/lib/lab/track"
 
 export type SeasonSide = {
@@ -33,18 +33,16 @@ export default function CompareSeasons({ cfg, current, a, b }: { cfg: CompareCon
 			<nav aria-label="Season" className="flex flex-wrap items-center gap-1 rounded-xl border border-lab-line bg-lab-tint p-1">
 				<span className="px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-lab-muted">Season</span>
 				{both.map((s) => (
-					<Link
+					<CompareLink
 						key={s}
-						href={compareUrl({ ...cfg, sa: val(s), sb: val(s) })}
-						rel="nofollow"
+						query={configQuery({ ...cfg, sa: val(s), sb: val(s) })}
 						scroll={false}
-						prefetch={false}
 						onClick={() => hit("both", s)}
 						aria-current={same && a.shown === s ? "true" : undefined}
 						className={pill(same && a.shown === s)}
 					>
 						{label(s)}
-					</Link>
+					</CompareLink>
 				))}
 			</nav>
 			) : null}
@@ -63,18 +61,16 @@ export default function CompareSeasons({ cfg, current, a, b }: { cfg: CompareCon
 						<nav key={side} aria-label={`Season for ${who.name}`} className="flex flex-wrap items-center gap-1">
 							<span className="mr-1 min-w-[7rem] text-sm font-semibold text-lab-ink">{who.name}</span>
 							{who.seasons.map((s) => (
-								<Link
+								<CompareLink
 									key={s}
-									href={compareUrl({ ...cfg, ...(side === "a" ? { sa: val(s) } : { sb: val(s) }) })}
-									rel="nofollow"
+									query={configQuery({ ...cfg, ...(side === "a" ? { sa: val(s) } : { sb: val(s) }) })}
 									scroll={false}
-									prefetch={false}
 									onClick={() => hit(side, s)}
 									aria-current={who.shown === s ? "true" : undefined}
 									className={`${pill(who.shown === s)} border border-lab-line`}
 								>
 									{label(s)}
-								</Link>
+								</CompareLink>
 							))}
 						</nav>
 					))}

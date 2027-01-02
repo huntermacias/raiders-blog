@@ -1,12 +1,18 @@
 import { NextResponse, type NextRequest } from "next/server"
 
-import { HUMAN_COOKIE, checkCompare, checkLab, checkOg, type Verdict } from "./lib/og/guard"
+import { HUMAN_COOKIE, checkCompare, checkLab, checkOg, isConfiguredCompare, type Verdict } from "./lib/og/guard"
 import { proofPage } from "./lib/og/proofPage"
 
 // Runs on the Edge in front of the share-card renderer and the Player Lab (see lib/og/guard.ts). Every other request on the site skips it.
 // It reads the user agent, one request header and one cookie; it never touches the data files.
 export function middleware(req: NextRequest) {
 	const { pathname, search } = req.nextUrl
+	if (pathname === "/lab/players/compare/view" || pathname === "/lab/players/compare/preview") {
+		// Where this file sends a comparison once it is let through. Nobody has a link to either, and asking for one by name would skip the check below.
+		const url = req.nextUrl.clone()
+		url.pathname = "/lab/players/compare"
+		return NextResponse.redirect(url, 308)
+	}
 	const ua = req.headers.get("user-agent")
 	const verdict: Verdict =
 		pathname === "/api/og"
@@ -42,6 +48,12 @@ export function middleware(req: NextRequest) {
 			status: 200,
 			headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" },
 		})
+	}
+	if (pathname === "/lab/players/compare" && isConfiguredCompare(search)) {
+		// The bare tool is a file; only a comparison someone asked for is rendered.
+		const url = req.nextUrl.clone()
+		url.pathname = "/lab/players/compare/view"
+		return NextResponse.rewrite(url)
 	}
 	return NextResponse.next()
 }

@@ -127,6 +127,7 @@ describe("<CompareControls />", () => {
 		render(<CompareControls {...props} />)
 		const links = screen.getAllByRole("link")
 		expect(links).toHaveLength(2)
+		fireEvent.pointerEnter(links[1])
 		expect(links[1].getAttribute("href")).toBe(`/lab/players/compare?${configQuery({ ...cfg, range: "form" })}`)
 		expect(screen.getByText("Before that").closest("a")).toBeNull()
 		expect(links[0].getAttribute("aria-current")).toBe("true")

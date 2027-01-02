@@ -68,13 +68,14 @@ import { type Career, careerOf } from "@/lib/lab/seasonKit"
 
 import CareerTable from "@/components/lab/players/CareerTable"
 
-import { compareUrl } from "@/lib/lab/compareKit"
+import CompareLink from "@/components/lab/players/CompareLink"
+import { configQuery } from "@/lib/lab/compareKit"
 
 import { getSituations } from "@/lib/lab/situationData"
 
 import { SIT_BOARDS, type Role, sitBoardHref, situationView } from "@/lib/lab/situationsKit"
 
-import { boardHref, cardStyle, compareHref, profileHref, teamName } from "@/lib/lab/playerView"
+import { boardHref, cardStyle, comparePair, profileHref, teamName } from "@/lib/lab/playerView"
 
 import {
 
@@ -238,7 +239,7 @@ function similarBasis(group: PlayerGroup): string {
 
 /** The link that sets him against himself: his latest finished season against the one being played. */
 
-function selfOf(row: PlayerRow, career: Career | null, current: number): { href: string; season: number } | null {
+function selfOf(row: PlayerRow, career: Career | null, current: number): { query: string; season: number } | null {
 
   const past = (career?.rows ?? []).filter((r) => r.season < current)
 
@@ -246,7 +247,7 @@ function selfOf(row: PlayerRow, career: Career | null, current: number): { href:
 
   if (!last) return null
 
-  return { href: compareUrl({ a: row.slug, b: row.slug, range: "season", metrics: null, group: row.group, sa: last.season, sb: null }), season: last.season }
+  return { query: configQuery({ a: row.slug, b: row.slug, range: "season", metrics: null, group: row.group, sa: last.season, sb: null }), season: last.season }
 
 }
 
@@ -999,11 +1000,11 @@ function RoleSection({ row, primary }: { row: PlayerRow; primary: boolean }) {
 
                     <p className="m-0 mt-2 text-xs">
 
-                      <Link href={compareHref(row.slug, slug)} rel="nofollow" className="font-semibold text-lab-ink underline decoration-lab-line-strong underline-offset-2">
+                      <CompareLink query={comparePair(row.slug, slug)} className="font-semibold text-lab-ink underline decoration-lab-line-strong underline-offset-2">
 
                         Compare
 
-                      </Link>
+                      </CompareLink>
 
                     </p>
 
@@ -1273,9 +1274,9 @@ export default async function PlayerPage(props: { params: Promise<{ slug: string
           ) : null}
 
           <div className="mt-7 flex flex-wrap items-center gap-2.5 border-t border-lab-line pt-6 text-sm">
-            <Link href={compareHref(p.slug)} rel="nofollow" className="inline-flex min-h-10 items-center justify-center rounded-lg border border-lab-ink bg-lab-ink px-4 py-2 font-semibold text-lab-page transition-opacity hover:opacity-85">
+            <CompareLink query={comparePair(p.slug)} className="inline-flex min-h-10 items-center justify-center rounded-lg border border-lab-ink bg-lab-ink px-4 py-2 font-semibold text-lab-page transition-opacity hover:opacity-85">
               Compare player <span className="ml-2" aria-hidden="true">&rarr;</span>
-            </Link>
+            </CompareLink>
             <Link href={headlineInfo ? boardHref(p.group, headlineInfo.path) : `/lab/players/leaders/${p.group}`} className="inline-flex min-h-10 items-center justify-center rounded-lg border border-lab-line-strong px-4 py-2 font-semibold text-lab-ink transition-colors hover:bg-lab-tint">
               {meta.title} leaderboard
             </Link>

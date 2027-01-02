@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest"
 // Reads sources, so it runs in the plain node environment.
 const root = join(__dirname, "..", "..")
 const read = (f: string) => readFileSync(join(root, f), "utf8")
-const PAGES = ["page.tsx", "[slug]/page.tsx", "leaders/[group]/page.tsx", "leaders/[group]/[stat]/page.tsx", "compare/page.tsx", "value/page.tsx", "situations/[board]/page.tsx"].map((f) => `app/(user)/lab/players/${f}`)
+const PAGES = ["page.tsx", "[slug]/page.tsx", "leaders/[group]/page.tsx", "leaders/[group]/[stat]/page.tsx", "compare/page.tsx", "compare/view/page.tsx", "value/page.tsx", "situations/[board]/page.tsx"].map((f) => `app/(user)/lab/players/${f}`)
 const COMPONENTS = readdirSync(join(root, "components/lab/players")).map((f) => `components/lab/players/${f}`)
 
 describe("the Player Lab", () => {
@@ -81,7 +81,7 @@ describe("what the site learns about readers", () => {
 	it("is wired to the page views, searches, comparisons, boards and stat tabs", () => {
 		expect(read("app/(user)/lab/players/[slug]/page.tsx")).toContain('event="player_view"')
 		expect(read("components/lab/players/BoardPage.tsx")).toContain('event="board_view"')
-		expect(read("app/(user)/lab/players/compare/page.tsx")).toContain('event="player_compare"')
+		expect(read("components/lab/players/CompareView.tsx")).toContain('event="player_compare"')
 		expect(read("components/lab/players/PlayerSearch.tsx")).toContain("player_search_pick")
 		expect(read("components/lab/players/ProgressExplorer.tsx")).toContain("player_stat_tab")
 	})

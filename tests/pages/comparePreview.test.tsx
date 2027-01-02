@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 vi.mock("../../lib/sanity.client", () => ({ readClient: { fetch: vi.fn(async () => null) }, client: { fetch: vi.fn() } }))
 
 import Preview, { generateMetadata as previewMeta } from "../../app/(user)/lab/players/compare/preview/page"
-import { generateMetadata as pageMeta } from "../../app/(user)/lab/players/compare/page"
+import { generateMetadata as pageMeta } from "../../app/(user)/lab/players/compare/view/page"
 import { getPlayers } from "../../lib/lab/data"
 
 const players = getPlayers().players

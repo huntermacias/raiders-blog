@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
-import ComparePage, { generateMetadata } from "../../app/(user)/lab/players/compare/page"
+import ComparePage, { generateMetadata } from "../../app/(user)/lab/players/compare/view/page"
 import { getPlayers } from "../../lib/lab/data"
 
 afterEach(cleanup)
@@ -19,7 +19,10 @@ describe("the comparison page", () => {
 		expect(screen.getByRole("heading", { level: 1, name: /Settle the debate/ })).toBeTruthy()
 		const list = screen.getByTestId("debates")
 		expect(within(list).getAllByRole("link").length).toBeGreaterThan(3)
-		expect(within(list).getAllByRole("link")[0].getAttribute("href")).toMatch(/^\/lab\/players\/compare\?a=.+&b=.+/)
+		const first = within(list).getAllByRole("link")[0]
+		expect(first.getAttribute("href")).toBe("/lab/players/compare")
+		fireEvent.pointerEnter(first)
+		expect(first.getAttribute("href")).toMatch(/^\/lab\/players\/compare\?a=.+&b=.+/)
 	})
 
 	it("builds the face-off, the controls, the radar, every stat, the takeaways and the share section for a pair", async () => {

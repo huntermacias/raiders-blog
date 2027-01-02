@@ -83,17 +83,21 @@ const PREVIEW_BOTS =
 
 export const isLinkPreviewBot = (userAgent: string | null | undefined): boolean => PREVIEW_BOTS.test(userAgent ?? "")
 
+/** Does this address ask for a particular comparison, or is it the bare tool (with or without tracking tags)? */
+export function isConfiguredCompare(search: string): boolean {
+	let configured = false
+	params(search).forEach((_, key) => {
+		if (!TRACKING.test(key)) configured = true
+	})
+	return configured
+}
+
 /**
  * /lab/players/compare: the bare page and its tracking-tagged links are open to everyone. A configured comparison is a tool, not a document: scrapers are
  * refused, a link-preview bot gets the share tags in a small page, and a client with no such cookie gets the page that asks for a tap.
  */
 export function checkCompare(search: string, userAgent: string | null | undefined, humanCookie?: string | null, now: number = Date.now()): Verdict {
-	const q = params(search)
-	let configured = false
-	q.forEach((_, key) => {
-		if (!TRACKING.test(key)) configured = true
-	})
-	if (!configured) return { action: "allow" }
+	if (!isConfiguredCompare(search)) return { action: "allow" }
 	if (search.length > MAX_OG_QUERY) return { action: "deny", status: 414, reason: "query too long" }
 	if (isAutomatedClient(userAgent)) return { action: "deny", status: 403, reason: "automated client" }
 	if (isLinkPreviewBot(userAgent)) return { action: "preview" }

@@ -3,8 +3,8 @@
 import * as React from "react"
 import { useRouter } from "next/navigation"
 
-import Link from "@/components/SiteLink"
-import { type CompareConfig, type RangeId, compareUrl } from "@/lib/lab/compareKit"
+import CompareLink from "@/components/lab/players/CompareLink"
+import { type CompareConfig, type RangeId, compareUrl, configQuery } from "@/lib/lab/compareKit"
 import { trackPlayers } from "@/lib/lab/track"
 
 export type RangeChoice = { id: RangeId; label: string; weeks: string; disabled?: boolean }
@@ -62,19 +62,17 @@ export default function CompareControls({
 							{r.label}
 						</span>
 					) : (
-						<Link
+						<CompareLink
 							key={r.id}
-							href={compareUrl({ ...cfg, range: r.id })}
-						rel="nofollow"
+							query={configQuery({ ...cfg, range: r.id })}
 							scroll={false}
-							prefetch={false}
 							onClick={() => trackPlayers("player_compare_range", { a: cfg.a, b: cfg.b, range: r.id })}
 							aria-current={cfg.range === r.id ? "true" : undefined}
 							className={`rounded-lg px-2 py-2 text-center transition ${cfg.range === r.id ? "bg-lab-ink text-lab-page shadow-sm" : "text-lab-soft hover:bg-lab-hover hover:text-lab-ink"}`}
 						>
 							<span className="block text-xs font-bold sm:text-sm">{r.label}</span>
 							<span className={`block text-[10px] ${cfg.range === r.id ? "opacity-80" : "text-lab-muted"}`}>{r.weeks}</span>
-						</Link>
+						</CompareLink>
 					),
 				)}
 			</nav>

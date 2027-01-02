@@ -161,7 +161,7 @@ describe("what ships alongside the guard", () => {
 	it("the comparison page is cached by the CDN only", () => {
 		const cfg = require("../../next.config.js")
 		return cfg.headers().then((rules: { source: string; headers: { key: string; value: string }[] }[]) => {
-			const r = rules.find((x) => x.source === "/lab/players/compare")!
+			const r = rules.find((x) => x.source.startsWith("/lab/players/compare"))!
 			expect(r.headers.map((h) => h.key)).toEqual(["Vercel-CDN-Cache-Control"])
 		})
 	})

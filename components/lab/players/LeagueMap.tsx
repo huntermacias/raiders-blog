@@ -5,7 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "@/components/SiteLink"
 import { type MapData, defaultAxes, dotsFor, median, nearest, unit } from "@/lib/lab/mapKit"
 import { type PlayerGroup, formatStat, lc, shownPct } from "@/lib/lab/playersKit"
-import { compareHref, profileHref, teamNick } from "@/lib/lab/playerView"
+import CompareLink from "@/components/lab/players/CompareLink"
+import { comparePair, profileHref, teamNick } from "@/lib/lab/playerView"
 import { trackPlayers } from "@/lib/lab/track"
 
 const REACH = 24
@@ -241,9 +242,9 @@ export default function LeagueMap({ group, focal, headline, peers, initialX, ini
 									<>
 										{" "}
 										&middot;{" "}
-										<Link href={compareHref(focal[0], sel.slug)} rel="nofollow" className="font-semibold underline decoration-lab-line-strong underline-offset-2">
+										<CompareLink query={comparePair(focal[0], sel.slug)} className="font-semibold underline decoration-lab-line-strong underline-offset-2">
 											Compare
-										</Link>
+										</CompareLink>
 									</>
 								) : null}
 							</p>

@@ -398,8 +398,7 @@ export type Take = {
 	verdict: { lead: "a" | "b" | "even"; text: string }
 	/** Why the pick is worth arguing, one sentence. */
 	because: string
-	href: string
-	/** The query for the compare card and link. */
+	/** The query for the compare card and link. Not a whole address: this is written into the page. */
 	query: string
 }
 
@@ -438,7 +437,6 @@ function verdictFor(data: PlayersData, a: PlayerRow, b: PlayerRow): Take["verdic
 }
 
 const compareQuery = (a: string, b: string) => `a=${a}&b=${b}`
-const compareHref = (a: string, b: string) => `/lab/players/compare?${compareQuery(a, b)}`
 
 /**
  * The box-score trap: two players at a position where the one with more yards is graded lower per play. The pair that makes the biggest
@@ -473,7 +471,6 @@ export function boxScoreTrap(data: PlayersData): Take | null {
 		b: contender(data, best.b, "yds"),
 		verdict: v,
 		because: `${best.a.name} leads in ${yardsLabel}. The Lab grades what each man does with the plays he gets, and sees it the other way.`,
-		href: compareHref(best.a.slug, best.b.slug),
 		query: compareQuery(best.a.slug, best.b.slug),
 	}
 }
@@ -494,7 +491,6 @@ export function raiderVsBest(data: PlayersData, skip: Set<string>): Take | null 
 			b: contender(data, d.b),
 			verdict: v,
 			because: `${GROUP_META[d.a.group].title}: ${d.a.name} against the highest-graded ${GROUP_META[d.a.group].single.toLowerCase()} in the league.`,
-			href: compareHref(d.a.slug, d.b.slug),
 			query: compareQuery(d.a.slug, d.b.slug),
 		}
 	}
@@ -515,7 +511,6 @@ export function tooClose(data: PlayersData, skip: Set<string>): Take | null {
 			b: contender(data, d.b),
 			verdict: v,
 			because: `The two highest-graded ${GROUP_META[d.a.group].peers} in the league this season.`,
-			href: compareHref(d.a.slug, d.b.slug),
 			query: compareQuery(d.a.slug, d.b.slug),
 		}
 	}

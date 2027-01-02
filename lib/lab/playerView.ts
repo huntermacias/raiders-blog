@@ -28,7 +28,8 @@ export function cardStyle(team: string): CSSProperties {
 
 export const profileHref = (slug: string) => `/lab/players/${slug}`
 export const boardHref = (group: PlayerGroup, path: string) => `/lab/players/leaders/${group}/${path}`
-export const compareHref = (a: string, b?: string) => `/lab/players/compare?a=${encodeURIComponent(a)}${b ? `&b=${encodeURIComponent(b)}` : ""}`
+/** The query of a comparison, for CompareLink: pages never print the whole address (see components/lab/players/CompareLink.tsx). */
+export const comparePair = (a: string, b?: string) => `a=${encodeURIComponent(a)}${b ? `&b=${encodeURIComponent(b)}` : ""}`
 
 /**
  * The two sides' colors as CSS values. The first is the page's accent for his team (set by cardStyle); the second is the opponent's second

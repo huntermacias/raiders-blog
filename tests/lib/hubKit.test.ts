@@ -130,7 +130,7 @@ describe("the takes", () => {
 		for (const t of hub.takes) {
 			const c = buildComparison(hub.input.players, { a: t.a.slug, b: t.b.slug, range: "season", metrics: null, group: null, sa: null, sb: null })!
 			expect(t.verdict.lead, t.id).toBe(c.overall.lead ?? "even")
-			expect(t.href).toBe(`/lab/players/compare?a=${t.a.slug}&b=${t.b.slug}`)
+			expect(t.query).toBe(`a=${t.a.slug}&b=${t.b.slug}`)
 			expect(t.query).toBe(`a=${t.a.slug}&b=${t.b.slug}`)
 		}
 	})

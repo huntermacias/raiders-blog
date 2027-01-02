@@ -3,7 +3,7 @@
 import { isV2Site } from "@/lib/lab/labMethod"
 import * as React from "react"
 
-import Link from "@/components/SiteLink"
+import CompareLink from "@/components/lab/players/CompareLink"
 import ShareCard from "@/components/lab/ShareCard"
 import { DOWN, UP } from "@/components/lab/players/Bits"
 import { Headshot } from "@/components/lab/players/Media"
@@ -79,9 +79,9 @@ function TakeCard({ take, pick, stamp, onPick }: { take: Take; pick: "a" | "b" |
 				)}
 			</div>
 			<div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
-				<Link href={take.href} className="text-sm font-semibold text-lab-soft underline-offset-4 hover:text-lab-ink hover:underline" onClick={() => trackPlayers("lab_hub_take_compare", { take: take.id })}>
+				<CompareLink query={take.query} className="text-sm font-semibold text-lab-soft underline-offset-4 hover:text-lab-ink hover:underline" onClick={() => trackPlayers("lab_hub_take_compare", { take: take.id })}>
 					Full comparison &rarr;
-				</Link>
+				</CompareLink>
 				{pick && mine ? (
 					<ShareCard
 						target={{ type: "compare", query: take.query, linkQuery: take.query, sharePath: "/lab/players/compare", name: `${take.a.name} vs ${take.b.name}`, file: `raiders-rundown-${take.a.slug}-vs-${take.b.slug}`, campaign: "lab_hub_take" }}

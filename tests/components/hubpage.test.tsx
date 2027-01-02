@@ -119,7 +119,9 @@ describe("Settle it", () => {
 
 	it("links to the full comparison", () => {
 		render(<LabHub />)
-		expect(within(screen.getByTestId(`take-${first.id}`)).getByRole("link", { name: /Full comparison/ }).getAttribute("href")).toBe(first.href)
+		const link = within(screen.getByTestId(`take-${first.id}`)).getByRole("link", { name: /Full comparison/ })
+		fireEvent.pointerEnter(link)
+		expect(link.getAttribute("href")).toBe(`/lab/players/compare?${first.query}`)
 	})
 })
 

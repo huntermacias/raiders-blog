@@ -38,6 +38,7 @@ describe("<CompareSeasons />", () => {
 		const links = within(nav).getAllByRole("link")
 		expect(links.map((l) => l.textContent)).toEqual(seasons.map((s) => (s === data.season ? `${s} so far` : String(s))))
 		expect(links[0].getAttribute("aria-current")).toBe("true")
+		links.forEach((l) => fireEvent.pointerEnter(l))
 		expect(links[1].getAttribute("href")).toContain(`y=${seasons[1]}`)
 		// The current season is no season at all in the address.
 		const now = links[links.length - 1]
@@ -48,6 +49,7 @@ describe("<CompareSeasons />", () => {
 		const { container } = render(<CompareSeasons cfg={cfg({ sa: old })} current={data.season} a={side(old)} b={side(data.season)} />)
 		expect((container.querySelector("details") as HTMLDetailsElement).open).toBe(true)
 		const navs = screen.getAllByRole("navigation", { name: `Season for ${x.name}` })
+		screen.getAllByRole("link").forEach((l) => fireEvent.pointerEnter(l))
 		expect(navs).toHaveLength(2)
 		const second = within(navs[1]).getAllByRole("link")
 		expect(second[1].getAttribute("href")).toContain(`ya=${old}`)
@@ -136,8 +138,9 @@ describe("<CareerTable />", () => {
 	})
 
 	it("links to the man against himself", () => {
-		render(<CareerTable career={career} group={row.group} name={row.name} data={data} usesHistory selfHref={{ href: "/lab/players/compare?a=x&b=x&ya=2024", season: 2024 }} />)
+		render(<CareerTable career={career} group={row.group} name={row.name} data={data} usesHistory selfHref={{ query: "a=x&b=x&ya=2024", season: 2024 }} />)
 		const a = screen.getByTestId("career-self")
+		fireEvent.pointerEnter(a)
 		expect(a.getAttribute("href")).toBe("/lab/players/compare?a=x&b=x&ya=2024")
 		expect(a.textContent).toContain("in 2024 against")
 	})

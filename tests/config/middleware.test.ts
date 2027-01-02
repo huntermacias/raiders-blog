@@ -15,10 +15,26 @@ describe("middleware", () => {
 	})
 
 	it("lets a reader's card and comparison through", () => {
-		for (const path of ["/api/og?type=player&slug=brock-bowers", "/lab/players/compare?a=x&b=y", "/lab/players/compare"]) {
+		for (const path of ["/api/og?type=player&slug=brock-bowers", "/lab/players/compare", "/lab/players/compare?utm_source=x&v=1"]) {
 			const res = middleware(req(path, BROWSER, HUMAN))
 			expect(res.status).toBe(200)
 			expect(res.headers.get("x-middleware-next")).toBe("1")
+		}
+	})
+
+	it("renders a comparison only for a browser someone has used, at the page behind the public address", () => {
+		const res = middleware(req("/lab/players/compare?a=x&b=y", BROWSER, HUMAN))
+		expect(res.status).toBe(200)
+		expect(res.headers.get("x-middleware-rewrite")).toBe("https://www.raidersrundown.com/lab/players/compare/view?a=x&b=y")
+	})
+
+	it("sends anyone who names an inner page back to the public address, cookie or not, so the check cannot be walked around", () => {
+		for (const inner of ["view", "preview"]) {
+			for (const cookie of [undefined, HUMAN]) {
+				const res = middleware(req(`/lab/players/compare/${inner}?a=x&b=y`, BROWSER, cookie))
+				expect(res.status).toBe(308)
+				expect(res.headers.get("location")).toBe("https://www.raidersrundown.com/lab/players/compare?a=x&b=y")
+			}
 		}
 	})
 
