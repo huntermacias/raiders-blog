@@ -71,18 +71,20 @@ describe("the guide's probabilities", () => {
 	it("agrees with itself: the baseline is the average of a game's two sides, weighted by how often each happened", () => {
 		for (const g of data.games) {
 			const [nH, nA] = g.n
-			if (nH + nA === 0) continue // played out exactly: the two sides are weighted by the game's own chance instead
-			if (nH < 120 || nA < 120) continue // too few seasons on a side to compare
+			// Counted exactly: n is a number of endings, not of seasons, so the two sides are weighted by the game's own chance instead.
+			if (!data.exact && (nH < 120 || nA < 120)) continue // too few seasons on a side to compare
+			const wH = data.exact ? g.pHome / SCALE : nH / (nH + nA)
 			for (let f = 0; f < data.baseline.length; f++) {
-				const mix = (nH * g.H[f] + nA * g.A[f]) / (nH + nA)
+				const mix = wH * g.H[f] + (1 - wH) * g.A[f]
 				// The seasons in which this game was tied sit on neither side, so the two sides can miss the baseline by at most their share.
-				const tied = 1 - (nH + nA) / data.sims
+				const tied = data.exact ? 0 : 1 - (nH + nA) / data.sims
 				expect(Math.abs(mix - data.baseline[f]), `${g.id} #${f}`).toBeLessThanOrEqual(3 + tied * SCALE)
 			}
 		}
 	})
 
 	it("simulated each game's home wins as often as its win chance says, within simulation error", () => {
+		if (data.exact) return // nothing was simulated: every ending was counted once and weighted by its chance
 		for (const g of data.games) {
 			const n = g.n[0] + g.n[1]
 			if (n === 0) continue

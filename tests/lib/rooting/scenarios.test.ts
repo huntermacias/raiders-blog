@@ -8,7 +8,7 @@ import { NFL_LEAGUE } from "@/lib/playoffs/season"
 import { stretch, logistic } from "@/lib/ratings/model"
 import { getRooting } from "@/lib/rooting/data"
 import { makeContext, simulateConditional, simulatePairs } from "@/lib/rooting/engine"
-import { baselineOf, combosFor } from "@/lib/rooting/guide"
+import { actionable, baselineOf, combosFor, rankGames } from "@/lib/rooting/guide"
 import { GOALS, type RootingData, SCALE } from "@/lib/rooting/types"
 
 import { lateSeason } from "./helpers"
@@ -106,19 +106,29 @@ describe("conditioning on a result is Bayes' rule on team strength; forcing a re
 describe("the stored two-game tables", () => {
 	const data = getRooting() as RootingData
 
-	it("exist for the Raiders and stay inside the single-game numbers they are built from", () => {
-		const { best, worst } = combosFor(data, "LV", "playoffs")
-		const base = baselineOf(data, "LV", "playoffs") as number
-		expect(best.length).toBeGreaterThan(0)
-		for (const c of [...best, ...worst]) {
-			expect(c.p).toBeGreaterThanOrEqual(0)
-			expect(c.p).toBeLessThanOrEqual(1)
-			expect(c.chance).toBeGreaterThan(0)
-			expect(c.chance).toBeLessThan(1)
-			expect(c.interaction).toBeCloseTo(c.p - c.additive, 10)
+	it("exist for every team with two games that matter, and stay inside the single-game numbers they are built from", () => {
+		for (const team of data.teams) {
+			for (const goal of ["playoffs", "top10"] as const) {
+				const { best, worst } = combosFor(data, team, goal)
+				const label = `${team} ${goal}`
+				// A team that is out, or in, has no game left that moves its odds, so it has no pairs either.
+				if (actionable(rankGames(data, team, goal)).length < 2) {
+					expect(best, label).toEqual([])
+					continue
+				}
+				const base = baselineOf(data, team, goal) as number
+				expect(best.length, label).toBeGreaterThan(0)
+				for (const c of [...best, ...worst]) {
+					expect(c.p).toBeGreaterThanOrEqual(0)
+					expect(c.p).toBeLessThanOrEqual(1)
+					expect(c.chance).toBeGreaterThan(0)
+					expect(c.chance).toBeLessThan(1)
+					expect(c.interaction).toBeCloseTo(c.p - c.additive, 10)
+				}
+				expect(best[0].p, label).toBeGreaterThanOrEqual(base - 0.01)
+				expect(worst[0].p, label).toBeLessThanOrEqual(base + 0.01)
+			}
 		}
-		expect(best[0].p).toBeGreaterThanOrEqual(base - 0.01)
-		expect(worst[0].p).toBeLessThanOrEqual(base + 0.01)
 	})
 
 	it("each table's cells add up to (nearly) every simulated season, and average back to the baseline", () => {

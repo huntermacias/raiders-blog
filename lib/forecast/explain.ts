@@ -39,8 +39,9 @@ export function explainChange(data: RootingData, team: string, goal: Goal, logs:
 	const since = sinceLastWeek(data, team, goal)
 	let replayed: ChangeExplanation["replayed"] = null
 	if (since) {
-		// Two independent samples: the current pass and the smaller snapshot pass.
-		const noise = Math.sqrt(se(now, data.sims) ** 2 + se(since.before, data.sims ? HISTORY_SIMS : 0) ** 2)
+		// Two independent samples: the current pass (no error once every ending is counted exactly) and the smaller snapshot pass, which
+		// is still a sample then: at the end of any week but the last, a whole week of games is left, too many to count.
+		const noise = Math.sqrt(se(now, data.sims) ** 2 + se(since.before, HISTORY_SIMS) ** 2)
 		replayed = { week: since.week, before: since.before, change: since.change, noise, withinNoise: Math.abs(since.change) <= 2 * noise }
 	}
 	const results = completedFor(data, team, goal)
