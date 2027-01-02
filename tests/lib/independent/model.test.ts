@@ -36,8 +36,9 @@ describe("the forecast contract", () => {
 
 	it("fingerprints the schedule the forecast was made from, and nothing else", () => {
 		expect(guide.contract.scheduleSnapshot).toBe(scheduleFingerprint(games))
-		const open = games.find((g) => g.status !== "final")!
-		const changed = games.map((g) => (g.id === open.id ? { ...g, status: "final" as const, homeScore: 21, awayScore: 20, winner: g.homeTeam } : g))
+		// One game with a different result: the last of the season, whether or not it has been played.
+		const last = games[games.length - 1]
+		const changed = games.map((g) => (g.id === last.id ? { ...g, status: "final" as const, homeScore: (g.homeScore ?? 20) + 1, awayScore: g.awayScore ?? 20, winner: g.homeTeam } : g))
 		expect(scheduleFingerprint(changed)).not.toBe(guide.contract.scheduleSnapshot)
 		expect(scheduleFingerprint([...games].reverse())).toBe(scheduleFingerprint(games))
 	})

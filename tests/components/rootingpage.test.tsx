@@ -2,6 +2,10 @@
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+// A fixed point in the season (results through December 13), so these tests do not change as games are played. See tests/fixtures/midseason.
+vi.mock("@/data/lab/schedule.json", async () => await import("../fixtures/midseason/schedule.json"))
+vi.mock("@/data/lab/rooting.json", async () => await import("../fixtures/midseason/rooting.json"))
+
 vi.mock("../../lib/sanity.client", () => ({ readClient: { fetch: vi.fn(async () => null) }, client: { fetch: vi.fn() } }))
 
 const board = vi.hoisted(() => ({ value: [] as unknown[], fail: false }))

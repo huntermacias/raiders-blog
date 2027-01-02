@@ -1,6 +1,10 @@
 import { existsSync } from "node:fs"
 import { join } from "node:path"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
+
+// A fixed point in the season (results through December 13), so these tests do not change as games are played. See tests/fixtures/midseason.
+vi.mock("@/data/lab/schedule.json", async () => await import("../fixtures/midseason/schedule.json"))
+vi.mock("@/data/lab/rooting.json", async () => await import("../fixtures/midseason/rooting.json"))
 
 import { getHub } from "../../lib/lab/hub"
 import { type Drop, type HubInput, type Pulse, buildDrops, buildPulse, buildTakes, pickLine, sinceLast, toolTeasers, unitRanks } from "../../lib/lab/hubKit"

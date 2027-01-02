@@ -1,6 +1,10 @@
 // The guide's live and look-ahead behaviour, read straight from the stored forecast.
 
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
+
+// A fixed point in the season (results through December 13), so these tests do not change as games are played. See tests/fixtures/midseason.
+vi.mock("@/data/lab/schedule.json", async () => await import("../../fixtures/midseason/schedule.json"))
+vi.mock("@/data/lab/rooting.json", async () => await import("../../fixtures/midseason/rooting.json"))
 
 import { getGames } from "@/lib/playoffs/data"
 import { NFL_LEAGUE } from "@/lib/playoffs/season"

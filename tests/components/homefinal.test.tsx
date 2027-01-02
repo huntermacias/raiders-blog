@@ -2,6 +2,10 @@
 import { cleanup, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+// A fixed point in the season (results through December 13), so these tests do not change as games are played. See tests/fixtures/midseason.
+vi.mock("@/data/lab/schedule.json", async () => await import("../fixtures/midseason/schedule.json"))
+vi.mock("@/data/lab/rooting.json", async () => await import("../fixtures/midseason/rooting.json"))
+
 import GameDayHub from "../../components/home/GameDayHub"
 import LabBand from "../../components/home/LabBand"
 import { hubState, playedGames } from "../../lib/home"
