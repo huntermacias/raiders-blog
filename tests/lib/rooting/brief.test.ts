@@ -1,7 +1,11 @@
 // The redesigned page shows the forecast's numbers; it must not make any. Every figure in the findings, the charts' series and
 // the two-game grid is checked here against the stored value it came from.
 
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
+
+// A fixed point in the season (results through December 13), so these tests do not change as games are played. See tests/fixtures/midseason.
+vi.mock("@/data/lab/schedule.json", async () => await import("../../fixtures/midseason/schedule.json"))
+vi.mock("@/data/lab/rooting.json", async () => await import("../../fixtures/midseason/rooting.json"))
 
 import { getAvailability, teamAbsences } from "@/lib/availability/data"
 import { explainChange } from "@/lib/forecast/explain"

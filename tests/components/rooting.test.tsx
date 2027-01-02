@@ -3,6 +3,10 @@ import { track } from "@vercel/analytics"
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+// A fixed point in the season (results through December 13), so these tests do not change as games are played. See tests/fixtures/midseason.
+vi.mock("@/data/lab/schedule.json", async () => await import("../fixtures/midseason/schedule.json"))
+vi.mock("@/data/lab/rooting.json", async () => await import("../fixtures/midseason/rooting.json"))
+
 import RootingControls from "../../components/rooting/RootingControls"
 import RootingGame from "../../components/rooting/RootingGame"
 import { OddsRange } from "../../components/rooting/parts"
