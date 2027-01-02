@@ -18,7 +18,7 @@ paths=("$@")
 
 # Every push to main is a Vercel build, and every build empties the CDN and ISR caches (so share cards and pages are drawn again). The data jobs
 # rebuild their files from the feeds on every run, so holding a commit back loses nothing: the next run produces the same files plus anything newer,
-# and commits them once enough time has passed. A person starting the job by hand (workflow_dispatch) is never held.
+# and commits them once enough time has passed. Jobs whose own schedule is already sparse set the hold to 0 in their workflow. A person starting the job by hand (workflow_dispatch) is never held.
 # DATA_COMMIT_MIN_MINUTES is the shortest gap between two data commits from the bot (set it to 0 to switch the hold off). By default it is 12 hours,
 # 4 hours on Sunday and Monday (UTC), when the week's games land, and 3 hours on any day for the Rooting Guide, whose results are what a reader checks.
 case "$(date -u +%u)" in 7|1) default_hold=240 ;; *) default_hold=720 ;; esac

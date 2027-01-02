@@ -3,7 +3,7 @@ import { updatedText } from "@/lib/lab/unitsKit"
 /** How often each kind of Lab data is rebuilt, in words a reader can use. Keep in step with the workflows in .github/workflows. */
 const KINDS = {
 	/** units.json and scouting.json: units.yml (Sunday to Wednesday every 2 hours, Thursday to Saturday three times a day). */
-	grades: { what: "Grades updated", note: "Rechecked every few hours on game days" },
+	grades: { what: "Grades updated", note: "Rechecked at least once a day in season" },
 	/** schedule.json (and rooting.json): rooting.yml, a few hours after games end. */
 	results: { what: "Standings updated", note: "Refreshed a few hours after games end" },
 	/** rooting.json. */

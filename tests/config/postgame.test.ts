@@ -27,7 +27,7 @@ describe("the postgame pipeline", () => {
 
 	describe("postgame.yml", () => {
 		const yml = read(".github/workflows/postgame.yml")
-		it("runs on a schedule and by hand, with read-only access to the repo", () => {
+		it("can be run by hand, and keeps its schedule written down for when the secret is added, with read-only access to the repo", () => {
 			expect(yml).toMatch(/cron:/)
 			expect(yml).toMatch(/workflow_dispatch/)
 			expect(yml).toMatch(/contents: read/)

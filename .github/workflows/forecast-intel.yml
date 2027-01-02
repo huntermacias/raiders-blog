@@ -8,14 +8,14 @@ name: Refresh forecast intelligence
 #
 # The inputs are nflverse's public files (scores, play-by-play, rosters, snap counts, injury reports), which are updated overnight
 # after games and through the week. So this runs in the morning (UTC afternoon) on Tuesday and Wednesday for the results, and on
-# Friday and Saturday for the week's injury reports. It can also be started by hand.
+# Friday and Saturday for the week's injury reports, September to January. It can also be started by hand.
 #
 # If any step fails, nothing is committed and the pages keep the last good files: the rankings page falls back to saying its ratings
 # are behind, and the guide hides the second opinion when the ratings do not match the schedule (lib/independent/data.ts).
 on:
   schedule:
-    - cron: "50 13 * * 2,3"
-    - cron: "50 14 * * 5,6"
+    - cron: "50 13 * 1,9-12 2,3"
+    - cron: "50 14 * 1,9-12 5,6"
   workflow_dispatch:
 
 permissions:
@@ -87,6 +87,9 @@ jobs:
         run: yarn vitest run tests/lib/forecast tests/lib/independent tests/lib/mathReport.test.ts
 
       - name: Commit if changed
+        # Four runs a week, so never held back by the push script: a held run would be lost until the next one, days later.
+        env:
+          DATA_COMMIT_MIN_MINUTES: "0"
         run: |
           # The research copies under docs/ are rebuilt by the scripts too; only the site's data files are committed from here.
           git checkout -- docs 2>/dev/null || true

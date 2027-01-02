@@ -10,7 +10,7 @@ import { getScouting } from "@/lib/lab/data"
 import { MAX_GAMES, MIN_GAMES } from "@/lib/lab/history"
 import { getTwinsView } from "@/lib/lab/twins"
 
-// Built from the JSON in the repo, so it is static: it changes when a data refresh (every few hours on game days) is deployed.
+// Built from the JSON in the repo, so it is static: it changes when a data refresh (once or twice a day in season) is deployed.
 
 const SITE_URL = "https://www.raidersrundown.com"
 const PAGE_URL = `${SITE_URL}/lab/season-twins`

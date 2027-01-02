@@ -18,7 +18,7 @@ describe("<UpdatedStamp />", () => {
 		expect(t.textContent).toBe("Sun, Oct 11, 4:35 PM ET")
 		const box = screen.getByTestId("updated-stamp")
 		expect(box.textContent).toContain("Grades updated")
-		expect(box.textContent).toContain("Rechecked every few hours on game days")
+		expect(box.textContent).toContain("Rechecked at least once a day in season")
 	})
 
 	it("words each kind of data for how it is refreshed", () => {

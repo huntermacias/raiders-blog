@@ -638,8 +638,8 @@ export default async function RootingGuidePage(props: Props) {
 					<div id="updates" className="scroll-mt-32 lg:scroll-mt-40 border-b border-lab-line pb-6">
 						<h2 className="m-0 font-serif text-2xl font-bold">How updates work</h2>
 						<p className="mt-3 leading-relaxed text-lab-soft">
-							The forecast is rebuilt by a scheduled job, not while you read. On game days the job looks for new final scores every half hour, from the league&rsquo;s public results and ESPN&rsquo;s scoreboard. A rebuild takes about a minute, but the site holds
-							each new set of data until at least three hours after its previous data update of any kind, to limit how often it is redeployed. So a result can take a few hours to reach these numbers, and sometimes much longer: there is no set time.
+							The forecast is rebuilt by a scheduled job, not while you read. After each window of games (early, late afternoon and night) the job looks for new final scores, from the league&rsquo;s public results and ESPN&rsquo;s scoreboard. A rebuild takes about a minute, but the
+							job often starts late. So a result can take a few hours to reach these numbers, and sometimes much longer: there is no set time.
 						</p>
 						<p className="mt-3 leading-relaxed text-lab-soft">
 							Until then, this page reads the live scoreboard each time it is opened. A game that has finished comes off the list straight away and is shown under &ldquo;Just finished&rdquo;, and the line at the top says how many results the forecast does not

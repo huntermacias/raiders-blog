@@ -8,29 +8,25 @@ const root = join(__dirname, "..", "..")
 const read = (f: string) => readFileSync(join(root, f), "utf8")
 
 describe("the penalty flags refresh", () => {
-	const wf = read(".github/workflows/flags.yml")
+	const wf = read(".github/workflows/units.yml")
 
-	it("runs often through the game days, on a schedule that can be started by hand too, off the minute the grades refresh runs", () => {
-		const crons = (wf.match(/- cron: "[^"]+"/g) ?? []).map((m) => m.slice(8, -1))
-		expect(crons).toHaveLength(2)
-		expect(crons.some((c) => /\*\/2 \* \* 0-3$/.test(c))).toBe(true)
-		expect(crons.some((c) => / 4-6$/.test(c))).toBe(true)
-		expect(wf).toContain("workflow_dispatch:")
-		const units = read(".github/workflows/units.yml")
-		expect(crons[0].split(" ")[0]).not.toBe((units.match(/- cron: "(\d+) \*\/2/) ?? [])[1])
+	it("runs with the team grades, after the player profiles its links come from, and a failure still shows without blocking the grades", () => {
+		expect(wf.indexOf("build_flags.py --season")).toBeGreaterThan(wf.indexOf("build_players.py --season"))
+		expect(wf).toMatch(/id: flags\s*\n\s*continue-on-error: true/)
+		expect(wf).toMatch(/if: steps\.flags\.outcome == 'failure'\s*\n\s*run: exit 1/)
 	})
 
 	it("shares the Lab data lock, so two jobs never edit the same files at once", () => {
 		expect(wf).toMatch(/group: lab-data\s*\n\s*cancel-in-progress: false/)
 	})
 
-	it("tests the script, builds only the season's flags file and commits only it, pushing through the retry script", () => {
+	it("tests the script, builds the season's flags file and commits it with the rest, pushing through the retry script", () => {
 		expect(wf).toContain("pytest scripts/lab/test_build_flags.py")
 		expect(wf).toMatch(/build_flags\.py --season "\$SEASON" --out "data\/lab\/flags-\$SEASON\.json" --players data\/lab\/players\.json/)
-		expect(wf).toMatch(/git add "data\/lab\/flags-\$SEASON\.json"/)
+		expect(wf).toMatch(/git add .*"data\/lab\/flags-\$SEASON\.json"/)
 		expect(wf).not.toMatch(/git add (-A|\.)/)
 		expect(wf).toContain("git diff --cached --quiet")
-		expect(wf).toMatch(/bash scripts\/ci\/push-data\.sh "data\/lab\/flags-\$SEASON\.json"/)
+		expect(wf).toMatch(/bash scripts\/ci\/push-data\.sh .*"data\/lab\/flags-\$SEASON\.json"/)
 		expect(wf).not.toMatch(/git push/)
 	})
 
