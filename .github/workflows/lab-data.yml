@@ -1,6 +1,6 @@
 name: Refresh Lab data
 
-# Every Monday (and Tuesday, in case the data was late) this pulls the latest nflverse play-by-play and rebuilds
+# From September to January, every Monday (and Tuesday, in case the data was late) this pulls the latest nflverse play-by-play and rebuilds
 # everything the Lab shows: the game replays, the scouting numbers, the position-group matchups and the win-probability
 # clips. It then adds the Lab's pieces to any postgame draft waiting in Studio. Everything is committed in one
 # push, only if something changed; a commit to main triggers the normal Vercel deploy, where the data checks in
@@ -8,9 +8,9 @@ name: Refresh Lab data
 on:
   schedule:
     # Monday 10:00 UTC, after Sunday and Monday night games have been posted.
-    - cron: "0 10 * * 1"
+    - cron: "0 10 * 1,9-12 1"
     # Tuesday too, in case the data was late.
-    - cron: "0 10 * * 2"
+    - cron: "0 10 * 1,9-12 2"
   workflow_dispatch:
     inputs:
       redraw_clips:
@@ -114,7 +114,7 @@ jobs:
 
       - name: Commit if changed
         # This job runs twice a week, so it is never held back by the data-commit hold in the push script (that hold is for the jobs that run every
-        # few hours and will simply try again). Held, a Monday refresh was dropped because the injury, flag or Rooting Guide job had pushed an hour
+        # few hours and will simply try again). Held, a Monday refresh was dropped because another data job had pushed an hour
         # earlier, and the new game's replay page did not exist until the following week.
         env:
           DATA_COMMIT_MIN_MINUTES: "0"

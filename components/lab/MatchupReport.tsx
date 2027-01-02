@@ -405,7 +405,7 @@ function Injuries({ a, b, data, names, theme, week }: { a: string; b: string; da
 				})}
 			</div>
 			<p className="m-0 mt-4 max-w-3xl text-xs leading-relaxed text-lab-muted">
-				Teams report practice on Wednesday, Thursday and Friday and issue game designations on Friday. We check the league&rsquo;s data every few hours from Wednesday to Sunday and keep what we saw, so a player&rsquo;s practice week starts the first time we saw him; it is not the league&rsquo;s own day-by-day log. Game-day inactives, announced about 90 minutes before kickoff, are not included.
+				Teams report practice on Wednesday, Thursday and Friday and issue game designations on Friday. We check the league&rsquo;s data at least once a day, and again on Wednesday, Thursday and Friday evenings, and keep what we saw, so a player&rsquo;s practice week starts the first time we saw him; it is not the league&rsquo;s own day-by-day log. Game-day inactives, announced about 90 minutes before kickoff, are not included.
 			</p>
 		</>
 	)

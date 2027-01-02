@@ -163,7 +163,7 @@ export default function MethodologyPage() {
 							</tr>
 						</thead>
 						<tbody>
-							<tr><th scope="row" className={`${td} text-left font-normal`}>Schedule, final scores, closing point spreads, neutral sites, starting quarterbacks (1999 on)</th><td className={td}><a className="underline underline-offset-4" href="https://github.com/nflverse/nfldata" rel="noopener noreferrer" target="_blank">nflverse nfldata</a> games file, CC BY 4.0</td><td className={td}>Everything on this page</td><td className={td}>Every 30 minutes on game days</td></tr>
+							<tr><th scope="row" className={`${td} text-left font-normal`}>Schedule, final scores, closing point spreads, neutral sites, starting quarterbacks (1999 on)</th><td className={td}><a className="underline underline-offset-4" href="https://github.com/nflverse/nfldata" rel="noopener noreferrer" target="_blank">nflverse nfldata</a> games file, CC BY 4.0</td><td className={td}>Everything on this page</td><td className={td}>After each window of games</td></tr>
 							<tr><th scope="row" className={`${td} text-left font-normal`}>Final scores in the hours before nflverse has them</th><td className={td}>ESPN&rsquo;s public scoreboard</td><td className={td}>Filling a finished game&rsquo;s score sooner; never overrides nflverse</td><td className={td}>With each refresh</td></tr>
 							<tr><th scope="row" className={`${td} text-left font-normal`}>Play-by-play with expected points added (1999 on)</th><td className={td}><a className="underline underline-offset-4" href="https://github.com/nflverse/nflverse-data" rel="noopener noreferrer" target="_blank">nflverse-data</a> (nflfastR), CC BY 4.0</td><td className={td}>Research only: the efficiency and quarterback models tested below</td><td className={td}>When the back-tests are rerun</td></tr>
 							<tr><th scope="row" className={`${td} text-left font-normal`}>Tiebreaking and draft-order rules</th><td className={td}>NFL Football Operations (operations.nfl.com)</td><td className={td}>Standings, seeding and draft order</td><td className={td}>Checked each season</td></tr>
@@ -487,7 +487,7 @@ export default function MethodologyPage() {
 
 				<h2 id="freshness" className={h2}>How fresh the numbers are</h2>
 				<ul className="mt-3 grid list-disc gap-2 pl-5 leading-relaxed text-lab-soft">
-					<li><strong>Results.</strong> On game days a job checks for new final scores every 30 minutes and rebuilds the guide when one arrives. Between rebuilds the page compares itself with the live scoreboard and says how many finished games it has not counted yet.</li>
+					<li><strong>Results.</strong> After each window of games a job checks for new final scores and rebuilds the guide when one arrives. Between rebuilds the page compares itself with the live scoreboard and says how many finished games it has not counted yet.</li>
 					<li><strong>Betting lines.</strong> Read at each rebuild. Free sources keep no history, so from December 2026 every line the site sees is added to its own log with the time it was seen. Nothing before that date is reconstructed.</li>
 					<li><strong>Injuries, inactives and roster moves.</strong> Refreshed from public weekly files, which lag the news by hours to days. They are shown as context and labelled with the week they cover.</li>
 					<li><strong>Quarterback changes.</strong> The independent model assumes each team&rsquo;s most recent starter. An announced change can be entered by hand with its source; nothing guesses one.</li>

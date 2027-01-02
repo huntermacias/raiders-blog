@@ -15,7 +15,7 @@ import { subjectOf } from "@/lib/lab/historyKit"
 import { pagePath } from "@/lib/lab/lastShare"
 import { raidersLogo } from "@/lib/lab/shield"
 
-// Built from the JSON in the repo, so it is static: it changes when a data refresh (every few hours on game days) is deployed.
+// Built from the JSON in the repo, so it is static: it changes when a data refresh (once or twice a day in season) is deployed.
 // One page for every team: the Raiders' is /lab/will-it-last, the other 31 are /lab/will-it-last/<team>.
 
 const SITE_URL = "https://www.raidersrundown.com"

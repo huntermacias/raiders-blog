@@ -1,6 +1,6 @@
 // The two jobs of the postgame pipeline, with every outside call handed in so they can be tested:
 //
-//   createDraft  runs every half hour on game days. If ESPN has a final Raiders game that has no report yet, it
+//   createDraft  runs after Raiders games (by hand or on a schedule). If ESPN has a final Raiders game that has no report yet, it
 //                creates a draft in Studio and tells Hunter.
 //   enrichDrafts runs after the Lab data and clips are built. It adds the Lab's pieces to the draft's pipeline
 //                section, replacing only the blocks it owns, and tells Hunter once when something was added.

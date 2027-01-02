@@ -17,7 +17,7 @@ import { V2Cards, V2HowItWorks } from "@/components/lab/v2/V2Explainer"
 import { isV2Site } from "@/lib/lab/labMethod"
 import { GROUP_META, GROUP_ORDER, HEADLINE, MOVE_MIN, SIDES, overall, players, profileSlugs, risersFallers, roleMovers, searchIndex, standouts } from "@/lib/lab/playersKit"
 import { labWeeks } from "@/lib/lab/toolsData"
-// Built from the JSON in the repo, so it is static: it changes when a data refresh (every few hours on game days) is deployed.
+// Built from the JSON in the repo, so it is static: it changes when a data refresh (once or twice a day in season) is deployed.
 const SITE_URL = "https://www.raidersrundown.com"
 const PAGE_URL = `${SITE_URL}/lab/players`
 const TITLE = "NFL player stats in context: every player ranked, tracked and compared | Raiders Rundown"

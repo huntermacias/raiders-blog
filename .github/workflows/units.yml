@@ -4,22 +4,25 @@ name: Refresh team grades
 # nflverse's play-by-play, FTN charting, PFR advanced stats, snap counts and the games file. The weekly Lab job (lab-data.yml) rebuilds them on Monday and
 # Tuesday along with the replays and clips, which is too slow for numbers that change every time a game's data lands.
 #
-# This rebuilds just those files, often. Each build downloads the files and takes about fifteen seconds. A file is written only when
-# its numbers changed, so a run that finds nothing new makes no commit and no deploy. A game counts only once its plays are in
-# nflverse (see build_units.py), so a run that catches the final score before the play-by-play changes nothing yet.
+# This rebuilds just those files, plus the penalty flags (/lab/flags), in one run and one commit. build_units.py also brings in the latest injury
+# reports and keeps each player's practice trail, so injuries need no job of their own. A file is written only when its numbers changed, so a
+# run that finds nothing new makes no commit and no deploy. A game counts only once its plays are in nflverse (see build_units.py).
 #
-# The times are UTC. Sunday to Wednesday every two hours: Sunday's and Monday night's games, and the daily PFR and FTN refresh that
-# lands in the morning. Thursday to Saturday three times a day, enough to catch Thursday night's game and Saturday's.
+# The times are UTC, September to January only (every number here is regular season):
+#   every day 13:20                       last night's games, and the PFR and FTN refresh that lands in the morning
+#   Sunday 23:20                          Sunday's early games
+#   Wednesday, Thursday and Friday 23:20  the day's practice reports, and Friday's game designations
+# GitHub often starts a scheduled run hours late, so treat these as "not before".
 on:
   schedule:
-    - cron: "35 */2 * * 0-3"
-    - cron: "35 4,12,20 * * 4-6"
+    - cron: "20 13 * 1,9-12 *"
+    - cron: "20 23 * 1,9-12 0,3-5"
   workflow_dispatch:
 
 permissions:
   contents: write
 
-# Shares a group with lab-data.yml, injuries.yml and rooting.yml, so two jobs never edit data/lab at the same time.
+# Shares a group with lab-data.yml, forecast-intel.yml and rooting.yml, so two jobs never edit data/lab at the same time.
 concurrency:
   group: lab-data
   cancel-in-progress: false
@@ -63,9 +66,22 @@ jobs:
         # as the v1 ones or the player pages stay on an old week. Same script; the method and history files beside the output are the v2 ones.
         run: python scripts/lab/build_players.py --season "$SEASON" --out data/lab/v2/players.json
 
-      - name: Commit if changed
+      - name: Build the penalty flags
+        # Page names come from the player profiles built above, so a flag's player links to the same name everywhere. A failure here does not
+        # stop the grades and injury reports from being committed; the last step still marks the run as failed.
+        id: flags
+        continue-on-error: true
         run: |
-          git add data/lab/units.json data/lab/scouting.json data/lab/trail.json data/lab/players.json data/lab/player-logs.json data/lab/player-situations.json data/lab/v2/players.json data/lab/v2/player-logs.json data/lab/v2/player-situations.json
+          python -m pytest scripts/lab/test_build_flags.py -q
+          python scripts/lab/build_flags.py --season "$SEASON" --out "data/lab/flags-$SEASON.json" --players data/lab/players.json
+
+      - name: Commit if changed
+        # The schedule above already limits this to 11 commits a week, so the hold in the push script is off: held, a run would be lost until the
+        # next day.
+        env:
+          DATA_COMMIT_MIN_MINUTES: "0"
+        run: |
+          git add data/lab/units.json data/lab/scouting.json data/lab/trail.json data/lab/players.json data/lab/player-logs.json data/lab/player-situations.json data/lab/v2/players.json data/lab/v2/player-logs.json data/lab/v2/player-situations.json "data/lab/flags-$SEASON.json"
           if git diff --cached --quiet; then
             echo "Nothing new."
             exit 0
@@ -75,4 +91,8 @@ jobs:
           git commit -m "data: refresh team grades, scouting and player profiles"
           # Another job or a person may have pushed to main since this run started. The script rebuilds this commit on top of
           # the new main (our files win) rather than stopping on a rebase conflict. See scripts/ci/push-data.sh.
-          bash scripts/ci/push-data.sh data/lab/units.json data/lab/scouting.json data/lab/trail.json data/lab/players.json data/lab/player-logs.json data/lab/player-situations.json data/lab/v2/players.json data/lab/v2/player-logs.json data/lab/v2/player-situations.json
+          bash scripts/ci/push-data.sh data/lab/units.json data/lab/scouting.json data/lab/trail.json data/lab/players.json data/lab/player-logs.json data/lab/player-situations.json data/lab/v2/players.json data/lab/v2/player-logs.json data/lab/v2/player-situations.json "data/lab/flags-$SEASON.json"
+
+      - name: Report a failed flags build
+        if: steps.flags.outcome == 'failure'
+        run: exit 1
