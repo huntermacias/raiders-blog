@@ -13,6 +13,7 @@ import { getGames } from "@/lib/playoffs/data"
 import { getDraftPicks, pickHolding } from "@/lib/playoffs/draftPicks"
 import { getRooting } from "@/lib/rooting/data"
 import { baselineOf } from "@/lib/rooting/guide"
+import { scheduleFingerprint } from "@/lib/forecast/contract"
 import { appendForecast, entryOf } from "@/lib/rooting/log"
 import { GOALS, type RootingData, SCALE } from "@/lib/rooting/types"
 
@@ -71,18 +72,23 @@ describe("why a forecast changed", () => {
 	const data = getRooting() as RootingData
 
 	it("compares like with like and lists only results that are in the guide", () => {
-		const x = explainChange(data, "LV", "playoffs")!
-		expect(x.now).toBe(baselineOf(data, "LV", "playoffs"))
-		expect(x.replayed).not.toBeNull()
-		expect(x.replayed!.change).toBeCloseTo(x.now - x.replayed!.before, 12)
-		expect(x.replayed!.noise).toBeGreaterThan(0)
 		const ids = new Set(data.completed.map((c) => c.id))
-		for (const r of x.results) {
-			expect(ids.has(r.gameId)).toBe(true)
-			expect(r.week).toBeGreaterThan(x.replayed!.week)
-			expect(r.effect).not.toBe("neutral")
+		for (const team of data.teams) {
+			const x = explainChange(data, team, "playoffs")!
+			expect(x.now).toBe(baselineOf(data, team, "playoffs"))
+			expect(x.replayed, team).not.toBeNull()
+			expect(x.replayed!.change).toBeCloseTo(x.now - x.replayed!.before, 12)
+			// A chance of exactly 0 or 1 (out, or in) has no sampling error, so only a number still in between must quote some.
+			const open = (p: number) => p > 0 && p < 1
+			if (open(x.replayed!.before) || (open(x.now) && !data.exact)) expect(x.replayed!.noise, team).toBeGreaterThan(0)
+			else expect(x.replayed!.noise, team).toBeGreaterThanOrEqual(0)
+			for (const r of x.results) {
+				expect(ids.has(r.gameId)).toBe(true)
+				expect(r.week).toBeGreaterThan(x.replayed!.week)
+				expect(r.effect).not.toBe("neutral")
+			}
+			expect(x.published).toBeNull()
 		}
-		expect(x.published).toBeNull()
 		expect(explainChange(data, "XXX", "playoffs")).toBeNull()
 	})
 
@@ -133,9 +139,14 @@ describe("remaining schedule strength", () => {
 	it("traces the same remaining opponents back through the season", () => {
 		const trend = remainingTrend(getIndependentModel(), getGames(), "LV")
 		const lv = ranks.find((r) => r.team === "LV")!
-		expect(trend.length).toBeGreaterThan(1)
+		const left = getGames().filter((x) => x.status !== "final" && (x.homeTeam === "LV" || x.awayTeam === "LV"))
+		if (left.length) expect(trend.length).toBeGreaterThan(1)
+		else expect(trend).toEqual([])
 		expect(trend.map((t) => t.week)).toEqual([...trend.map((t) => t.week)].sort((a, b) => a - b))
-		if (lv.remaining.games > 0) expect(trend[trend.length - 1].oppRating).toBeCloseTo(lv.remaining.oppRating as number, 1)
+		// The two averages are over the same games only when both were made from the same results. rooting.yml rebuilds the independent
+		// season whenever the schedule changes; a schedule file updated some other way can be ahead of it until then.
+		const sameResults = odds.contract.scheduleSnapshot === scheduleFingerprint(getGames())
+		if (sameResults && left.length) expect(trend[trend.length - 1].oppRating).toBeCloseTo(lv.remaining.oppRating as number, 1)
 	})
 })
 
