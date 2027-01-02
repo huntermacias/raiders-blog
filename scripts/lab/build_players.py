@@ -1916,9 +1916,12 @@ def _write_if_changed(path: Path, payload: dict) -> bool:
             old = json.loads(path.read_text())
         except json.JSONDecodeError:
             pass
-    if old is not None and {**old, "generatedAt": ""} == {**payload, "generatedAt": ""}:
+    text = json.dumps(payload, separators=(",", ":"), ensure_ascii=False, default=float) + "\n"
+    # Compare what would be written, not the Python objects: a tuple or a numpy number is never equal to the list or float it is read back as, so the
+    # trail file used to be rewritten, committed and deployed on every run with nothing in it changed but the time.
+    if old is not None and {**old, "generatedAt": ""} == {**json.loads(text), "generatedAt": ""}:
         return False
-    path.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False, default=float) + "\n")
+    path.write_text(text)
     print(f"wrote {path} ({path.stat().st_size // 1024} KB)")
     return True
 

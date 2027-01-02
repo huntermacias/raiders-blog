@@ -22,6 +22,9 @@ Disallow: /
 User-agent: Amazonbot
 Disallow: /
 
+User-agent: Amzn-SearchBot
+Disallow: /
+
 User-agent: Meta-ExternalAgent
 Disallow: /
 
@@ -100,6 +103,9 @@ Disallow: /
 User-agent: serpstatbot
 Disallow: /
 
+User-agent: SERankingBacklinksBot
+Disallow: /
+
 User-agent: SeekportBot
 Disallow: /
 
@@ -128,10 +134,12 @@ Disallow: /studio
 Disallow: /api/
 
 # Bing is the one mainstream crawler that honours Crawl-delay. Google ignores it (its rate is set in Search Console).
+# It has no use for the share cards (/api/og), each of which is drawn on demand.
 User-agent: bingbot
 Crawl-delay: 5
 Allow: /
 Disallow: /studio
+Disallow: /api/og
 Disallow: /lab/players/compare?
 Disallow: /lab/players/compare/?
 Disallow: /api/live/

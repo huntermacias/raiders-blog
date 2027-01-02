@@ -10,7 +10,7 @@ export function middleware(req: NextRequest) {
 	const ua = req.headers.get("user-agent")
 	const verdict: Verdict =
 		pathname === "/api/og"
-			? checkOg(search, ua)
+			? checkOg(search, ua, req.headers.get("sec-fetch-mode"))
 			: (() => {
 					// Anything under /lab must first look like a reader, a search engine or a link preview; the comparison tool is stricter still.
 					const lab = checkLab(ua, req.headers.get("sec-fetch-mode"))
@@ -25,7 +25,7 @@ export function middleware(req: NextRequest) {
 		})
 	}
 	if (verdict.action === "default-image") {
-		// Not a card anyone could have a link to: the same picture the card route falls back to, served as a file.
+		// Not a card anyone could have a link to, or a script asking for one: the same picture the card route falls back to, served as a file.
 		const res = NextResponse.rewrite(new URL("/og-default-v2.png", req.url))
 		res.headers.set("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400")
 		return res
@@ -37,7 +37,7 @@ export function middleware(req: NextRequest) {
 		return NextResponse.rewrite(url)
 	}
 	if (verdict.action === "proof") {
-		// Not a thing a reader can be told from a crawler by: ask for proof of JavaScript, from the edge, so no function runs for a client that cannot give it.
+		// A reader cannot be told from a crawler by the request alone: ask for a tap, from the edge, so no function runs for a client that never gives one.
 		return new NextResponse(proofPage(search), {
 			status: 200,
 			headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" },

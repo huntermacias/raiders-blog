@@ -127,12 +127,13 @@ describe("scripts/ci/push-data.sh hold", () => {
 		const head = commit(work, { "data/lab/units.json": "2" }, "data: refresh", "github-actions[bot]")
 		return { origin, work, head }
 	}
-	const run = (work: string, env: Record<string, string | undefined> = {}) => {
-		const now = Math.floor(Date.parse("2026-10-20T08:00:00Z") / 1000)
+	const run = (work: string, env: Record<string, string | undefined> = {}, { at = "2026-10-20T08:00:00Z", paths = ["data/lab/units.json"] } = {}) => {
+		const now = Math.floor(Date.parse(at) / 1000)
+		const weekday = new Date(at).getUTCDay() || 7
 		// date is faked through a tiny wrapper so "now" is fixed.
 		const bin = mkdtempSync(join(tmpdir(), "bin-"))
-		writeFileSync(join(bin, "date"), `#!/bin/sh\nif [ "$1" = "+%s" ]; then echo ${now}; else /bin/date "$@"; fi\n`, { mode: 0o755 })
-		const r = spawnSync("bash", [PUSH, "data/lab/units.json"], { cwd: work, encoding: "utf8", env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, HOME: work, GITHUB_EVENT_NAME: "schedule", DATA_COMMIT_MIN_MINUTES: undefined, GIT_CONFIG_GLOBAL: "/dev/null", GITHUB_REF_NAME: "main", ...env } })
+		writeFileSync(join(bin, "date"), `#!/bin/sh\nif [ "$1" = "+%s" ]; then echo ${now}; elif [ "$2" = "+%u" ]; then echo ${weekday}; else /bin/date "$@"; fi\n`, { mode: 0o755 })
+		const r = spawnSync("bash", [PUSH, ...paths], { cwd: work, encoding: "utf8", env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, HOME: work, GITHUB_EVENT_NAME: "schedule", DATA_COMMIT_MIN_MINUTES: undefined, GIT_CONFIG_GLOBAL: "/dev/null", GITHUB_REF_NAME: "main", ...env } })
 		return { code: r.status, out: r.stdout + r.stderr }
 	}
 	const remoteHead = (origin: string) => git(origin, ["rev-parse", "main"])
@@ -148,11 +149,23 @@ describe("scripts/ci/push-data.sh hold", () => {
 	})
 
 	it("pushes once the hold has passed, or when nothing from the bot is on main", () => {
-		for (const last of ["2026-10-20T04:00:00Z", null]) {
+		for (const last of ["2026-10-19T19:00:00Z", null]) {
 			const { origin, work, head } = jobs(last)
 			expect(run(work).code).toBe(0)
 			expect(remoteHead(origin)).toBe(head)
 		}
+	})
+
+	it("waits twelve hours on an ordinary day, four on Sunday and Monday, and three for the Rooting Guide", () => {
+		const pushed = (last: string, at: string, paths?: string[]) => {
+			const { origin, work, head } = jobs(last)
+			expect(run(work, {}, { at, ...(paths ? { paths } : {}) }).code).toBe(0)
+			return remoteHead(origin) === head
+		}
+		expect(pushed("2026-10-22T02:00:00Z", "2026-10-22T13:00:00Z")).toBe(false) // Thursday, 11 h
+		expect(pushed("2026-10-25T15:00:00Z", "2026-10-25T20:00:00Z")).toBe(true) // Sunday, 5 h
+		expect(pushed("2026-10-25T17:00:00Z", "2026-10-25T20:00:00Z")).toBe(false) // Sunday, 3 h
+		expect(pushed("2026-10-22T09:00:00Z", "2026-10-22T13:00:00Z", ["data/lab/schedule.json", "data/lab/rooting.json"])).toBe(true) // Thursday, 4 h
 	})
 
 	it("never holds a run started by hand, and the hold can be switched off", () => {

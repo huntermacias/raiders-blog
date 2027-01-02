@@ -596,3 +596,12 @@ def test_a_lines_shared_numbers_never_count_toward_a_lineman_or_his_look_alikes(
     rows = [row("a", 70, 40, 40, 40), row("b", 70, 62, 62, 62), row("c", 30, 41, 41, 41)]
     yard = {k: {"mean": 50.0, "sd": 10.0} for k in ("runSucc", "sackRate", "penRate", "holdRate", "fsRate")}
     assert b.comparables(rows, "ol", yard)["a"][0] == "c"
+
+
+def test_a_file_whose_numbers_did_not_change_is_left_alone_even_when_they_are_tuples_or_numpy(tmp_path):
+    path = tmp_path / "logs.json"
+    payload = lambda at, v: {"generatedAt": at, "logs": {"x": [(1, np.float64(v))]}}  # noqa: E731
+    assert b._write_if_changed(path, payload("a", 0.5))
+    assert not b._write_if_changed(path, payload("b", 0.5))
+    assert json.loads(path.read_text())["generatedAt"] == "a"
+    assert b._write_if_changed(path, payload("c", 0.6))

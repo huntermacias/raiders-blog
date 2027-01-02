@@ -89,7 +89,7 @@ describe("checkCompare", () => {
 		expect(checkCompare(`?a=${"b".repeat(2000)}`, BROWSER, humanCookieValue(NOW), NOW)).toMatchObject({ action: "deny", status: 414 })
 	})
 
-	it("renders a configured comparison in full only for a client that has shown it runs JavaScript", () => {
+	it("renders a configured comparison in full only for a client where someone has touched a page", () => {
 		expect(checkCompare(search, BROWSER, humanCookieValue(NOW), NOW)).toEqual({ action: "allow" })
 		for (const missing of [undefined, null, "", "0", "abc", "99999999", humanCookieValue(NOW - 30 * 86_400_000)]) expect(checkCompare(search, BROWSER, missing, NOW)).toEqual({ action: "proof" })
 		// Search engines and the like are not link-preview bots, so they are asked for proof like anyone else (they are told not to come by robots.txt too).
@@ -216,6 +216,23 @@ describe("robots.txt: SEO crawlers and AI search", () => {
 		expect(g).toContain("Crawl-delay: 5")
 		expect(g).toContain("Disallow: /studio")
 		expect(g).toContain("Disallow: /lab/players/compare?")
+		expect(g).toMatch(/^Disallow: \/api\/og$/m)
+	})
+})
+
+describe("share cards asked for by scripts", () => {
+	const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"
+
+	it("gives a script posing as Chrome the default picture, and a real browser or a link preview the card", () => {
+		expect(checkOg("?type=player&slug=x", CHROME, null)).toEqual({ action: "default-image" })
+		expect(checkOg("?type=player&slug=x", CHROME, "no-cors")).toEqual({ action: "allow" })
+		for (const ua of ["Twitterbot/1.0", "facebookexternalhit/1.1", "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)", "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)", "WhatsApp/2.23.20.0 A", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/601.2.4 (KHTML, like Gecko) Version/9.0.1 Safari/601.2.4 facebookexternalhit/1.1 Facebot Twitterbot/1.0"])
+			expect(checkOg("?type=player&slug=x", ua, null), ua).toEqual({ action: "allow" })
+	})
+
+	it("refuses Amazon's search crawler and SE Ranking", () => {
+		for (const ua of ["Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amzn-SearchBot/0.1) Chrome/119.0.6045.214 Safari/537.36", "Mozilla/5.0 (compatible; SERankingBacklinksBot/1.0; +https://seranking.com/backlinks-crawler)"])
+			expect(checkOg("?type=player&slug=x", ua, null), ua).toMatchObject({ action: "deny", status: 403 })
 	})
 })
 

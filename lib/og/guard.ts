@@ -5,10 +5,10 @@
 // preview: AI training crawlers, SEO scrapers and bare HTTP libraries, plus card requests that cannot be a card at all. A client can lie about
 // its user agent, so this is a first line, not a wall; a per-address rate limit in the Vercel firewall is the wall.
 //
-// A comparison with players in the address is rendered in full only for a client that has run this site's JavaScript once (it leaves the `rr_h`
+// A comparison with players in the address is rendered in full only for a client where someone has touched a page of this site (that leaves the `rr_h`
 // cookie). Everyone else gets a stub: link-preview bots a tiny page with the comparison's own title, description and card (so a shared link still
-// unfurls), anything else a one-kilobyte page, made here at the edge with no function behind it, that sets the cookie and reloads. Crawlers that
-// do not run JavaScript, which in practice is all of the ones that walk comparison after comparison, never reach the page that costs money.
+// unfurls), anything else a small page, made here at the edge with no function behind it, that sets the cookie and reloads on the first tap, key
+// or pointer movement. Crawlers that walk comparison after comparison, the ones that run JavaScript included, never reach the page that costs money.
 // Pure functions, no Node APIs: this file runs on the Edge.
 
 /** Every `type` /api/og knows. A request for anything else can only produce the default picture, so it never needs to reach the function. */
@@ -24,7 +24,7 @@ export const MAX_OG_QUERY = 1500
 
 // Crawlers that collect pages for model training or for SEO tools. None of them sends readers or link previews.
 const SCRAPERS =
-	/GPTBot|ClaudeBot|Claude-Web|anthropic-ai|CCBot|Bytespider|Amazonbot|Meta-ExternalAgent|meta-externalfetcher|meta-webindexer|meta-externalads|PerplexityBot|Diffbot|ImagesiftBot|Omgili|Timpibot|SemrushBot|AhrefsBot|MJ12bot|DotBot|PetalBot|BLEXBot|DataForSeoBot|Barkrowler|serpstatbot|SeekportBot|ZoominfoBot|MauiBot|AspiegelBot|Scrapy|Screaming Frog|Cohere-ai|FriendlyCrawler|img2dataset|Webzio|Brightbot/i
+	/GPTBot|ClaudeBot|Claude-Web|anthropic-ai|CCBot|Bytespider|Amazonbot|Amzn-SearchBot|Meta-ExternalAgent|meta-externalfetcher|meta-webindexer|meta-externalads|PerplexityBot|Diffbot|ImagesiftBot|Omgili|Timpibot|SemrushBot|AhrefsBot|MJ12bot|DotBot|PetalBot|BLEXBot|DataForSeoBot|Barkrowler|serpstatbot|SERankingBacklinksBot|SeekportBot|ZoominfoBot|MauiBot|AspiegelBot|Scrapy|Screaming Frog|Cohere-ai|FriendlyCrawler|img2dataset|Webzio|Brightbot/i
 
 // Command-line tools and scripting libraries announce themselves with their own name; browsers and preview bots do not. (Libraries that some chat apps use
 // to fetch previews, such as OkHttp or Go's client, are deliberately not here.)
@@ -45,20 +45,23 @@ function params(search: string): URLSearchParams {
 }
 
 /** /api/og: who may ask for a card, and whether what they ask for can be one. */
-export function checkOg(search: string, userAgent: string | null | undefined): Verdict {
+export function checkOg(search: string, userAgent: string | null | undefined, secFetchMode: string | null = "navigate"): Verdict {
 	if (isAutomatedClient(userAgent)) return { action: "deny", status: 403, reason: "automated client" }
 	if (search.length > MAX_OG_QUERY) return { action: "deny", status: 414, reason: "query too long" }
 	const q = params(search)
 	if (q.get("debug") === "1") return { action: "allow" }
 	const type = q.get("type") ?? ""
 	if (!OG_TYPE_SET.has(type)) return { action: "default-image" }
+	// A Chrome or Firefox user agent without the header those browsers always send is a script walking the cards. It may also be a small chat app drawing a
+	// preview, so it gets the site's default picture from the CDN rather than a refusal.
+	if (isBrowserImpostor(userAgent, secFetchMode)) return { action: "default-image" }
 	return { action: "allow" }
 }
 
 // Parameters that only say where a click came from (or that Next adds to a client-side navigation), not what to compare.
 export const TRACKING = /^(utm_[a-z]+|v|fbclid|gclid|ref|_rsc)$/i
 
-/** The cookie a browser leaves once it has run this site's JavaScript: the number of the day (since 1970, UTC) it was set. */
+/** The cookie a browser leaves once someone has touched a page of this site: the number of the day (since 1970, UTC) it was set. */
 export const HUMAN_COOKIE = "rr_h"
 export const HUMAN_COOKIE_DAYS = 7
 const DAY_MS = 86_400_000
@@ -66,7 +69,7 @@ const DAY_MS = 86_400_000
 /** The value a browser writes: today's day number. */
 export const humanCookieValue = (now: number = Date.now()): string => String(Math.floor(now / DAY_MS))
 
-/** A cookie written in the last week (a day ahead is allowed for clocks that disagree). It says "this client ran JavaScript", not who it is. */
+/** A cookie written in the last week (a day ahead is allowed for clocks that disagree). It says "someone used this browser here", not who it is. */
 export function humanCookieOk(value: string | null | undefined, now: number = Date.now()): boolean {
 	if (!value || !/^\d{1,6}$/.test(value)) return false
 	const day = Number(value)
@@ -82,7 +85,7 @@ export const isLinkPreviewBot = (userAgent: string | null | undefined): boolean 
 
 /**
  * /lab/players/compare: the bare page and its tracking-tagged links are open to everyone. A configured comparison is a tool, not a document: scrapers are
- * refused, a link-preview bot gets the share tags in a small page, and a client with no proof of JavaScript gets the page that asks for it.
+ * refused, a link-preview bot gets the share tags in a small page, and a client with no such cookie gets the page that asks for a tap.
  */
 export function checkCompare(search: string, userAgent: string | null | undefined, humanCookie?: string | null, now: number = Date.now()): Verdict {
 	const q = params(search)

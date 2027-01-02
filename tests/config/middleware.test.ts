@@ -64,7 +64,7 @@ describe("middleware", () => {
 
 	it("treats the old cookie of someone who has not been back in a month as no cookie", async () => {
 		const stale = `rr_h=${Math.floor(Date.now() / 86_400_000) - 30}`
-		expect((await middleware(req("/lab/players/compare?a=x&b=y", BROWSER, stale)).text()).includes("Loading the comparison")).toBe(true)
+		expect((await middleware(req("/lab/players/compare?a=x&b=y", BROWSER, stale)).text()).includes("Open the comparison")).toBe(true)
 	})
 
 	it("refuses Meta's AI search crawler on a comparison", () => {
